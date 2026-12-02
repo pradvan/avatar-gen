@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kit sheet</title>
+  <link rel="stylesheet" href="./tokens.css" />
+  <link rel="stylesheet" href="./kit.css" />
+  <style>
+    .sheet { max-width: 1100px; margin: 0 auto; padding: var(--s8) var(--gut) 64px; }
+    .sheet h1 { margin: 0 0 var(--s2); color: var(--text-hi); font-size: 22px; letter-spacing: 2px; text-transform: uppercase; }
+    .sheet .lede { color: var(--text-mid); margin: 0; }
+    .sheet section { margin-top: var(--s8); }
+    .sheet h2 { margin: 0 0 var(--s4); color: var(--text-hi); font-size: var(--fs-body); letter-spacing: 2px; text-transform: uppercase; }
+    .row { display: flex; flex-wrap: wrap; gap: var(--s4) var(--s6); align-items: flex-end; }
+    .state { display: flex; flex-direction: column; gap: var(--s2); align-items: flex-start; }
+    .state > span { font-size: var(--fs-small); letter-spacing: var(--track); text-transform: uppercase; color: var(--text-dim); }
+    .state .k-swatch { width: 110px; }
+    .toks { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--s3); }
+    .tok { display: flex; gap: var(--s3); align-items: center; font-size: var(--fs-label); }
+    .tok i { width: 32px; height: 32px; flex: none; box-shadow: 0 0 0 1px var(--line); }
+  </style>
+</head>
+<body class="k-page">
+  <main class="sheet">
+    <h1>The house kit</h1>
+    <p class="lede">Colours and six parts: a button does something, a toggle is on or off, tabs and sub-tabs say where you are. A page copies tokens.css and kit.css; it never links to this repo.</p>
+
+    <section>
+      <h2>Colours</h2>
+      <div class="toks">
+        <div class="tok"><i style="background:var(--bg)"></i>ground</div>
+        <div class="tok"><i style="background:var(--panel)"></i>panel</div>
+        <div class="tok"><i style="background:var(--line)"></i>line</div>
+        <div class="tok"><i style="background:var(--text)"></i>text</div>
+        <div class="tok"><i style="background:var(--on)"></i>in use</div>
+        <div class="tok"><i style="background:var(--go)"></i>go</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Button</h2>
+      <div class="row">
+        <div class="state"><span>go</span><button class="k-btn go">Roll</button></div>
+        <div class="state"><span>go hover</span><button class="k-btn go is-hover">Roll</button></div>
+        <div class="state"><span>go pressed</span><button class="k-btn go is-active">Roll</button></div>
+        <div class="state"><span>quiet</span><button class="k-btn quiet">Download</button></div>
+        <div class="state"><span>quiet hover</span><button class="k-btn quiet is-hover">Download</button></div>
+        <div class="state"><span>focus</span><button class="k-btn quiet is-focus">Download</button></div>
+        <div class="state"><span>disabled</span><button class="k-btn go" disabled>Roll</button></div>
+        <div class="state"><span>plain</span><button class="k-btn">Roll all hair</button></div>
+        <div class="state"><span>small</span><button class="k-btn small">Roll</button></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Toggle</h2>
+      <p class="lede" style="margin-bottom:var(--s4)">Flat, never raised. The light glows blue when it is on; tap again to turn it off.</p>
+      <div class="row">
+        <div class="state"><span>off</span><button class="k-toggle" aria-pressed="false">Talk</button></div>
+        <div class="state"><span>hover</span><button class="k-toggle is-hover" aria-pressed="false">Talk</button></div>
+        <div class="state"><span>on</span><button class="k-toggle" aria-pressed="true">Eyes follow</button></div>
+        <div class="state"><span>focus</span><button class="k-toggle is-focus" aria-pressed="true">Smile</button></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Tabs</h2>
+      <p class="lede" style="margin-bottom:var(--s4)">Words on a line, not buttons. The open tab has a blue bar under it.</p>
+      <div class="k-tabs" role="tablist" aria-label="Sheet tabs">
+        <button role="tab" aria-selected="true">Face</button>
+        <button role="tab" aria-selected="false" class="is-hover">Hair</button>
+        <button role="tab" aria-selected="false">Clothes</button>
+        <button role="tab" aria-selected="false">Background</button>
+        <button role="tab" aria-selected="false">More</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Sub-tabs</h2>
+      <p class="lede" style="margin-bottom:var(--s4)">The rows of a tab: smaller, boxed cells in a sunken bar, the open one filled. A locked row shows the blue light.</p>
+      <div class="k-subtabs" role="tablist" aria-label="Sheet sub-tabs">
+        <button role="tab" aria-selected="false" class="locked">Colour</button>
+        <button role="tab" aria-selected="true">Style</button>
+        <button role="tab" aria-selected="false" class="is-hover">Beard (hover)</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Tile</h2>
+      <div class="row">
+        <div class="state"><span>default</span><button class="k-tile" aria-pressed="false" data-face="mohawk"><canvas width="64" height="64"></canvas><span class="name">mohawk</span></button></div>
+        <div class="state"><span>hover</span><button class="k-tile is-hover" aria-pressed="false" data-face="afro"><canvas width="64" height="64"></canvas><span class="name">afro</span></button></div>
+        <div class="state"><span>focus</span><button class="k-tile is-focus" aria-pressed="false" data-face="slicked"><canvas width="64" height="64"></canvas><span class="name">slicked</span></button></div>
+        <div class="state"><span>in use</span><button class="k-tile" aria-pressed="true" data-face="buzz"><canvas width="64" height="64"></canvas><span class="name">buzz</span></button></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Swatch</h2>
+      <div class="row">
+        <div class="state"><span>default</span><button class="k-swatch" aria-pressed="false"><span class="chip" style="--chip:#b5522a"></span><span class="name">auburn</span></button></div>
+        <div class="state"><span>hover</span><button class="k-swatch is-hover" aria-pressed="false"><span class="chip" style="--chip:#e8c46a"></span><span class="name">blonde</span></button></div>
+        <div class="state"><span>in use</span><button class="k-swatch" aria-pressed="true"><span class="chip" style="--chip:#6b4426"></span><span class="name">brown</span></button></div>
+        <div class="state"><span>two colours</span><button class="k-swatch" aria-pressed="false"><span class="chip split" style="--chip:#3c4a5e;--chip2:#c9a24a"></span><span class="name">military blue</span></button></div>
+      </div>
+    </section>
+  </main>
+  <script type="module">
+    import { resolveIdentity, portraitParamsOf, CharacterPortraitGenerator } from '/src/index.ts';
+    const seed = 87210;
+    for (const btn of document.querySelectorAll('[data-face]')) {
+      const id = resolveIdentity(seed, { hairStyle: btn.dataset.face, gender: 'male' });
+      btn.querySelector('canvas').getContext('2d').drawImage(new CharacterPortraitGenerator(seed).generateCanvas(portraitParamsOf(id)), 0, 0);
+    }
+  </script>
+</body>
+</html>

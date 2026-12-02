@@ -1,0 +1,122 @@
+{
+  "version": "1.0",
+  "description": "Facial hair style pixel definitions for portrait generation",
+  "styles": {
+    "none": {
+      "type": "none",
+      "rows": []
+    },
+    "stubble": {
+      "type": "stubble",
+      "rows": [
+        { "y": 38, "xStart": -6, "xEnd": 6 },
+        { "y": 40, "xStart": -8, "xEnd": 8 },
+        { "y": 42, "xStart": -7, "xEnd": 7 },
+        { "y": 44, "xStart": -5, "xEnd": 5 }
+      ]
+    },
+    "goatee": {
+      "type": "goatee",
+      "rows": [
+        { "y": 38, "xStart": -4, "xEnd": 4 },
+        { "y": 40, "xStart": -5, "xEnd": 5 },
+        { "y": 42, "xStart": -5, "xEnd": 5 },
+        { "y": 44, "xStart": -4, "xEnd": 4 },
+        { "y": 46, "xStart": -3, "xEnd": 3 },
+        { "y": 48, "xStart": -2, "xEnd": 2 }
+      ]
+    },
+    "full_beard": {
+      "type": "full_beard",
+      "rows": [
+        { "y": 34, "xStart": -10, "xEnd": -6 },
+        { "y": 34, "xStart": 6, "xEnd": 10 },
+        { "y": 35, "xStart": -11, "xEnd": -4 },
+        { "y": 35, "xStart": 4, "xEnd": 11 },
+        { "y": 36, "xStart": -12, "xEnd": 12 },
+        { "y": 37, "xStart": -12, "xEnd": 12 },
+        { "y": 38, "xStart": -12, "xEnd": 12 },
+        { "y": 39, "xStart": -12, "xEnd": 12 },
+        { "y": 40, "xStart": -12, "xEnd": 12 },
+        { "y": 41, "xStart": -11, "xEnd": 11 },
+        { "y": 42, "xStart": -11, "xEnd": 11 },
+        { "y": 43, "xStart": -10, "xEnd": 10 },
+        { "y": 44, "xStart": -10, "xEnd": 10 },
+        { "y": 45, "xStart": -9, "xEnd": 9 },
+        { "y": 46, "xStart": -8, "xEnd": 8 },
+        { "y": 47, "xStart": -7, "xEnd": 7 },
+        { "y": 48, "xStart": -6, "xEnd": 6 },
+        { "y": 49, "xStart": -5, "xEnd": 5 },
+        { "y": 50, "xStart": -4, "xEnd": 4 },
+        { "y": 51, "xStart": -3, "xEnd": 3 },
+        { "y": 52, "xStart": -2, "xEnd": 2 }
+      ]
+    },
+    "mustache": {
+      "type": "mustache",
+      "rows": [
+        { "y": 34, "xStart": -6, "xEnd": -2 },
+        { "y": 34, "xStart": 2, "xEnd": 6 },
+        { "y": 35, "xStart": -7, "xEnd": -1 },
+        { "y": 35, "xStart": 1, "xEnd": 7 },
+        { "y": 36, "xStart": -7, "xEnd": -2 },
+        { "y": 36, "xStart": 2, "xEnd": 7 }
+      ]
+    },
+    "mutton_chops": {
+      "type": "mutton_chops",
+      "rows": [
+        { "y": 28, "xStart": -13, "xEnd": -10 },
+        { "y": 28, "xStart": 10, "xEnd": 13 },
+        { "y": 29, "xStart": -13, "xEnd": -10 },
+        { "y": 29, "xStart": 10, "xEnd": 13 },
+        { "y": 30, "xStart": -14, "xEnd": -9 },
+        { "y": 30, "xStart": 9, "xEnd": 14 },
+        { "y": 31, "xStart": -14, "xEnd": -9 },
+        { "y": 31, "xStart": 9, "xEnd": 14 },
+        { "y": 32, "xStart": -14, "xEnd": -9 },
+        { "y": 32, "xStart": 9, "xEnd": 14 },
+        { "y": 33, "xStart": -14, "xEnd": -8 },
+        { "y": 33, "xStart": 8, "xEnd": 14 },
+        { "y": 34, "xStart": -14, "xEnd": -8 },
+        { "y": 34, "xStart": 8, "xEnd": 14 },
+        { "y": 35, "xStart": -14, "xEnd": -8 },
+        { "y": 35, "xStart": 8, "xEnd": 14 },
+        { "y": 36, "xStart": -14, "xEnd": -8 },
+        { "y": 36, "xStart": 8, "xEnd": 14 },
+        { "y": 37, "xStart": -13, "xEnd": -8 },
+        { "y": 37, "xStart": 8, "xEnd": 13 },
+        { "y": 38, "xStart": -13, "xEnd": -8 },
+        { "y": 38, "xStart": 8, "xEnd": 13 },
+        { "y": 39, "xStart": -13, "xEnd": -8 },
+        { "y": 39, "xStart": 8, "xEnd": 13 },
+        { "y": 40, "xStart": -13, "xEnd": -8 },
+        { "y": 40, "xStart": 8, "xEnd": 13 },
+        { "y": 41, "xStart": -12, "xEnd": -9 },
+        { "y": 41, "xStart": 9, "xEnd": 12 },
+        { "y": 42, "xStart": -12, "xEnd": -9 },
+        { "y": 42, "xStart": 9, "xEnd": 12 },
+        { "y": 43, "xStart": -12, "xEnd": -9 },
+        { "y": 43, "xStart": 9, "xEnd": 12 },
+        { "y": 44, "xStart": -12, "xEnd": -9 },
+        { "y": 44, "xStart": 9, "xEnd": 12 }
+      ]
+    },
+    "soul_patch": {
+      "type": "soul_patch",
+      "rows": []
+    },
+    "van_dyke": {
+      "type": "van_dyke",
+      "rows": []
+    },
+    "handlebar": {
+      "type": "handlebar",
+      "rows": []
+    },
+    "chinstrap": {
+      "type": "chinstrap",
+      "rows": []
+    }
+  }
+}

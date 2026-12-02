@@ -1,0 +1,86 @@
+{
+  "version": "1.0",
+  "description": "Face shape templates and feature placement configurations for portraits",
+  "templates": {
+    "round": {
+      "jawCurve": "round",
+      "widthRatio": 0.7,
+      "heightRatio": 0.55,
+      "foreheadHeight": 0.18,
+      "chinLength": 0.12
+    },
+    "square": {
+      "jawCurve": "square",
+      "widthRatio": 0.72,
+      "heightRatio": 0.58,
+      "foreheadHeight": 0.16,
+      "chinLength": 0.1
+    },
+    "pointed": {
+      "jawCurve": "pointed",
+      "widthRatio": 0.65,
+      "heightRatio": 0.6,
+      "foreheadHeight": 0.2,
+      "chinLength": 0.18
+    },
+    "oval": {
+      "jawCurve": "oval",
+      "widthRatio": 0.62,
+      "heightRatio": 0.58,
+      "foreheadHeight": 0.2,
+      "chinLength": 0.14
+    }
+  },
+  "featurePlacements": {
+    "round": {
+      "eyeY": 0.38,
+      "eyeSpacing": 12,
+      "eyeSize": 4,
+      "noseY": 0.55,
+      "noseWidth": 3,
+      "mouthY": 0.74,
+      "mouthWidth": 6,
+      "earY": 0.4
+    },
+    "square": {
+      "eyeY": 0.33,
+      "eyeSpacing": 12,
+      "eyeSize": 4,
+      "noseY": 0.55,
+      "noseWidth": 3,
+      "mouthY": 0.76,
+      "mouthWidth": 7,
+      "earY": 0.4
+    },
+    "pointed": {
+      "eyeY": 0.32,
+      "eyeSpacing": 10,
+      "eyeSize": 4,
+      "noseY": 0.55,
+      "noseWidth": 3,
+      "mouthY": 0.76,
+      "mouthWidth": 5,
+      "earY": 0.4
+    },
+    "oval": {
+      "eyeY": 0.35,
+      "eyeSpacing": 10,
+      "eyeSize": 4,
+      "noseY": 0.55,
+      "noseWidth": 3,
+      "mouthY": 0.76,
+      "mouthWidth": 6,
+      "earY": 0.4
+    }
+  },
+  "defaultFeaturePlacement": {
+    "eyeY": 0.35,
+    "eyeSpacing": 10,
+    "eyeSize": 4,
+    "noseY": 0.55,
+    "noseWidth": 3,
+    "mouthY": 0.76,
+    "mouthWidth": 6,
+    "earY": 0.4
+  }
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Plain Script Faces</title>
+  <style>
+    body { margin: 0; padding: 16px; background: #111318; color: #e6e8ee; font: 14px/1.4 system-ui, sans-serif; }
+    .faces { display: flex; flex-wrap: wrap; gap: 8px; }
+    canvas { image-rendering: pixelated; border-radius: 6px; }
+    .faces canvas { width: 128px; height: 128px; }
+  </style>
+</head>
+<body>
+  <p>One file, no build step: <code>bundle/avatar-face.iife.js</code> sets <code>window.AvatarGen</code>. The big one is live.</p>
+  <canvas id="live"></canvas>
+  <div class="faces" id="faces"></div>
+  <p>Same file, own attributes: <code>setAvatarConfig</code> swaps in a config with a baker, a meadow backdrop and a flour colorway.</p>
+  <div class="faces" id="village"></div>
+  <script src="../bundle/avatar-face.iife.js"></script>
+  <script>
+    const {
+      resolveIdentity, portraitParamsOf, CharacterPortraitGenerator, AnimatedPortraitPlayer,
+      SPACE_CONFIG, extendAvatarConfig, setAvatarConfig, resetAvatarConfig, hex, defaultBackgroundFor,
+    } = window.AvatarGen;
+
+    const me = resolveIdentity(2026, { job: 'trader' });
+    // Pin the backdrop: the player redraws every frame, after the config swap below.
+    new AnimatedPortraitPlayer(document.getElementById('live'), { ...portraitParamsOf(me), backgroundType: defaultBackgroundFor(me.seed, me.job) }, { size: 256 });
+
+    for (let seed = 1; seed <= 12; seed++) {
+      const id = resolveIdentity(seed);
+      document.getElementById('faces').append(new CharacterPortraitGenerator(seed).generateCanvas(portraitParamsOf(id)));
+    }
+
+    // A project's own look: start from space, replace jobs, scenes and colours.
+    setAvatarConfig(extendAvatarConfig(SPACE_CONFIG, {
+      name: 'Bakery',
+      jobs: {
+        baker: { garments: ['apron', 'buttonup'], colorway: 'flour', backgrounds: ['meadow'], headwear: ['none', 'beret'], facialHair: ['none', 'mustache'], accessories: ['none', 'glasses'] },
+      },
+      civilian: { garments: ['sweater', 'vest'], colorways: ['flour', 'civilian_blue'], backgrounds: ['meadow', 'gradient'] },
+      scenes: {
+        meadow(buf) {
+          for (let y = 0; y < 64; y++) buf.fillRect(0, y, 64, 1, y < 36 ? hex(120 + y, 170 + y, 220) : '#5a9a48');
+        },
+      },
+      palettes: { clothing: { flour: { primary: '#e8e0d0', secondary: '#c8c0b0', accent: '#a07850', outline: '#585048' } } },
+      colorways: [{ value: 'flour', label: 'Flour' }],
+    }));
+    for (let seed = 1; seed <= 6; seed++) {
+      const id = resolveIdentity(seed, seed % 2 ? { job: 'baker' } : {});
+      document.getElementById('village').append(new CharacterPortraitGenerator(seed).generateCanvas(portraitParamsOf(id)));
+    }
+    resetAvatarConfig();
+  </script>
+</body>
+</html>

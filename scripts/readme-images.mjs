@@ -1,0 +1,158 @@
+// The README's pictures. Builds the kit and the village example into a temporary module, then draws:
+//   docs/alive.gif    a row of faces living: blinking, glancing, one talking, one winking, one hit
+//   docs/walk.gif     a crew walking (the eight frame stride)
+//   docs/faces.png    a crew of seeds
+//   docs/living.png   one face through the LivingFace cues
+//   docs/walk.png     the stride frame by frame
+//   docs/hair.png, docs/hats.png, docs/scenes.png, docs/skin.png   one face per value
+//   docs/worlds.png   the same seeds in the space config and the village example
+// usage: node scripts/readme-images.mjs [outDir=docs]
+// The studio screenshot (docs/studio.png) is taken from the running studio: see CONTRIBUTING.md.
+import { build } from 'vite';
+import { createCanvas } from 'canvas';
+import gifenc from 'gifenc';
+import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { resolve, join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+
+const { GIFEncoder, quantize, applyPalette } = gifenc;
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const [outDir = join(root, 'docs')] = process.argv.slice(2);
+mkdirSync(outDir, { recursive: true });
+
+// ---- The kit and the village config, as one module ----
+const tmp = mkdtempSync(join(tmpdir(), 'avatar-readme-'));
+const entry = join(tmp, 'entry.ts');
+writeFileSync(entry, `export * from ${JSON.stringify(join(root, 'src/index.ts'))};\nexport { VILLAGE_CONFIG } from ${JSON.stringify(join(root, 'examples/village.ts'))};\n`);
+await build({ root, configFile: false, logLevel: 'warn', build: { outDir: tmp, emptyOutDir: false, minify: false, lib: { entry, formats: ['es'], fileName: () => 'kit.js' } } });
+globalThis.document = { createElement: () => createCanvas(1, 1) };
+const A = await import(pathToFileURL(join(tmp, 'kit.js')).href);
+rmSync(tmp, { recursive: true, force: true });
+
+const BG = '#0f1218', INK = '#9aa4b2';
+const save = (name, cv) => { const p = join(outDir, name); writeFileSync(p, cv.toBuffer('image/png')); console.log(p, `${cv.width}x${cv.height}`); };
+const portrait = (seed, o = {}, params = {}) => {
+  const id = A.resolveIdentity(seed, o);
+  return new A.CharacterPortraitGenerator(id.seed).generateCanvas({ ...A.portraitParamsOf(id), ...params });
+};
+
+function sheet(cells, cols, cellW, cellH, pad, labelH = 0) {
+  const rows = Math.ceil(cells.length / cols);
+  const cv = createCanvas(cols * (cellW + pad) + pad, rows * (cellH + labelH + pad) + pad);
+  const ctx = cv.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = BG;
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.font = '13px monospace';
+  cells.forEach(([label, img], n) => {
+    const x = pad + (n % cols) * (cellW + pad), y = pad + Math.floor(n / cols) * (cellH + labelH + pad);
+    ctx.drawImage(img, x, y + labelH, cellW, cellH);
+    if (label) { ctx.fillStyle = INK; ctx.fillText(label, x + 2, y + labelH - 5); }
+  });
+  return cv;
+}
+
+/** Frames (canvases of one size) to an animated GIF, each frame with its own palette. */
+function gif(name, frames, delay) {
+  const enc = GIFEncoder();
+  for (const cv of frames) {
+    const { data } = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
+    const palette = quantize(data, 256);
+    enc.writeFrame(applyPalette(data, palette), cv.width, cv.height, { palette, delay });
+  }
+  enc.finish();
+  const p = join(outDir, name);
+  writeFileSync(p, enc.bytes());
+  console.log(p, `${frames[0].width}x${frames[0].height}, ${frames.length} frames`);
+}
+
+/** The first moment from t (10 ms steps) when this seed's face is at rest. */
+const restOf = (seed, t = 0) => { while (t < 120000) { const s = A.lifeAt(seed, t); if (!s.lid && !s.gx && !s.hx && !s.hy && !s.by && s.brows === 'neutral' && s.mouth === 'neutral') return t; t += 10; } return 0; };
+
+// ---- alive.gif: six faces over four seconds ----
+{
+  const cast = [[2024, {}], [31337, { job: 'pirate' }], [777, {}], [5150, { job: 'trader' }], [90210, {}], [4242, { job: 'miner' }]];
+  const S = 2, W = 64 * S, pad = 8, FPS = 15, SECONDS = 4, LINE = 'HELLO THERE, PILOT. READY TO FLY?';
+  const faces = cast.map(([seed, o]) => { const id = A.resolveIdentity(seed, o); return { face: new A.LivingFace(A.portraitParamsOf(id)), t0: restOf(seed) }; });
+  const frames = [];
+  for (let f = 0; f < FPS * SECONDS; f++) {
+    const ms = (f * 1000) / FPS;
+    const cv = createCanvas(cast.length * (W + pad) + pad, W + 2 * pad), ctx = cv.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = BG; ctx.fillRect(0, 0, cv.width, cv.height);
+    faces.forEach(({ face, t0 }, i) => {
+      const cue = {};
+      if (i === 0) { const shown = Math.floor(((ms - 300) / 1000) * 14); if (shown > 0 && shown <= LINE.length) { cue.talking = true; cue.open = A.mouthAt(LINE, shown); } }
+      if (i === 2 && ms > 1600 && ms < 2400) { cue.wink = true; cue.mouth = 'smile'; cue.brows = 'one_raised'; }
+      if (i === 3) { cue.dmg = ms > 2000 ? 2 : 0; cue.hitAt = ms > 2000 ? t0 + 2000 : null; }
+      if (i === 4) cue.look = ms > 2100 && ms < 3300 ? { x: -1, y: 0 } : null;
+      if (i === 5 && ms > 900 && ms < 1900) cue.look = { x: 0, y: 1 };
+      ctx.drawImage(face.at(t0 + ms, cue), pad + i * (W + pad), pad, W, W);
+    });
+    frames.push(cv);
+  }
+  gif('alive.gif', frames, Math.round(1000 / FPS));
+}
+
+// ---- walk.gif: a crew walking ----
+{
+  const g = new A.AvatarWalkerGenerator(), S = 4, W = 24 * S, H = 28 * S, pad = 10;
+  const crew = [[808, ''], [101, 'pirate'], [4242, ''], [303, 'patrol_guard'], [2024, 'miner'], [777, '']]
+    .map(([seed, job]) => g.generateStride(A.walkerAppearanceOf(A.resolveIdentity(seed, job ? { job } : {}))));
+  const frames = [];
+  for (let f = 0; f < A.STRIDE_FRAMES * 2; f++) {
+    const cv = createCanvas(crew.length * (W + pad) + pad, H + 2 * pad), ctx = cv.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = BG; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = '#1c222c'; ctx.fillRect(0, pad + H - 2, cv.width, 2);
+    crew.forEach((stride, i) => ctx.drawImage(stride[(f + i * 3) % stride.length], pad + i * (W + pad), pad, W, H));
+    frames.push(cv);
+  }
+  gif('walk.gif', frames, 110);
+}
+
+// ---- Stills ----
+const jobs = [undefined, ...Object.keys(A.getAvatarConfig().jobs)];
+const crew = [];
+for (let n = 0; n < 16; n++) { const job = jobs[n % jobs.length]; crew.push(['', portrait(101 + n * 7919, job ? { job } : {})]); }
+save('faces.png', sheet(crew, 8, 128, 128, 6));
+
+{
+  const id = A.resolveIdentity(4242, {}), params = A.portraitParamsOf(id), t0 = restOf(id.seed);
+  const cues = [
+    ['rest', {}], ['blink', { shut: true }], ['wink', { wink: true }], ['look down', { look: { x: 0, y: 1 } }],
+    ['look aside', { look: { x: 1, y: 0 } }], ['"A"', { open: A.mouthOpenFor('A'), talking: true }], ['"O"', { open: A.mouthOpenFor('O'), talking: true }],
+    ['smile', { mouth: 'smile', brows: 'raised' }], ['hurt', { dmg: 3 }],
+  ];
+  const living = cues.map(([label, cue]) => [label, new A.LivingFace(params).at(t0, cue)]);
+  living.push(['flinch', new A.LivingFace(params).at(t0 + 60, { hitAt: t0 })]);
+  save('living.png', sheet(living, 5, 128, 128, 6, 18));
+}
+
+{
+  const g = new A.AvatarWalkerGenerator(), walk = [];
+  for (const [seed, job] of [[808, ''], [101, 'pirate']]) g.generateStride(A.walkerAppearanceOf(A.resolveIdentity(seed, job ? { job } : {}))).forEach((c) => walk.push(['', c]));
+  save('walk.png', sheet(walk, A.STRIDE_FRAMES, 72, 84, 6));
+}
+
+// one face per value, on a plain backdrop so the part reads
+const per = (values, make) => values.map((v, i) => [String(v).replace(/_/g, ' '), make(v, i)]);
+const plain = { backgroundType: 'gradient' };
+const hairColors = ['black', 'brown', 'auburn', 'blonde', 'ginger', 'gray'];
+save('hair.png', sheet(per(A.drawableHairStyles(), (h, i) => portrait(300 + i, { hairStyle: h, hairColor: hairColors[i % hairColors.length], headwear: 'none', facialHair: 'none', accessories: [] }, plain)), 10, 96, 96, 6, 18));
+save('hats.png', sheet(per(A.DRAWABLE_HEADWEAR.filter((h) => h !== 'none'), (h, i) => portrait(500 + i, { headwear: h, accessories: [] }, plain)), 10, 96, 96, 6, 18));
+save('scenes.png', sheet(per(Object.keys(A.getAvatarConfig().scenes), (s) => portrait(2024, {}, { backgroundType: s })), 5, 128, 128, 6, 18));
+save('skin.png', sheet(per(['pale', 'fair', 'light', 'olive', 'medium', 'tan', 'brown', 'dark', 'deep'], (t, i) => portrait(4242, { skinTone: t, headwear: 'none', accessories: [], facialHair: 'none', hairStyle: ['curly', 'locs', 'bun', 'afro', 'wavy', 'braids', 'coils', 'long', 'cornrows'][i] }, plain)), 9, 96, 96, 6, 18));
+
+// the same seeds, two worlds
+{
+  const seeds = [11, 22, 33, 44, 55, 66], cells = [];
+  const space = seeds.map((s, i) => portrait(s, i % 2 ? { job: Object.keys(A.SPACE_CONFIG.jobs)[i] } : {}));
+  A.setAvatarConfig(A.VILLAGE_CONFIG);
+  const village = seeds.map((s, i) => portrait(s, i % 2 ? { job: Object.keys(A.VILLAGE_CONFIG.jobs)[i % Object.keys(A.VILLAGE_CONFIG.jobs).length] } : {}));
+  A.resetAvatarConfig();
+  space.forEach((c, i) => cells.push([i ? '' : 'space (the default)', c]));
+  village.forEach((c, i) => cells.push([i ? '' : 'village (examples/village.ts)', c]));
+  save('worlds.png', sheet(cells, 6, 112, 112, 6, 18));
+}

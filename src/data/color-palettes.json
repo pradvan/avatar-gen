@@ -1,0 +1,415 @@
+{
+  "version": "1.0",
+  "description": "Color palettes for procedural character portrait generation with multiple shading levels",
+  "skinPalettes": {
+    "pale": {
+      "highlight": "#ffeedf",
+      "base": "#eeddcc",
+      "shadow": "#ccaa99",
+      "deep": "#aa8877",
+      "outline": "#664433"
+    },
+    "fair": {
+      "highlight": "#ffe8d4",
+      "base": "#ecd3ba",
+      "shadow": "#cca88c",
+      "deep": "#a68066",
+      "outline": "#63412c"
+    },
+    "light": {
+      "highlight": "#ffe0c8",
+      "base": "#e8c8a8",
+      "shadow": "#c8a080",
+      "deep": "#a07858",
+      "outline": "#604830"
+    },
+    "olive": {
+      "highlight": "#e4c8a0",
+      "base": "#d0b088",
+      "shadow": "#b08c64",
+      "deep": "#8a6a48",
+      "outline": "#54402a"
+    },
+    "medium": {
+      "highlight": "#ddb088",
+      "base": "#c89868",
+      "shadow": "#a87848",
+      "deep": "#885830",
+      "outline": "#503018"
+    },
+    "tan": {
+      "highlight": "#c89058",
+      "base": "#a87040",
+      "shadow": "#885028",
+      "deep": "#683818",
+      "outline": "#402008"
+    },
+    "brown": {
+      "highlight": "#a87850",
+      "base": "#8a5c34",
+      "shadow": "#6c4420",
+      "deep": "#503014",
+      "outline": "#301c08"
+    },
+    "dark": {
+      "highlight": "#906040",
+      "base": "#704828",
+      "shadow": "#583818",
+      "deep": "#402810",
+      "outline": "#281808"
+    },
+    "deep": {
+      "highlight": "#704030",
+      "base": "#583020",
+      "shadow": "#402018",
+      "deep": "#301010",
+      "outline": "#200808"
+    }
+  },
+  "hairPalettes": {
+    "black": {
+      "highlight": "#484848",
+      "base": "#282828",
+      "shadow": "#181818",
+      "outline": "#080808"
+    },
+    "brown": {
+      "highlight": "#907050",
+      "base": "#685030",
+      "shadow": "#483820",
+      "outline": "#282010"
+    },
+    "auburn": {
+      "highlight": "#b06840",
+      "base": "#884828",
+      "shadow": "#683018",
+      "outline": "#401808"
+    },
+    "blonde": {
+      "highlight": "#f8e8a0",
+      "base": "#d8c878",
+      "shadow": "#b8a858",
+      "outline": "#887830"
+    },
+    "ginger": {
+      "highlight": "#f8a050",
+      "base": "#d87830",
+      "shadow": "#a85820",
+      "outline": "#783810"
+    },
+    "gray": {
+      "highlight": "#c0c0c0",
+      "base": "#909090",
+      "shadow": "#606060",
+      "outline": "#383838"
+    },
+    "white": {
+      "highlight": "#ffffff",
+      "base": "#e0e0e0",
+      "shadow": "#b0b0b0",
+      "outline": "#707070"
+    },
+    "cyan": {
+      "highlight": "#80f8f8",
+      "base": "#40d8d8",
+      "shadow": "#20a8a8",
+      "outline": "#106060"
+    },
+    "purple": {
+      "highlight": "#d080f8",
+      "base": "#a848d8",
+      "shadow": "#7828a8",
+      "outline": "#481060"
+    },
+    "pink": {
+      "highlight": "#f8a0c8",
+      "base": "#d86898",
+      "shadow": "#a84068",
+      "outline": "#682040"
+    },
+    "red": {
+      "highlight": "#e05848",
+      "base": "#b03028",
+      "shadow": "#801c18",
+      "outline": "#500c08"
+    },
+    "blue": {
+      "highlight": "#6888d8",
+      "base": "#3a5ab0",
+      "shadow": "#284080",
+      "outline": "#142048"
+    }
+  },
+  "eyePalettes": {
+    "brown": {
+      "iris": "#684830",
+      "pupil": "#201008",
+      "highlight": "#ffffff",
+      "sclera": "#f0e8e0"
+    },
+    "blue": {
+      "iris": "#4888c8",
+      "pupil": "#103050",
+      "highlight": "#ffffff",
+      "sclera": "#f0f0f8"
+    },
+    "green": {
+      "iris": "#408848",
+      "pupil": "#103010",
+      "highlight": "#ffffff",
+      "sclera": "#f0f8f0"
+    },
+    "hazel": {
+      "iris": "#888040",
+      "pupil": "#302810",
+      "highlight": "#ffffff",
+      "sclera": "#f0e8e0"
+    },
+    "gray": {
+      "iris": "#787888",
+      "pupil": "#303040",
+      "highlight": "#ffffff",
+      "sclera": "#f0f0f0"
+    },
+    "red": {
+      "iris": "#c83030",
+      "pupil": "#500808",
+      "highlight": "#f8a0a0",
+      "sclera": "#f0e0e0"
+    },
+    "gold": {
+      "iris": "#d8a830",
+      "pupil": "#604008",
+      "highlight": "#f8f0a0",
+      "sclera": "#f8f0e0"
+    },
+    "amber": {
+      "iris": "#d88828",
+      "pupil": "#502808",
+      "highlight": "#f8d8a0",
+      "sclera": "#f8f0e0"
+    },
+    "cybernetic": {
+      "iris": "#00f8f8",
+      "pupil": "#004848",
+      "highlight": "#a0f8f8",
+      "sclera": "#102020"
+    }
+  },
+  "clothingPalettes": {
+    "pirate_red": {
+      "primary": "#882828",
+      "secondary": "#583030",
+      "accent": "#d8a040",
+      "outline": "#301010"
+    },
+    "pirate_black": {
+      "primary": "#282828",
+      "secondary": "#404040",
+      "accent": "#c89030",
+      "outline": "#101010"
+    },
+    "pirate_brown": {
+      "primary": "#5c4030",
+      "secondary": "#403028",
+      "accent": "#b89050",
+      "outline": "#201810"
+    },
+    "military_blue": {
+      "primary": "#384858",
+      "secondary": "#506070",
+      "accent": "#909090",
+      "outline": "#182028"
+    },
+    "military_gray": {
+      "primary": "#505050",
+      "secondary": "#686868",
+      "accent": "#a0a0a0",
+      "outline": "#282828"
+    },
+    "civilian_brown": {
+      "primary": "#584840",
+      "secondary": "#706858",
+      "accent": "#988878",
+      "outline": "#302820"
+    },
+    "civilian_blue": {
+      "primary": "#405868",
+      "secondary": "#587080",
+      "accent": "#8098a8",
+      "outline": "#203040"
+    },
+    "civilian_green": {
+      "primary": "#405840",
+      "secondary": "#587058",
+      "accent": "#809878",
+      "outline": "#203020"
+    },
+    "miner_orange": {
+      "primary": "#b87030",
+      "secondary": "#886028",
+      "accent": "#f8a048",
+      "outline": "#503010"
+    },
+    "miner_yellow": {
+      "primary": "#a8a030",
+      "secondary": "#808028",
+      "accent": "#d8d048",
+      "outline": "#404008"
+    },
+    "smuggler_dark": {
+      "primary": "#303038",
+      "secondary": "#484850",
+      "accent": "#686870",
+      "outline": "#181820"
+    },
+    "hunter_leather": {
+      "primary": "#604838",
+      "secondary": "#483830",
+      "accent": "#907058",
+      "outline": "#282018"
+    },
+    "neutral": {
+      "primary": "#585858",
+      "secondary": "#707070",
+      "accent": "#909090",
+      "outline": "#303030"
+    },
+    "faction_settlers": {
+      "primary": "#2e5a38",
+      "secondary": "#3d6e48",
+      "accent": "#6ecf7a",
+      "outline": "#14301c"
+    },
+    "faction_settlers_b": {
+      "primary": "#4a5430",
+      "secondary": "#5c6840",
+      "accent": "#b8c86a",
+      "outline": "#2a3014"
+    },
+    "faction_corp": {
+      "primary": "#243c54",
+      "secondary": "#2e4e6c",
+      "accent": "#3d8fd4",
+      "outline": "#0c2234"
+    },
+    "faction_corp_b": {
+      "primary": "#2a3458",
+      "secondary": "#384878",
+      "accent": "#5a6ec8",
+      "outline": "#14182e"
+    },
+    "faction_pirates": {
+      "primary": "#5a2228",
+      "secondary": "#6e2c34",
+      "accent": "#c83a48",
+      "outline": "#2a1014"
+    },
+    "faction_cult": {
+      "primary": "#3a2858",
+      "secondary": "#4a3470",
+      "accent": "#8a4ec8",
+      "outline": "#1a1028"
+    },
+    "faction_nomads": {
+      "primary": "#5a3a18",
+      "secondary": "#704820",
+      "accent": "#d4893a",
+      "outline": "#2a180c"
+    },
+    "faction_independent": {
+      "primary": "#3a4048",
+      "secondary": "#4c545c",
+      "accent": "#7a8490",
+      "outline": "#14161a"
+    }
+  },
+  "accessoryPalettes": {
+    "leather_brown": {
+      "primary": "#6c5040",
+      "secondary": "#504030",
+      "accent": "#8c7060",
+      "outline": "#302820"
+    },
+    "leather_black": {
+      "primary": "#383838",
+      "secondary": "#282828",
+      "accent": "#505050",
+      "outline": "#181818"
+    },
+    "metal_gray": {
+      "primary": "#808080",
+      "secondary": "#606060",
+      "accent": "#a0a0a0",
+      "outline": "#404040"
+    },
+    "metal_gold": {
+      "primary": "#c8a040",
+      "secondary": "#a08030",
+      "accent": "#e8c060",
+      "outline": "#604010"
+    },
+    "fabric_red": {
+      "primary": "#a03030",
+      "secondary": "#802020",
+      "accent": "#c04040",
+      "outline": "#501010"
+    },
+    "fabric_blue": {
+      "primary": "#3050a0",
+      "secondary": "#204080",
+      "accent": "#4070c0",
+      "outline": "#102050"
+    },
+    "hardhat_yellow": {
+      "primary": "#d8c030",
+      "secondary": "#b0a028",
+      "accent": "#f0d848",
+      "outline": "#605010"
+    },
+    "hardhat_orange": {
+      "primary": "#d87030",
+      "secondary": "#b05820",
+      "accent": "#f89048",
+      "outline": "#603010"
+    },
+    "goggles": {
+      "primary": "#484848",
+      "secondary": "#303030",
+      "accent": "#60b8c8",
+      "outline": "#181818"
+    }
+  },
+  "backgroundPalettes": {
+    "space": {
+      "dark": "#0a1018",
+      "mid": "#182030",
+      "light": "#284050",
+      "accent": "#506080"
+    },
+    "station": {
+      "dark": "#181820",
+      "mid": "#282838",
+      "light": "#404058",
+      "accent": "#606080"
+    },
+    "planet": {
+      "dark": "#101810",
+      "mid": "#203020",
+      "light": "#385038",
+      "accent": "#507050"
+    }
+  },
+  "professionColors": {
+    "combat": {
+      "primary": "#ff4444",
+      "secondary": "#cc3333",
+      "glow": "rgba(255, 68, 68, 0.3)"
+    },
+    "economic": {
+      "primary": "#00ff00",
+      "secondary": "#00cc00",
+      "glow": "rgba(0, 255, 0, 0.3)"
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "version": "1.1",
+  "description": "Job-specific portrait configuration pools for NPCs",
+  "jobs": {
+    "pirate": {
+      "hatPool": ["bandana", "tricorn", "none", "hood", "cowboy", "headband"],
+      "facialHairPool": ["full_beard", "stubble", "goatee", "mutton_chops", "handlebar", "van_dyke"],
+      "accessoryPool": ["eyepatch", "earring", "scar", "none", "cigar", "necklace"],
+      "clothingPool": ["coat", "vest", "jacket", "hoodie", "vneck"],
+      "clothingPaletteKey": "pirate_red",
+      "professionCategory": "combat"
+    },
+    "bounty_hunter": {
+      "hatPool": ["helmet", "hood", "none", "cap", "ushanka", "visor_hat"],
+      "facialHairPool": ["stubble", "goatee", "none", "mustache", "chinstrap", "soul_patch"],
+      "accessoryPool": ["scar", "cybernetic", "glasses", "none", "visor", "shades"],
+      "clothingPool": ["armor", "jacket", "coat", "turtleneck"],
+      "clothingPaletteKey": "hunter_leather",
+      "professionCategory": "combat"
+    },
+    "patrol_guard": {
+      "hatPool": ["helmet", "cap", "none", "beret", "pilot_cap"],
+      "facialHairPool": ["none", "mustache", "stubble", "handlebar"],
+      "accessoryPool": ["none", "glasses", "visor"],
+      "clothingPool": ["uniform", "armor", "turtleneck"],
+      "clothingPaletteKey": "military_blue",
+      "professionCategory": "combat"
+    },
+    "escort": {
+      "hatPool": ["helmet", "cap", "none", "beret"],
+      "facialHairPool": ["stubble", "none", "goatee", "soul_patch"],
+      "accessoryPool": ["glasses", "none", "scar", "visor"],
+      "clothingPool": ["armor", "uniform", "jacket", "turtleneck"],
+      "clothingPaletteKey": "military_gray",
+      "professionCategory": "combat"
+    },
+    "trader": {
+      "hatPool": ["fedora", "cap", "none", "bowler", "top_hat"],
+      "facialHairPool": ["mustache", "none", "goatee", "stubble", "handlebar", "van_dyke"],
+      "accessoryPool": ["glasses", "none", "earring", "monocle", "necklace"],
+      "clothingPool": ["vest", "jacket", "casual", "buttonup", "tshirt"],
+      "clothingPaletteKey": "civilian_brown",
+      "professionCategory": "economic"
+    },
+    "miner": {
+      "hatPool": ["hardhat", "cap", "goggles_up", "bandana", "ushanka"],
+      "facialHairPool": ["stubble", "full_beard", "none", "chinstrap"],
+      "accessoryPool": ["goggles", "none", "scar", "mask"],
+      "clothingPool": ["jumpsuit", "tank", "vest", "overalls", "tshirt"],
+      "clothingPaletteKey": "miner_orange",
+      "professionCategory": "economic"
+    },
+    "salvager": {
+      "hatPool": ["cap", "goggles_up", "bandana", "none", "hardhat"],
+      "facialHairPool": ["stubble", "goatee", "none", "chinstrap"],
+      "accessoryPool": ["goggles", "mask", "none", "scar"],
+      "clothingPool": ["jumpsuit", "vest", "jacket", "overalls", "hoodie"],
+      "clothingPaletteKey": "civilian_green",
+      "professionCategory": "economic"
+    },
+    "smuggler": {
+      "hatPool": ["hood", "cap", "fedora", "none", "bowler"],
+      "facialHairPool": ["stubble", "goatee", "none", "soul_patch", "van_dyke"],
+      "accessoryPool": ["scar", "earring", "glasses", "none", "shades", "cigar"],
+      "clothingPool": ["jacket", "coat", "vest", "hoodie", "turtleneck"],
+      "clothingPaletteKey": "smuggler_dark",
+      "professionCategory": "economic"
+    }
+  }
+}

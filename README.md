@@ -1,0 +1,236 @@
+# avatar-gen
+
+[![CI](https://github.com/pradvan/avatar-gen/actions/workflows/ci.yml/badge.svg)](https://github.com/pradvan/avatar-gen/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**Seeded pixel-art faces and bodies for games and apps.** One number rolls one person: a 64x64 portrait with a face, hair, clothes, a hat, accessories and a backdrop, plus a matching full-body sprite that walks. Faces can come alive: they blink, glance around, talk in sync with text, wink, flinch and look worried when things go badly.
+
+![Six generated faces, alive: one talks, one winks, one takes a hit, the others blink and glance around](docs/alive.gif)
+
+**[Try the Avatar Studio](https://pradvan.github.io/avatar-gen/)**: roll faces, pick every part, make them talk, and download a PNG.
+
+## Why this exists
+
+I have been building these little pixel people for years, one game after another, improving them a bit at a time: better heads and hair, more skin tones and hair textures, head coverings, eye shapes, faces that age, bodies that walk, faces that breathe and blink. They now run the pilots in [Scrapship.io](https://scrapship.io), from the match HUD to the news anchors.
+
+I'm releasing it so other people can use it in their own projects, and so we can keep improving it together. If you make something with it, add a hair style, draw a new hat or fix a bug, I'd love to see it: open an issue or a pull request.
+
+## What it does
+
+- **Deterministic.** The same seed and choices always give the same pixels, on every machine. Save a number, not an image.
+- **Portraits:** face shape, skin, five eye shapes, nose, mouth, age, freckles and marks, 29 hair styles, beards, hats and head coverings (hijab, turban, hood), glasses and other accessories, outfits and colours, job and faction looks, ten painted backdrops, damage marks (0 to 3) and expressions.
+- **Living faces:** blinks, glances, head drift, breathing, passing expressions, a flinch when hit, a wink, looking down, sleeping, lip sync from text, eyes that follow the pointer. A pure function of the seed and the clock, so it is testable and the same on every screen. Many faces can be alive at once.
+- **Full body:** a 24x28 sprite from the same identity, with idle, a smooth eight frame walk, sitting, leaning, working, sleeping, cheering, combat moves, and front, side, back and top views.
+- **Make it your own:** every attribute (pools, weights, jobs, scenes, palettes, factions, names) lives in one config object. Ship the space look as it is, or swap in your own (a village example is included).
+- **No dependencies.** Plain `<canvas>`, TypeScript source, and single-file drop-ins for plain JavaScript.
+
+## Gallery
+
+Every picture here is drawn by the kit from a seed: no hand-placed art, no image files. `npm run images` redraws them all.
+
+### A crew from sixteen seeds
+
+![Sixteen generated faces with different jobs, skin, hair, hats and backdrops](docs/faces.png)
+
+### Everyone belongs
+
+Nine skin tones, hair textures from coils and locs to cornrows and braids, head coverings, five eye shapes, freckles, older faces. Every combination works with every other, and who someone is (skin, hair, coverings) is never locked behind a job or a level.
+
+![One face in nine skin tones](docs/skin.png)
+
+### 29 hair styles
+
+![One face per hair style](docs/hair.png)
+
+### Hats and head coverings
+
+![One face per hat or head covering](docs/hats.png)
+
+### Ten painted backdrops
+
+![One face in front of each backdrop](docs/scenes.png)
+
+### Faces that feel alive
+
+Blink, wink, glance, lip sync, smile, worry and flinch. The same moment on every screen, because it is a pure function of the seed and the clock.
+
+![One face through every living cue](docs/living.png)
+
+### A body for every face
+
+The same identity as a walking sprite, with a smooth eight frame stride and dozens of other poses.
+
+![Six people walking](docs/walk.gif)
+
+### Your world, not ours
+
+The default look is a space game. Swap one config and the same seeds become villagers: new jobs, clothes, colours and scenes, with the faces kept.
+
+![The same six seeds in the space config and the village example](docs/worlds.png)
+
+## Quick start
+
+### Plain JavaScript, no build step
+
+Copy one file from [`bundle/`](bundle):
+
+- `avatar-face.iife.js`: a classic `<script src>`; it sets `window.AvatarGen`.
+- `avatar-face.js`: an ES module for `<script type="module">` or `import`.
+- `avatar-gen.js` / `avatar-gen.iife.js`: the same plus full bodies.
+
+Each file stands alone (no imports, data inlined, unminified so you can read and edit it in place).
+
+```html
+<script src="avatar-face.iife.js"></script>
+<script>
+  const id = AvatarGen.resolveIdentity(1234, { job: 'trader' });
+  const face = new AvatarGen.CharacterPortraitGenerator(id.seed).generateCanvas(AvatarGen.portraitParamsOf(id));
+  face.style.cssText = 'width:256px;image-rendering:pixelated';
+  document.body.append(face);
+</script>
+```
+
+### TypeScript
+
+Copy `src/` into your project (for example `src/avatar/`) and import `src/avatar/face.ts` (faces) or `src/avatar/index.ts` (faces and bodies). It needs `resolveJsonModule` for the data files.
+
+```ts
+import {
+  resolveIdentity, portraitParamsOf, walkerAppearanceOf,
+  CharacterPortraitGenerator, AvatarWalkerGenerator,
+} from './avatar';
+
+const id = resolveIdentity(1337, { job: 'pirate', factionArchetype: 'cult' });
+
+const portrait = new CharacterPortraitGenerator(id.seed)
+  .generateCanvas({ ...portraitParamsOf(id), backgroundType: 'cantina', damage: 1 });
+
+const body = new AvatarWalkerGenerator().generateFrames(walkerAppearanceOf(id));
+// body.idle, body.walk[0..3], body.sit, ...
+```
+
+Shortcuts: `generatePortraitCanvas(seed, params?)` and `generatePortraitName(seed, gender?)`.
+
+Draw portraits scaled up with `imageSmoothingEnabled = false` (or CSS `image-rendering: pixelated`).
+
+**A kit to copy, not a library to depend on.** The idea is that your project takes its own copy and changes it freely: pools, jobs, backdrops, how attributes are picked. For bigger changes, fork this repo, change `src/`, run `npm run bundle`, and copy the result.
+
+## Living faces
+
+`lifeAt(seed, now, cue)` says what a face is doing at a moment, as a pure function of the seed and the clock: a blink in every 3.4 s slot (the odd double), glances aside and down, a slow head drift, breath and passing looks. `LivingFace` draws it, repainting only the layer that changed; the head moves as one piece and the light stays put as it turns.
+
+```ts
+import { LivingFace, mouthAt, pointerLook } from './avatar';
+
+const face = new LivingFace(portraitParamsOf(id));            // { bare: true } for no backdrop
+function frame(now) {
+  const pic = face.at(now, {                                  // a 64x64 canvas
+    open: mouthAt(line, lettersShown),                        // lip sync: A wide, E/I teeth, O/U round, M/B/P shut
+    talking: true,                                            // eyes stay on the camera while talking
+    look: pointerLook(pointer, cx, cy, size, now),            // eyes on the pointer; null once it goes quiet
+    wink: false, shut: false, dmg: 0,                         // a wink, asleep, the mood of damage 0..3
+    hitAt: lastHit, blinkAt: lastBlinkButton,                 // a flinch, a blink on demand
+    calm: reducedMotion,                                      // holds still; a talking mouth still moves
+  });
+  ctx.drawImage(pic, 0, 0, 256, 256);
+  requestAnimationFrame(frame);
+}
+```
+
+`LivingFacePool` keeps up to 16 faces alive for a screen full of them (`pool.face(key, params, now)` returns null when all are in use; draw the still portrait then). The mouth has five openings that are shapes, not sizes (0 shut, 0.2 round O, 0.4 small gap, 0.6 teeth, 0.8 teeth and tongue); `mouthOpenFor(letter)` picks one.
+
+There is also `AnimatedPortraitPlayer`, an older self-running player that owns a canvas and animates with chance (talking, blinking, mouse tracking, flinch with a glitch burst, `expressionForMood`). Use `LivingFace` when you want the same moment on every screen or want to test it.
+
+## What you can set
+
+`resolveIdentity(seed, overrides)` takes any of: `job`, `gender`, `skinTone`, `hairStyle`, `hairColor`, `facialHair`, `eyeColor`, `eyeShape` (round, large, narrow, almond, small), `age` (adult, older), `skinMark` (none, freckles, mole, beauty_mark), `headwear`, `clothing`, `clothingColor`, `accessories`, `factionArchetype`, `faceShape`, `noseType`, `faceWidthJitter` (-0.05 to 0.05) and `faceHeightJitter` (-0.03 to 0.03) for the head's small stretch, and `hasScar`. Anything you leave out comes from the seed. Setting one field never changes another.
+
+- A job changes only the job's own look (outfit, colours, its hat, beard and accessory pools); the rest is the seed's own face.
+- A `factionArchetype` dyes the clothes in one of the faction's colours, after every roll; a `clothingColor` you pass wins.
+- Portrait-only params: `backgroundType`, `backgroundColor` (for `solid` and `gradient`), `damage` (0 to 3).
+- Gear: `applyGearVisual(identity, { suit, head, accessory })` puts on equipped items.
+
+Helpers for building an editor: `eyewearOf` / `extraOf` / `withAccessories(rolled, { eyewear, extra })` offer one thing on the eyes and one other accessory; `FACE_WIDTHS` / `FACE_LENGTHS` / `widthName` / `lengthName` name the head's stretch; `seedFromName(name)` gives a name its own face (trimmed, case blind); `attributeChoices(cfg)` lists every value for a config, labelled.
+
+Bodies: `generateFrames(look)` gives every pose (`walk` is the four key frames); `generateStride(look)` gives the smooth eight frame walk; `generateOrthoFrames(look)` the front, side, back and top views.
+
+## Make it your own
+
+Every "what can a face be" choice sits in one object, `SPACE_CONFIG` in [`src/config/space.ts`](src/config/space.ts): gender and colour weights, hair and facial-hair pools, noses, eye shapes, ages, skin marks, head coverings, hats, accessories, roll chances, jobs (garments, colours, backdrops and the job's own hat, beard and accessory pools), civilian sets, factions (colours and creed mark), scenes (name to painter function), colour names, extra palettes, name pools and editor option lists.
+
+Edit that file in your copy, or pass your own config once at start-up, before drawing:
+
+```ts
+import { setAvatarConfig, extendAvatarConfig, SPACE_CONFIG } from './avatar/face';
+
+setAvatarConfig(extendAvatarConfig(SPACE_CONFIG, {
+  jobs: { baker: { garments: ['apron', 'buttonup'], colorway: 'flour', backgrounds: ['meadow'] } },
+  scenes: { meadow: (buf, seed) => { /* paint 64x64 */ } },
+  palettes: { clothing: { flour: { primary: '#e8e0d0', secondary: '#c8c0b0', accent: '#a07850', outline: '#585048' } } },
+}));
+```
+
+`extendAvatarConfig` replaces whole top-level fields (to add one job, keep the rest with `{ ...SPACE_CONFIG.jobs, baker }`); `resetAvatarConfig()` goes back to space. The bundle files carry the same calls (`AvatarGen.setAvatarConfig`). A full second look is in [`examples/village.ts`](examples/village.ts) (baker, gardener, scholar, town guard; meadow, bakery and library scenes; new colours, factions and names). Open the studio with `#theme=village` to see it; [`examples/plain.html`](examples/plain.html) swaps a small config through the drop-in file.
+
+Rules a config follows:
+
+- **Only drawable values.** The painters decide what exists (`DRAWABLE_HEADWEAR`, `DRAWABLE_ACCESSORIES`, `DRAWABLE_GARMENTS`, `drawableHairStyles()`, `drawableFacialHair()`, `CREED_MARKS`, palette keys, and registered scenes plus `gradient`, `solid`, `blur`, `none`). `setAvatarConfig` refuses anything else and lists it; `checkAvatarConfig(cfg)` returns the list without throwing. A new hat or garment needs painter code first.
+- **Order is identity.** The seed walks every pool and weight table in order. Reorder or insert and existing seeds roll different faces; append to keep them.
+- **New attributes roll on a side stream**, so adding them moves nothing else (see `resolveIdentity`).
+- **One look per page.** The config is global: set it before drawing anything.
+
+What is space flavour in the default: the jobs (pirate, bounty hunter, patrol guard, escort, trader, miner, salvager, smuggler, pilot), the scenes (hangar, nebula, cockpit, cantina, station, engine, planet, bridge, cargo, nightcity), the factions and some colours (cyan, purple and pink hair; red, gold and cybernetic eyes). The face pools themselves are neutral.
+
+## The Avatar Studio
+
+![The Avatar Studio](docs/studio.png)
+
+`npm run dev` opens the studio locally (or use the [hosted one](https://pradvan.github.io/avatar-gen/)). A big living face with ROLL, DOWNLOAD (PNG at 8x), a face from a name, and buttons to make it talk, blink, wink, flinch, follow the pointer, look down, sleep, change expression and say a line you type, plus the body walking. Beside it, tabs of pictures (face, hair, clothes, background, more), each split into rows; tap a picture to set that part. Every tab and row has its own ROLL, and LOCK keeps a row through every roll. The address holds the face, so a bookmark brings it back.
+
+## Project layout
+
+```
+src/
+  config/     space.ts (the attribute config), types, active config and checks, what painters can draw
+  identity/   resolveIdentity, adapters, editor helpers (slots.ts)
+  portrait/   CharacterPortraitGenerator, LivingFace, AnimatedPortraitPlayer, palettes, styles, types
+    layers/   head, eyes, hair, facial hair, garments, headwear, accessories, damage, scenes, backgrounds
+  body/       AvatarWalkerGenerator (full-body frames)
+  factions/   archetypes, faction colours, creed dressing
+  damage/     damage levels and face marks
+  core/       SeededRNG, PixelBuffer
+  data/       bundled JSON (face templates, names, palettes, hair)
+  face.ts     face-only entry; index.ts = faces and bodies
+bundle/       drop-in single files (rebuilt by npm run bundle)
+demo/         the Avatar Studio (index.html at the root)
+examples/     plain.html (the drop-in file, no build) and village.ts (a second config)
+scripts/      bundle, contact sheets for checking art, the README images, the studio browser check
+test/         unit and integration tests, with pixel-hash goldens
+docs/         the README images
+```
+
+## Development
+
+Requires Node 20 or newer.
+
+```sh
+npm install
+npm run dev          # the studio
+npm test             # unit and integration tests (vitest + node-canvas, headless)
+npm run typecheck
+npm run bundle       # rebuild bundle/ after any change to src/ (a test fails while it is stale)
+npm run test:studio  # the studio in a real browser (Playwright; Chromium from STUDIO_CHROME or the Playwright folder)
+npm run build        # dist/ (JS and type declarations)
+```
+
+Looking at art changes: `node scripts/sheet.mjs out.png` (a crew), `node scripts/catalog.mjs out.png hair` (one face per value: also `hat`, `garment`, `facial`, `accessory`, `face`, `eyes`, `marks`), `node scripts/body-sheet.mjs out.png hair` (bodies), `node scripts/live-sheet.mjs out.png` (living face states), `node scripts/walk-sheet.mjs out.png` (the walk). They read the bundle, so run `npm run bundle` first.
+
+The identity rolls and body sprites are pinned by pixel-hash goldens (`test/portraitSelfTest.ts`). If you change a roll pool or a painter on purpose, those tests fail: check the change on a sheet, then regenerate the goldens and say why in the pull request.
+
+## Contributing
+
+Contributions are welcome: new hair styles, hats, garments, backdrops, expressions, configs for other settings, bug fixes, docs. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE), by Philip Radvan.

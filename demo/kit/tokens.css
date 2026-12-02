@@ -1,0 +1,65 @@
+/* The house kit, tier 1 and tier 2 tokens.
+   Raw values come from the Scrapship site (site.css line 3); the meanings come from the Sound Studio.
+   Components in kit.css use the meaning names only. Another page takes a copy of this file, never a link to it. */
+:root {
+  /* ---- Tier 1: raw values ---- */
+  --ink-950: #0a0e16;
+  --ink-925: #0b1018;
+  --ink-900: #111823;
+  --ink-875: #16233b;
+  --ink-850: #18202c;
+  --ink-700: #2a323f;
+  --ink-500: #59626e;
+  --ink-400: #7d8794;
+  --ink-300: #a3adba;
+  --ink-000: #ffffff;
+  --steel-800: #262c35;
+  --steel-600: #3a424e;
+  --steel-500: #4a5361;
+  --blue-400: #5b9bff;
+  --blue-500: #4285f4;
+  --blue-700: #2e5dab;
+
+  /* ---- Tier 2: meanings ---- */
+  --bg: var(--ink-950);
+  --panel: var(--ink-900);
+  --panel-sunk: var(--ink-925);
+  --rule: var(--ink-850);
+  --line: var(--ink-700);
+  --text-dim: var(--ink-500);
+  --text-mid: var(--ink-400);
+  --text: var(--ink-300);
+  --text-hi: var(--ink-000);
+
+  --on: var(--ink-000);          /* what is selected or in use: a white ring */
+  --on-bg: var(--ink-875);       /* the fill behind a selected tab */
+  --go: var(--blue-500);         /* the action that moves you on: ROLL */
+  --go-lit: var(--blue-400);
+  --go-edge: var(--blue-700);
+
+  --block: var(--steel-600);     /* a plain hull block */
+  --block-lit: var(--steel-500);
+  --block-edge: var(--steel-800);
+
+  /* Type */
+  --fs-body: 15px;
+  --lh: 1.5;
+  --font: Consolas, Menlo, "DejaVu Sans Mono", ui-monospace, monospace;
+  --fs-label: 13px;
+  --fs-small: 12px;
+  --track: 1px;
+
+  /* Space on a 4 px step */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s6: 24px;
+  --s8: 32px;
+
+  /* Size */
+  --touch: 44px;
+  --edge: 4px;                   /* the darker right and bottom edge of a hull block */
+  --gut: 24px;
+}
+@media (max-width: 899px) { :root { --gut: 16px; } }

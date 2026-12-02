@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Avatar Studio</title>
+  <link rel="stylesheet" href="./demo/kit/tokens.css" />
+  <link rel="stylesheet" href="./demo/kit/kit.css" />
+  <style>
+    /* Page layout only. Left: the face, ROLL, DOWNLOAD and the live buttons. Right: tabs of pictures, each tab and row with its own ROLL. */
+    .studio { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: var(--s8); padding: var(--s6) var(--gut); max-width: 1440px; margin: 0 auto; align-items: start; }
+    .stage { position: sticky; top: var(--s6); display: flex; flex-direction: column; align-items: center; gap: var(--s4); text-align: center; }
+    .stage h1 { margin: 0; color: var(--text-dim); font-size: var(--fs-label); font-weight: normal; letter-spacing: 2px; text-transform: uppercase; }
+    .stage canvas.face { width: 320px; height: 320px; background: var(--panel-sunk); box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
+    .stage .nm { color: var(--text-hi); letter-spacing: 2px; text-transform: uppercase; margin: 0; }
+    .stage .acts { display: flex; gap: var(--s3); }
+    .stage .acts .go { min-width: 140px; }
+    .stage .locks { margin: 0; max-width: 320px; color: var(--text-mid); font-size: var(--fs-label); }
+    .stage .locks:empty { display: none; }
+    .stage .locks button { font: inherit; color: var(--text-hi); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 24px; }
+    .live { width: 320px; display: grid; gap: var(--s2); padding-top: var(--s4); border-top: 1px solid var(--rule); text-align: left; }
+    .live-row { position: relative; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-left: 60px; min-height: 36px; }
+    .live-label { position: absolute; left: 0; top: 10px; font-size: var(--fs-small); letter-spacing: var(--track); text-transform: uppercase; color: var(--text-dim); }
+    .k-input { font: inherit; font-size: var(--fs-label); color: var(--text-hi); background: var(--panel-sunk); border: 1px solid var(--line); padding: 6px 8px; min-height: 32px; min-width: 0; flex: 1 1 120px; }
+    .byname { display: flex; gap: 6px; width: 320px; max-width: 100%; }
+    .walker { width: 72px; height: 84px; image-rendering: pixelated; background: var(--panel-sunk); box-shadow: 0 0 0 1px var(--line); }
+    .picker { min-width: 0; }
+    /* The tabs, sub-tabs and the open row's buttons stay pinned while the pictures scroll under them. */
+    .picker-nav { position: sticky; top: 0; z-index: 6; display: grid; gap: var(--s3); padding: var(--s1) 0 var(--s3); margin-bottom: var(--s4); background: var(--bg); box-shadow: 0 1px 0 var(--rule); }
+    #subnav { display: grid; gap: var(--s3); }
+    #subnav:empty { display: none; }
+    .field-head { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
+    .field-head h2 { margin: 0; font-size: var(--fs-label); font-weight: normal; letter-spacing: var(--track); text-transform: uppercase; color: var(--text-mid); }
+    .field-head.locked h2 { color: var(--text-hi); }
+    .field-head .all { margin-left: auto; }
+
+    @media (max-width: 899px) {
+      .studio { display: block; padding: 0 0 var(--s8); }
+      .stage { top: 0; z-index: 8; flex-direction: row; justify-content: flex-start; gap: var(--s4); padding: var(--s3) var(--gut); text-align: left; background: var(--bg); box-shadow: 0 1px 0 var(--line); }
+      .stage h1 { display: none; }
+      .stage canvas.face { width: 128px; height: 128px; flex: none; }
+      .stage .side { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; flex: 1 1 0; }
+      .stage .acts .go { min-width: 0; }
+      .byname { width: auto; }
+      .live .k-input { flex: none; width: 160px; }
+      .walker { width: 48px; height: 56px; }
+      .stage { flex-wrap: wrap; }
+      .live { width: auto; flex-basis: 100%; display: flex; gap: 6px; padding-top: var(--s3); overflow-x: auto; scrollbar-width: none; }
+      .live::-webkit-scrollbar { display: none; }
+      .live-row { flex-wrap: nowrap; flex: none; padding-left: 0; min-height: 0; }
+      .live-label { display: none; }
+      .live-row + .live-row { padding-left: 6px; border-left: 1px solid var(--line); }
+      .picker { padding: var(--s4) var(--gut) 0; }
+      .picker-nav { top: var(--stage-h, 0px); margin: 0 calc(-1 * var(--gut)) var(--s3); padding: var(--s1) var(--gut) var(--s3); }
+      .picker .k-tabs, .picker .k-subtabs { margin: 0 calc(-1 * var(--gut)); padding-left: var(--gut); padding-right: var(--gut); }
+    }
+    /* The narrowest phones: the face at 1x so the name and buttons still fit beside it. */
+    @media (max-width: 379px) {
+      .stage { gap: var(--s3); }
+      .stage canvas.face { width: 64px; height: 64px; }
+      .stage .nm { font-size: var(--fs-label); }
+      .stage .acts { gap: var(--s2); }
+      .stage .acts .k-btn { padding-left: 12px; padding-right: 12px; }
+    }
+    @media (min-width: 900px) {
+      .stage .side { display: contents; }
+      /* the column never outgrows the window, so the pinned face stays in view (short windows scroll the column) */
+      .stage { max-height: calc(100vh - 2 * var(--s6)); overflow-y: auto; scrollbar-width: thin; }
+    }
+  </style>
+</head>
+<body class="k-page">
+  <main class="studio">
+    <section class="stage" aria-label="Your face">
+      <h1>Avatar Studio</h1>
+      <canvas class="face" id="face" width="320" height="320" role="img" aria-label="Your face. Click it to make it flinch."></canvas>
+      <div class="side">
+        <p class="nm" id="nm"></p>
+        <div class="acts">
+          <button class="k-btn go" id="roll">Roll</button>
+          <button class="k-btn quiet" id="download">Download</button>
+        </div>
+        <form class="byname" id="byname" role="search" aria-label="A face from a name">
+          <input class="k-input" id="name" maxlength="40" placeholder="Face from a name" aria-label="Face from a name" autocomplete="off" />
+          <button class="k-btn small" type="submit">Go</button>
+        </form>
+        <p class="locks" id="locks" aria-live="polite"></p>
+      </div>
+      <div class="live" id="live" role="group" aria-label="Make the face move"></div>
+    </section>
+    <section class="picker" id="picker" aria-label="Change one thing">
+      <div class="picker-nav">
+        <div class="k-tabs" role="tablist" aria-label="Parts" id="tabs"></div>
+        <div id="subnav"></div>
+      </div>
+      <div id="panel" role="tabpanel"></div>
+    </section>
+  </main>
+  <script type="module" src="/demo/main.ts"></script>
+</body>
+</html>

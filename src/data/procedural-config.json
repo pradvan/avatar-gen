@@ -1,0 +1,77 @@
+{
+  "version": "1.0",
+  "description": "Procedural generation configuration and probability weights for portraits",
+  "portraitSize": 64,
+  "portraitCenterX": 32,
+  "portraitCenterY": 32,
+  "faceBounds": {
+    "top": 14,
+    "bottom": 48,
+    "left": 18,
+    "right": 46
+  },
+  "headBounds": {
+    "top": 8,
+    "hairTop": 4
+  },
+  "bodyBounds": {
+    "top": 46,
+    "bottom": 64
+  },
+  "genderDistribution": {
+    "male": 0.45,
+    "female": 0.45,
+    "androgynous": 0.1
+  },
+  "accessoryChances": {
+    "earring": 0.25,
+    "scar": 0.15,
+    "glasses": 0.2,
+    "eyepatch": 0.05,
+    "cybernetic": 0.1,
+    "goggles": 0.15,
+    "mask": 0.08
+  },
+  "headwearChance": 0.7,
+  "noseTypes": ["small", "medium", "large", "wide", "narrow"],
+  "genderHairPools": {
+    "male": ["short", "bald", "shaved", "buzz", "slicked", "spiky", "mohawk", "medium", "afro", "undercut", "mullet", "pompadour", "bob", "long", "wavy"],
+    "female": ["long", "medium", "ponytail", "short", "curly", "shaved", "wavy", "afro", "undercut", "bob", "bun", "pigtails", "mullet", "pompadour"],
+    "androgynous": ["short", "medium", "slicked", "spiky", "long", "shaved", "buzz", "wavy", "undercut", "bob", "bun", "mullet", "pigtails", "pompadour", "afro"]
+  },
+  "genderFacialHairPools": {
+    "male": ["stubble", "goatee", "full_beard", "mustache", "none", "mutton_chops", "soul_patch", "van_dyke", "handlebar", "chinstrap"],
+    "female": ["none"],
+    "androgynous": ["none", "stubble", "soul_patch", "mustache"]
+  },
+  "skinToneWeights": {
+    "pale": 1,
+    "light": 1.2,
+    "medium": 1.5,
+    "tan": 1.2,
+    "dark": 1,
+    "deep": 0.8
+  },
+  "hairColorWeights": {
+    "black": 2,
+    "brown": 2.5,
+    "auburn": 1,
+    "blonde": 1.5,
+    "ginger": 0.6,
+    "gray": 0.8,
+    "white": 0.3,
+    "cyan": 0.15,
+    "purple": 0.1,
+    "pink": 0.1
+  },
+  "eyeColorWeights": {
+    "brown": 3,
+    "blue": 1.5,
+    "green": 1,
+    "hazel": 1,
+    "gray": 0.5,
+    "red": 0.1,
+    "gold": 0.1,
+    "cybernetic": 0.15
+  }
+}

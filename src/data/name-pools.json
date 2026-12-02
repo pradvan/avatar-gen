@@ -1,0 +1,40 @@
+{
+  "version": "1.2",
+  "description": "Name generation pools for procedural character portraits",
+  "firstNamesMale": [
+    "Zane", "Marcus", "Viktor", "Cole", "Jasper", "Drake", "Felix", "Owen", "Silas", "Axel",
+    "Reed", "Flynn", "Nash", "Brock", "Kane", "Rex", "Troy", "Wade", "Blaine", "Dex",
+    "Jax", "Orion", "Kade", "Ryder", "Dante", "Colt", "Zeke", "Milo", "Gage", "Knox",
+    "Beckett", "Easton", "Atlas", "Maverick", "Phoenix", "Roman", "Gunner", "Crew", "Cash", "Ace",
+    "Holt", "Slade", "Finn", "Jett", "Ronan", "Cyrus", "Thane", "Vex", "Gideon", "Cade",
+    "Ryker", "Stone", "Archer", "Bodhi", "Kai", "Leo", "Hugo", "Ivan", "Nero", "Titus",
+    "Bear", "Wolf", "Hawk", "Buck", "Fox", "Moose", "Badger", "Falcon", "Cougar", "Panther",
+    "Butch", "Chunk", "Biff", "Cletus", "Gus", "Hank", "Earl", "Bubba", "Cooter", "Skeeter",
+    "Beef", "Tank", "Brick", "Sledge", "Turbo", "Nitro", "Blaster", "Crunch", "Ruckus", "Chaos"
+  ],
+  "firstNamesFemale": [
+    "Nova", "Kira", "Maya", "Jade", "Luna", "Zara", "Iris", "Vera", "Nyx", "Freya",
+    "Quinn", "Sage", "Echo", "Vega", "Lyra", "Cleo", "Blair", "Juno", "Skye", "Raven",
+    "Seren", "Mira", "Thea", "Ember", "Wren", "Piper", "Harlow", "Astrid", "Celeste", "Daria",
+    "Elara", "Faye", "Gemma", "Hana", "Ivy", "Jinx", "Kaya", "Lexi", "Maeve", "Nia",
+    "Opal", "Pearl", "Rio", "Sable", "Talia", "Uma", "Vesper", "Winter", "Xena", "Yara",
+    "Zelda", "Aurora", "Briar", "Cass", "Delta", "Eden", "Flux", "Gwen", "Haven", "Indigo",
+    "Bunny", "Kitty", "Foxy", "Birdie", "Doe", "Cricket", "Sparrow", "Finch", "Starling", "Otter",
+    "Peaches", "Candy", "Babs", "Dixie", "Dolly", "Flo", "Midge", "Trudy", "Velma", "Beulah",
+    "Bliss", "Glitter", "Dazzle", "Sparkle", "Twinkle", "Fizz", "Pixie", "Jinx", "Hex", "Chaos"
+  ],
+  "lastNames": [
+    "Vance", "Kross", "Wolfe", "Stone", "Drake", "Stark", "Cross", "Steel", "Black", "Frost",
+    "Blaze", "Storm", "Crane", "Thorn", "Pike", "Marsh", "Vale", "Ridge", "Shaw", "Webb",
+    "Hawk", "Rowe", "Vex", "Caine", "Mercer", "Ash", "Nova", "Graves", "Locke", "Reyes",
+    "Quinn", "Knox", "Steele", "Cole", "West", "North", "Hayes", "Brooks", "Rivers", "Fox",
+    "Pierce", "Kane", "Reece", "Sloane", "Ward", "Chase", "Banks", "Lane", "Holt", "Reed",
+    "Archer", "Vaughn", "Saxon", "Ryder", "Vega", "Cruz", "Sinclair", "Monroe", "Sterling", "Novak",
+    "Blackwood", "Ashford", "Stryker", "Voss", "Kessler", "Thorne", "Raven", "Falco", "Orion", "Zenith",
+    "Badger", "Otter", "Ferret", "Weasel", "Marten", "Beaver", "Possum", "Raccoon", "Skunk", "Moose",
+    "Bear", "Wolf", "Lynx", "Bobcat", "Panther", "Cougar", "Falcon", "Eagle", "Osprey", "Condor",
+    "McFly", "Dangles", "Bonkers", "Waffles", "Pickles", "Noodles", "Biscuits", "Crumbs", "Chunks", "Spud",
+    "Thunders", "Kaboom", "Mayhem", "Ruckus", "Havoc", "Bedlam", "Calamity", "Disaster", "Fiasco", "Shambles",
+    "Buttsworth", "Fartington", "Wigglebottom", "Snortface", "Bumstead", "Dorkmeyer", "Goofball", "Dimwit", "Bonehead", "Schmuck"
+  ]
+}
