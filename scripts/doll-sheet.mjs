@@ -38,7 +38,7 @@ const columns = [
 ];
 const cols = columns.length + 1;
 const rowH = FH + 18 + pad;
-const cv = createCanvas(pad + cols * (Math.max(FW, 64 * 2) + pad), pad + seeds.length * rowH + FH + 40);
+const cv = createCanvas(pad + cols * (Math.max(FW, 64 * 2) + pad), pad + seeds.length * rowH + 100 + seeds.length * (Doll.CROWD_FRAME * S + 4));
 const ctx = cv.getContext('2d');
 ctx.imageSmoothingEnabled = false;
 ctx.fillStyle = '#3a4658';
@@ -68,5 +68,25 @@ for (let d = 0; d < 16; d++) {
   const x = pad + 40 + d * 14 * S / 2 + 60;
   HeldItem.drawHeld(ctx, HeldItem.BLASTER, d, x, yb + 40, S / 2);
 }
+// The crowd doll (3 x 8) for the same seeds: four facings, a step, down, crawling, holding the tiny blaster
+const yc = yb + 60;
+ctx.fillStyle = '#ffffff';
+ctx.fillText('crowd: front back left right step step down crawl crawl held', pad, yc - 4);
+const C = S, CF = Doll.CROWD_FRAME * C;
+seeds.forEach(([seed, job], r) => {
+  const look = Doll.dollLook(A.resolveIdentity(seed, job ? { job } : {}));
+  const shots = [
+    [Doll.restPose('front')], [Doll.restPose('back')], [Doll.restPose('left')], [Doll.restPose('right')],
+    [Doll.walkPose(Doll.restPose('right'), 1, 1)], [Doll.walkPose(Doll.restPose('right'), 3, 1)],
+    [Doll.restPose('right'), { down: true }], [Doll.restPose('right'), { crawl: true, phase: 0 }], [Doll.restPose('left'), { crawl: true, phase: 1 }],
+    [Doll.restPose('right'), {}, true],
+  ];
+  shots.forEach(([pose, opt, held], i) => {
+    const x = pad + i * (CF + 4), y = yc + r * (CF + 4);
+    ctx.fillStyle = '#2a3442'; ctx.fillRect(x, y, CF, CF);
+    Doll.drawCrowd(ctx, look, pose, x, y, C, opt || {});
+    if (held) { const g = Doll.crowdGripOf(pose); HeldItem.drawHeld(ctx, HeldItem.TINY_BLASTER, 0, x + g.x * C, y + g.y * C, C); }
+  });
+});
 writeFileSync(out, cv.toBuffer('image/png'));
 console.log(out);

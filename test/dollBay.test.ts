@@ -1,7 +1,7 @@
 /** The studio's Doll tab, headless: shooting pixels, limbs that fall and stay, the crawl, reset, a new person. */
 import { describe, it, expect } from 'vitest';
 import { resolveIdentity, Doll } from '../src/index';
-import { DollBay, DOLL_X, DOLL_Y, FLOOR, STAGE_W, STAGE_H } from '../demo/dollBay';
+import { DollBay, DOLL_X, DOLL_Y, FLOOR, STAGE_W, STAGE_H, CROWD_W, CROWD_H } from '../demo/dollBay';
 
 const bay = () => new DollBay(808, resolveIdentity(808), 'Bubba', () => 0.5);
 /** The stage spot of a grid cell on a doll standing still and whole (no breath at time 0 for this seed is not assumed). */
@@ -78,5 +78,18 @@ describe('the Doll tab', () => {
     b.face('back');
     b.pointAt(STAGE_W, DOLL_Y + 10);
     expect([b.facing, b.aim]).toEqual(['back', false]);
+  });
+
+  it('shows a crowd of eight, this person first, all on the strip, the same at the same moment', () => {
+    const b = bay();
+    expect(b.crowd.length).toBe(8);
+    expect(b.crowd[0]).toBe(b.look);
+    const a = b.crowdPixels(5000);
+    expect(a.length).toBeGreaterThan(8 * 20);
+    for (const p of a) { expect(p.x).toBeGreaterThanOrEqual(0); expect(p.x).toBeLessThan(CROWD_W); expect(p.y).toBeLessThan(CROWD_H); }
+    expect(b.crowdPixels(5000)).toEqual(a);
+    expect(b.crowdPixels(6000)).not.toEqual(a);
+    b.calm = true;
+    expect(b.crowdPixels(1000)).toEqual(b.crowdPixels(9000));
   });
 });

@@ -199,10 +199,13 @@ try {
     const box = await page.locator('#bay').boundingBox();
     check(box && box.width >= 180 && box.x >= 0 && box.x + box.width <= width, `${size}: the doll stage is on screen at a big scale (${box && box.width} px)`);
     check(await page.locator('#bay-turns canvas').count() === 4, `${size}: the four facings show`);
+    const crowdBox = await page.locator('#bay-crowd').boundingBox();
+    check(crowdBox && crowdBox.x + crowdBox.width <= width, `${size}: the crowd strip shows on screen`);
     check((await page.textContent('#bay-status')).trim() === 'Whole.', `${size}: the doll starts whole`);
     // Shoot it: a click on the left shoulder (stage 12, 14 of 30 x 28) takes the arm
-    await page.locator('#bay').scrollIntoViewIfNeeded();
     await page.click('#bay-shoot');
+    // On a phone the face strip is pinned over the top of the page: bring the stage up from the bottom
+    await page.evaluate(() => document.getElementById('bay').scrollIntoView({ block: 'end' }));
     const b = await page.locator('#bay').boundingBox();
     await page.mouse.click(b.x + (12.5 / 30) * b.width, b.y + (14.5 / 28) * b.height);
     check(/arm lost/i.test(await page.textContent('#bay-status')), `${size}: shooting the shoulder takes the arm (${(await page.textContent('#bay-status')).trim()})`);

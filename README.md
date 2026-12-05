@@ -20,7 +20,7 @@ I'm releasing it so other people can use it in their own projects, and so we can
 - **Deterministic.** The same seed and choices always give the same pixels, on every machine. Save a number, not an image.
 - **Portraits:** face shape, skin, five eye shapes, nose, mouth, age, freckles and marks, 29 hair styles, beards, hats and head coverings (hijab, turban, hood), glasses and other accessories, outfits and colours, job and faction looks, ten painted backdrops, damage marks (0 to 3) and expressions.
 - **Living faces:** blinks, glances, head drift, breathing, passing expressions, a flinch when hit, a wink, looking down, sleeping, lip sync from text, eyes that follow the pointer. A pure function of the seed and the clock, so it is testable and the same on every screen. Many faces can be alive at once.
-- **A tiny doll:** the same person in 6x16 pixels for crowded screens, with four facings, a walk, a crawl, blinks and breath, and an optional body model that lets it be shot apart pixel by pixel.
+- **A tiny doll:** the same person in 6x16 pixels (and 3x8 for crowds), with four facings, a walk, a crawl, blinks and breath, and an optional body model that lets it be shot apart pixel by pixel.
 - **Full body:** a 24x28 sprite from the same identity, with idle, a smooth eight frame walk, sitting, leaning, working, sleeping, cheering, combat moves, and front, side, back and top views.
 - **Make it your own:** every attribute (pools, weights, jobs, scenes, palettes, factions, names) lives in one config object. Ship the space look as it is, or swap in your own (a village example is included).
 - **No dependencies.** Plain `<canvas>`, TypeScript source, and single-file drop-ins for plain JavaScript.
@@ -68,6 +68,10 @@ The same identity as a walking sprite, with a smooth eight frame stride and doze
 The same person again, small enough for a whole crowd on one screen: four facings, a step, shot apart, crawling.
 
 ![The doll beside its portrait for four seeds: four facings, a step, shot apart, crawling](docs/doll.png)
+
+And smaller still, 3 x 8, for a crowd or a far-off view: walking, lying where they fell, crawling, armed.
+
+![Twelve crowd dolls, 3 by 8 pixels: standing, walking, one lying down, one crawling, two holding blasters](docs/crowd.png)
 
 ### Your world, not ours
 
@@ -170,11 +174,12 @@ function frame(now) {
 ```
 
 - **`Doll`**: the grid (`fresh()` is a whole body, `null` works too), `dollLook`, `cellColour`, `walkPose`, `crawlPose`, `facingOf`, `dollPoseAt`, `dollPixels`, `drawDoll`, `dollCanvas`, `gripOf` (where the hands are). The frame is 10x20: the grid with two pixels of room each side, the soles always on the same row.
+- **The crowd doll** (in `Doll` too): `crowdPixels(look, pose, { down, crawl })`, `drawCrowd`, `crowdCanvas`, `crowdGripOf`. The same look and poses in 3 x 8 pixels, on a 12 x 12 frame so a body lying down fits the same frame. No wounds and no face at that size; `HeldItem.TINY_BLASTER` is its two-pixel gun.
 - **`DollWounds`** (optional): `standAt` places a doll in your world, `trace` finds the first pixel a shot meets, `carve` and `detach` (or `shoot` for both) take pixels and drop what is no longer held, `fallenPieces` gives what fell ready to draw, `condition` says what the body can still do, and `encode` / `decode` turn wounds into a 24-character string. Torn edges show raw. How hard each part is hit and when a limb or a life is lost are `DEFAULT_RULES`; pass your own with `rulesWith({ cutRows: 1 })`.
 - **`HeldItem`**: something held, drawn in 16 directions by placing every pixel on a whole pixel (never a turned picture), with a sample `BLASTER`.
 - **`PixelFont`**: a 3x5 font for name tags over dolls.
 
-In the studio, the **Doll** tab shows the doll beside the portrait: turn it, walk, crawl, blink, fire, and **Shoot it** to click pixels off.
+In the studio, the **Doll** tab shows the doll beside the portrait: turn it, walk, crawl, blink, fire, and **Shoot it** to click pixels off. Under it, a strip of crowd dolls walks past.
 
 ## What you can set
 

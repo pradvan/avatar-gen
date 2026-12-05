@@ -11,7 +11,7 @@ import {
 import { VILLAGE_CONFIG } from '../examples/village';
 import { Studio, newSeed, themeOf, rowOf } from './studio';
 import { nameOf, type Field, type Key, type Tab } from './fields';
-import { DollBay, STAGE_W, STAGE_H, FLOOR } from './dollBay';
+import { DollBay, STAGE_W, STAGE_H, FLOOR, CROWD_W, CROWD_H } from './dollBay';
 
 const THEMES: Record<string, AvatarConfig> = { village: VILLAGE_CONFIG };
 const theme = themeOf(location.hash);
@@ -260,7 +260,13 @@ function renderBay(): void {
   turns.id = 'bay-turns';
   turns.setAttribute('role', 'img');
   turns.setAttribute('aria-label', 'The doll from the front, the back, the left and the right');
-  view.append(cv, turns);
+  const crowd = el('canvas', 'bay-crowd');
+  crowd.id = 'bay-crowd';
+  const cs = Math.max(2, Math.floor(s / 2));
+  crowd.width = CROWD_W * cs; crowd.height = CROWD_H * cs;
+  crowd.setAttribute('role', 'img');
+  crowd.setAttribute('aria-label', 'A crowd of 3 by 8 pixel dolls: this person and seven others walking, one lying down, one crawling, two armed');
+  view.append(cv, turns, el('p', 'bay-label', 'Crowd doll, 3 x 8'), crowd);
 
   const controls = el('div', 'bay-controls');
   const row = (label: string) => {
@@ -333,6 +339,16 @@ function drawBay(now: number): void {
   ctx.fillRect(0, FLOOR * s, cv.width, cv.height - FLOOR * s);
   for (const p of bay.stagePixels(now)) { ctx.fillStyle = p.colour; ctx.fillRect(p.x * s, p.y * s, s, s); }
   if (bay.facing !== bayFacing) { bayFacing = bay.facing; renderBayText(); }
+
+  // The crowd strip
+  const crowd = document.getElementById('bay-crowd') as HTMLCanvasElement | null;
+  if (crowd) {
+    const cs = crowd.width / CROWD_W, cc = crowd.getContext('2d')!;
+    cc.clearRect(0, 0, crowd.width, crowd.height);
+    cc.fillStyle = '#1c232d';
+    cc.fillRect(0, (Doll.CROWD_GROUND + 1) * cs, crowd.width, crowd.height);
+    for (const p of bay.crowdPixels(now)) { cc.fillStyle = p.colour; cc.fillRect(p.x * cs, p.y * cs, cs, cs); }
+  }
 
   // The four facings, redrawn when the body or the person changes
   const key = bay.wounds + '|' + bayLook;

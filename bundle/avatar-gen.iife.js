@@ -12886,7 +12886,7 @@ var AvatarGen = (function(exports) {
 		"legL",
 		"legR"
 	];
-	var TEMPLATE = [
+	var TEMPLATE$1 = [
 		".HHHH.",
 		"HHHHHH",
 		"HHHHHH",
@@ -12904,7 +12904,7 @@ var AvatarGen = (function(exports) {
 		".LLRR.",
 		".LLRR."
 	];
-	var LETTERS = {
+	var LETTERS$1 = {
 		H: "head",
 		T: "torso",
 		A: "armL",
@@ -12913,7 +12913,7 @@ var AvatarGen = (function(exports) {
 		R: "legR"
 	};
 	/** The part of each cell ('' where the template is empty). */
-	var PART_OF = TEMPLATE.flatMap((row) => row.split("").map((c) => LETTERS[c] ?? ""));
+	var PART_OF = TEMPLATE$1.flatMap((row) => row.split("").map((c) => LETTERS$1[c] ?? ""));
 	function cellAt(x, y) {
 		return x < 0 || y < 0 || x >= 6 || y >= 16 ? -1 : y * 6 + x;
 	}
@@ -13358,6 +13358,139 @@ var AvatarGen = (function(exports) {
 			behind: pose.facing === "back"
 		};
 	}
+	var M = 2;
+	var TEMPLATE = [
+		"HHH",
+		"HHH",
+		"ATB",
+		"ATB",
+		"ATB",
+		"LTR",
+		"L.R",
+		"L.R"
+	];
+	var LETTERS = {
+		H: "head",
+		T: "torso",
+		A: "armL",
+		B: "armR",
+		L: "legL",
+		R: "legR"
+	};
+	var CELLS = [];
+	TEMPLATE.forEach((row, y) => row.split("").forEach((c, x) => {
+		if (LETTERS[c]) CELLS.push({
+			x,
+			y,
+			part: LETTERS[c]
+		});
+	}));
+	/** The colour of one pixel of the crowd doll standing. */
+	function crowdColour(look, x, y, facing = "front") {
+		const hair = look.scalp === "full" ? look.hair : look.skin;
+		if (y === 0) return look.hat && look.hat.kind !== "ears" ? look.hat.colour : hair;
+		if (y === 1) {
+			if (look.frame) return x === 1 && facing !== "back" ? look.skin : look.frame;
+			if (facing === "back") return look.scalp === "full" ? look.hair : look.skinDark;
+			const behind = facing === "left" ? x === 2 : facing === "right" ? x === 0 : false;
+			if (look.scalp === "full" && (behind || look.long && x !== 1)) return look.hair;
+			return look.skin;
+		}
+		if (y <= 4) {
+			if (x !== 1) return y === 4 ? look.skin : look.sleeve;
+			return y === 4 ? look.pants === "#34343c" ? PANTS : look.shirtDark : look.shirt;
+		}
+		if (y === 5 && look.hem) return look.shirt;
+		return y === 7 ? look.boots : look.pants;
+	}
+	/** Lying: the standing pixel x, y laid on the ground with the head the way it faces (left or right). */
+	function laid(x, y, headRight) {
+		return [M + (headRight ? 7 - y : y), 9 - (2 - x)];
+	}
+	/**
+	* The pixels of a crowd doll on its CROWD_FRAME x CROWD_FRAME frame. Standing it takes the pose's facing, steps
+	* (the legs; an arm swing jars at this size), flinch and kick; the breath and blink are left out too.
+	*/
+	function crowdPixels(look, pose = REST, options = {}) {
+		const out = [];
+		const flash = (c) => pose.flash ? "#ffffff" : c;
+		if (options.down || options.crawl) {
+			const headRight = pose.facing !== "left" && pose.facing !== "back";
+			for (const c of CELLS) {
+				const [x, y] = laid(c.x, c.y, headRight);
+				out.push({
+					x: x + pose.x,
+					y,
+					colour: flash(crowdColour(look, c.x, c.y, "front")),
+					part: c.part
+				});
+			}
+			if (options.crawl) {
+				const reach = (options.phase ?? 0) % 2 === 0;
+				const ahead = headRight ? 10 + (reach ? 1 : 0) : 1 - (reach ? 1 : 0);
+				out.push({
+					x: ahead + pose.x,
+					y: 9,
+					colour: flash(look.skin),
+					part: headRight ? "armR" : "armL"
+				});
+			}
+			return out;
+		}
+		const left = Math.floor(9 / 2);
+		for (const part of [
+			"legL",
+			"legR",
+			"torso",
+			"head",
+			"armL",
+			"armR"
+		]) {
+			let dx = pose.x + left;
+			let dy = pose.y + M;
+			if (part === "legL") {
+				dx += pose.legL[0];
+				dy += pose.legL[1];
+			} else if (part === "legR") {
+				dx += pose.legR[0];
+				dy += pose.legR[1];
+			}
+			for (const c of CELLS) {
+				if (c.part !== part) continue;
+				out.push({
+					x: c.x + dx,
+					y: c.y + dy,
+					colour: flash(crowdColour(look, c.x, c.y, pose.facing)),
+					part
+				});
+			}
+		}
+		return out;
+	}
+	/** Draw a crowd doll with its frame's top left at x, y, each pixel `scale` canvas pixels. Clears nothing. */
+	function drawCrowd(ctx, look, pose = REST, x = 0, y = 0, scale = 1, options = {}) {
+		const s = Math.max(1, Math.round(scale));
+		for (const p of crowdPixels(look, pose, options)) {
+			ctx.fillStyle = p.colour;
+			ctx.fillRect(x + p.x * s, y + p.y * s, s, s);
+		}
+	}
+	/** A crowd doll on a canvas of its own. */
+	function crowdCanvas(look, pose = REST, scale = 1, options = {}) {
+		const s = Math.max(1, Math.round(scale));
+		const canvas = document.createElement("canvas");
+		canvas.width = canvas.height = 12 * s;
+		drawCrowd(canvas.getContext("2d"), look, pose, 0, 0, s, options);
+		return canvas;
+	}
+	/** Where the crowd doll's hand is on its frame (for something held), and whether the item goes behind it. */
+	function crowdGripOf(pose = REST) {
+		return {
+			x: Math.floor(9 / 2) + (pose.facing === "right" ? 2 : pose.facing === "left" ? 0 : 1) + pose.x,
+			y: 5 + pose.y,
+			behind: pose.facing === "back"
+		};
+	}
 	// src/doll/index.ts
 	var doll_exports = /* @__PURE__ */ __exportAll({
 		ARM_SIZE: () => 5,
@@ -13366,6 +13499,10 @@ var AvatarGen = (function(exports) {
 		BOOTS: () => BOOTS,
 		BREATH_MS: () => BREATH_MS,
 		CELLS: () => 96,
+		CROWD_FRAME: () => 12,
+		CROWD_GROUND: () => 9,
+		CROWD_HEIGHT: () => 8,
+		CROWD_WIDTH: () => 3,
 		FACINGS: () => FACINGS,
 		FLASH_MS: () => 70,
 		FLINCH_MS: () => 110,
@@ -13385,7 +13522,7 @@ var AvatarGen = (function(exports) {
 		REST: () => REST,
 		SOLES_ROW: () => SOLES_ROW,
 		STRIDE_CELLS: () => STRIDE_CELLS,
-		TEMPLATE: () => TEMPLATE,
+		TEMPLATE: () => TEMPLATE$1,
 		TORSO_BOTTOM: () => 10,
 		TORSO_TOP: () => 6,
 		WIDTH: () => 6,
@@ -13395,10 +13532,15 @@ var AvatarGen = (function(exports) {
 		cellX: () => cellX,
 		cellY: () => cellY,
 		crawlPose: () => crawlPose,
+		crowdCanvas: () => crowdCanvas,
+		crowdColour: () => crowdColour,
+		crowdGripOf: () => crowdGripOf,
+		crowdPixels: () => crowdPixels,
 		dollCanvas: () => dollCanvas,
 		dollLook: () => dollLook,
 		dollPixels: () => dollPixels,
 		dollPoseAt: () => dollPoseAt,
+		drawCrowd: () => drawCrowd,
 		drawDoll: () => drawDoll,
 		facingOf: () => facingOf,
 		fresh: () => fresh,
@@ -13722,6 +13864,7 @@ var AvatarGen = (function(exports) {
 	var held_exports = /* @__PURE__ */ __exportAll({
 		BLASTER: () => BLASTER,
 		HELD_DIRECTIONS: () => 16,
+		TINY_BLASTER: () => TINY_BLASTER,
 		drawHeld: () => drawHeld,
 		heldDirection: () => heldDirection,
 		heldPixels: () => heldPixels,
@@ -13737,6 +13880,13 @@ var AvatarGen = (function(exports) {
 		],
 		rows: [".11123", ".0...."],
 		gripX: 1,
+		gripY: 0
+	};
+	/** The blaster for the 3 x 8 crowd doll: two pixels. */
+	var TINY_BLASTER = {
+		pal: ["#59626f", "#ff5a4f"],
+		rows: ["01"],
+		gripX: 0,
 		gripY: 0
 	};
 	function paletteIndex(char) {

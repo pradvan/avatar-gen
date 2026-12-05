@@ -27,6 +27,9 @@ export const HELD_DIRECTIONS = 16;
 /** A small blaster, the sample item (6 x 2). */
 export const BLASTER: HeldArt = { pal: ['#0b0d10', '#59626f', '#9aa5b3', '#ff5a4f'], rows: ['.11123', '.0....'], gripX: 1, gripY: 0 };
 
+/** The blaster for the 3 x 8 crowd doll: two pixels. */
+export const TINY_BLASTER: HeldArt = { pal: ['#59626f', '#ff5a4f'], rows: ['01'], gripX: 0, gripY: 0 };
+
 function paletteIndex(char: string): number {
   return char >= 'a' ? char.charCodeAt(0) - 87 : Number(char);
 }

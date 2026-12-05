@@ -1,6 +1,6 @@
 // The studio's Doll tab with no DOM: one doll on a small stage, its wounds, the pieces that fell, and what it is
 // doing. demo/main.ts draws it and wires the buttons; test/dollBay.test.ts checks it headless.
-import { Doll, DollWounds, HeldItem, PixelFont, type ResolvedAvatar } from '../src/index';
+import { Doll, DollWounds, HeldItem, PixelFont, resolveIdentity, type ResolvedAvatar } from '../src/index';
 
 type Facing = Doll.Facing;
 
@@ -16,6 +16,14 @@ export const FLOOR = DOLL_Y + Doll.SOLES_ROW + 1;
 const PACE = 0.012;
 const GRAVITY = 0.00009; // art pixels a millisecond, a millisecond
 const ANGLE: Record<Facing, number> = { right: 0, front: Math.PI / 2, left: Math.PI, back: -Math.PI / 2 };
+
+/** The crowd strip under the stage: this person and seven others in the 3 x 8 crowd doll. */
+export const CROWD_W = 64;
+export const CROWD_H = Doll.CROWD_FRAME;
+const CROWD_PACE = 0.006; // art pixels a millisecond
+
+/** What each walker in the strip does: walk, lie down, crawl, or walk holding the tiny blaster. */
+const ROLES = ['walk', 'held', 'walk', 'down', 'walk', 'crawl', 'held', 'walk'] as const;
 
 export interface Piece {
   pixels: Array<{ x: number; y: number; colour: string }>;
@@ -46,8 +54,16 @@ export class DollBay {
   private shotAt: number | null = null;
   private last = 0;
 
+  /** The crowd strip: this person first, then seven neighbours of the seed. */
+  crowd: Doll.DollLook[] = [];
+
   constructor(public seed: number, id: ResolvedAvatar, public name: string, private readonly random: () => number = Math.random) {
     this.look = Doll.dollLook(id);
+    this.crowd = this.crowdOf(id);
+  }
+
+  private crowdOf(id: ResolvedAvatar): Doll.DollLook[] {
+    return [this.look, ...[1, 2, 3, 4, 5, 6, 7].map((k) => Doll.dollLook(resolveIdentity(id.seed * 31 + k * 977)))];
   }
 
   /** A new person: whole again. */
@@ -55,6 +71,7 @@ export class DollBay {
     this.seed = seed;
     this.name = name;
     this.look = Doll.dollLook(id);
+    this.crowd = this.crowdOf(id);
     this.reset();
   }
 
@@ -186,6 +203,39 @@ export class DollBay {
     else out.push(...body, ...held);
     for (const p of this.pieces) for (const q of p.pixels) out.push({ x: Math.round(p.x + q.x), y: Math.round(p.y + q.y), colour: q.colour });
     return out.filter((p) => p.x >= 0 && p.y >= 0 && p.x < STAGE_W && p.y < STAGE_H);
+  }
+
+  /**
+   * The crowd strip at a moment, a pure function of the clock: each walks to and fro across the strip at its own
+   * offset, one lies where it fell, one crawls, two hold the tiny blaster.
+   */
+  crowdPixels(now: number): StagePixel[] {
+    const out: StagePixel[] = [];
+    const span = CROWD_W - Doll.CROWD_FRAME;
+    this.crowd.forEach((look, i) => {
+      const role = ROLES[i % ROLES.length]!;
+      const pace = role === 'crawl' ? CROWD_PACE / 3 : CROWD_PACE;
+      const run = (this.calm ? 0 : now * pace) + i * 23;
+      const lap = run % (span * 2);
+      const goingRight = lap < span;
+      const x = Math.round(goingRight ? lap : span * 2 - lap);
+      const facing: Doll.Facing = goingRight ? 'right' : 'left';
+      let pixels: Array<{ x: number; y: number; colour: string }>;
+      if (role === 'down') {
+        pixels = Doll.crowdPixels(look, Doll.restPose(i % 2 ? 'left' : 'right'), { down: true });
+        out.push(...pixels.map((p) => ({ x: 8 + i * 6 + p.x, y: p.y, colour: p.colour })));
+        return;
+      }
+      const pose = Doll.dollPoseAt(i, now, { facing, moving: !this.calm, walked: run / 2, dirX: goingRight ? 1 : -1, calm: this.calm });
+      pixels = Doll.crowdPixels(look, pose, role === 'crawl' ? { crawl: true, phase: Doll.phaseOf(run / 2) } : {});
+      if (role === 'held') {
+        const g = Doll.crowdGripOf(pose);
+        const held = HeldItem.heldPixels(HeldItem.TINY_BLASTER, goingRight ? 0 : 8).map((p) => ({ x: g.x + p.x, y: g.y + p.y, colour: p.colour }));
+        pixels = g.behind ? [...held, ...pixels] : [...pixels, ...held];
+      }
+      out.push(...pixels.map((p) => ({ x: x + p.x, y: p.y, colour: p.colour })));
+    });
+    return out.filter((p) => p.x >= 0 && p.y >= 0 && p.x < CROWD_W && p.y < CROWD_H);
   }
 
   /** What is wrong, in a few words. */

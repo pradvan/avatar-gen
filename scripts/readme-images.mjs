@@ -7,6 +7,7 @@
 //   docs/hair.png, docs/hats.png, docs/scenes.png, docs/skin.png   one face per value
 //   docs/worlds.png   the same seeds in the space config and the village example
 //   docs/doll.png     the 6 x 16 doll beside its portrait: four facings, a step, shot apart, crawling
+//   docs/crowd.png    the 3 x 8 crowd doll: a crowd, one lying down, one crawling, two armed
 // usage: node scripts/readme-images.mjs [outDir=docs]
 // The studio screenshot (docs/studio.png) is taken from the running studio: see CONTRIBUTING.md.
 import { build } from 'vite';
@@ -189,4 +190,22 @@ save('skin.png', sheet(per(['pale', 'fair', 'light', 'olive', 'medium', 'tan', '
     return [label, cv];
   });
   save('doll.png', sheet(tall, poses.length + 1, FW, FH, 10, 18));
+}
+
+// the crowd doll
+{
+  const { Doll, HeldItem } = A, S = 6, F = Doll.CROWD_FRAME;
+  const cast = [101, 202, 303, 404, 505, 606, 707, 808, 909, 1010, 1111, 1212].map((seed) => Doll.dollLook(A.resolveIdentity(seed)));
+  const cv = createCanvas(cast.length * 7 * S + 6 * S, F * S), ctx = cv.getContext('2d');
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = '#1c222c'; ctx.fillRect(0, (Doll.CROWD_GROUND + 1) * S, cv.width, cv.height);
+  cast.forEach((look, i) => {
+    const x = i * 7 * S, facing = ['right', 'front', 'left', 'back'][i % 4];
+    if (i === 4) return Doll.drawCrowd(ctx, look, Doll.restPose('right'), x - 2 * S, 0, S, { down: true });
+    if (i === 9) return Doll.drawCrowd(ctx, look, Doll.restPose('left'), x - 2 * S, 0, S, { crawl: true, phase: 0 });
+    const pose = i % 3 === 1 ? Doll.walkPose(Doll.restPose(facing), 1, facing === 'right' ? 1 : -1) : Doll.restPose(facing);
+    Doll.drawCrowd(ctx, look, pose, x, 0, S);
+    if (i % 5 === 2) { const g = Doll.crowdGripOf(pose); HeldItem.drawHeld(ctx, HeldItem.TINY_BLASTER, facing === 'left' ? 8 : 0, x + g.x * S, g.y * S, S); }
+  });
+  save('crowd.png', cv);
 }
