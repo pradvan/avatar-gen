@@ -36,6 +36,11 @@
       "source": "./src/index.ts",
       "default": "./dist/index.js"
     },
+    "./doll": {
+      "types": "./dist/doll-entry.d.ts",
+      "source": "./src/doll-entry.ts",
+      "default": "./dist/doll-entry.js"
+    },
     "./face": {
       "types": "./dist/face.d.ts",
       "source": "./src/face.ts",

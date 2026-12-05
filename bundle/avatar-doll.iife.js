@@ -1,0 +1,10672 @@
+var AvatarGen = (function(exports) {
+	Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
+	// \0rolldown/runtime.js
+	var __defProp = Object.defineProperty;
+	var __exportAll = (all, no_symbols) => {
+		let target = {};
+		for (var name in all) __defProp(target, name, {
+			get: all[name],
+			enumerable: true
+		});
+		if (!no_symbols) __defProp(target, Symbol.toStringTag, { value: "Module" });
+		return target;
+	};
+	var face_templates_default = {
+		version: "1.0",
+		description: "Face shape templates and feature placement configurations for portraits",
+		templates: {
+			"round": {
+				"jawCurve": "round",
+				"widthRatio": .7,
+				"heightRatio": .55,
+				"foreheadHeight": .18,
+				"chinLength": .12
+			},
+			"square": {
+				"jawCurve": "square",
+				"widthRatio": .72,
+				"heightRatio": .58,
+				"foreheadHeight": .16,
+				"chinLength": .1
+			},
+			"pointed": {
+				"jawCurve": "pointed",
+				"widthRatio": .65,
+				"heightRatio": .6,
+				"foreheadHeight": .2,
+				"chinLength": .18
+			},
+			"oval": {
+				"jawCurve": "oval",
+				"widthRatio": .62,
+				"heightRatio": .58,
+				"foreheadHeight": .2,
+				"chinLength": .14
+			}
+		},
+		featurePlacements: {
+			"round": {
+				"eyeY": .38,
+				"eyeSpacing": 12,
+				"eyeSize": 4,
+				"noseY": .55,
+				"noseWidth": 3,
+				"mouthY": .74,
+				"mouthWidth": 6,
+				"earY": .4
+			},
+			"square": {
+				"eyeY": .33,
+				"eyeSpacing": 12,
+				"eyeSize": 4,
+				"noseY": .55,
+				"noseWidth": 3,
+				"mouthY": .76,
+				"mouthWidth": 7,
+				"earY": .4
+			},
+			"pointed": {
+				"eyeY": .32,
+				"eyeSpacing": 10,
+				"eyeSize": 4,
+				"noseY": .55,
+				"noseWidth": 3,
+				"mouthY": .76,
+				"mouthWidth": 5,
+				"earY": .4
+			},
+			"oval": {
+				"eyeY": .35,
+				"eyeSpacing": 10,
+				"eyeSize": 4,
+				"noseY": .55,
+				"noseWidth": 3,
+				"mouthY": .76,
+				"mouthWidth": 6,
+				"earY": .4
+			}
+		},
+		defaultFeaturePlacement: {
+			"eyeY": .35,
+			"eyeSpacing": 10,
+			"eyeSize": 4,
+			"noseY": .55,
+			"noseWidth": 3,
+			"mouthY": .76,
+			"mouthWidth": 6,
+			"earY": .4
+		}
+	};
+	var job_configs_default = {
+		version: "1.1",
+		description: "Job-specific portrait configuration pools for NPCs",
+		jobs: {
+			"pirate": {
+				"hatPool": [
+					"bandana",
+					"tricorn",
+					"none",
+					"hood",
+					"cowboy",
+					"headband"
+				],
+				"facialHairPool": [
+					"full_beard",
+					"stubble",
+					"goatee",
+					"mutton_chops",
+					"handlebar",
+					"van_dyke"
+				],
+				"accessoryPool": [
+					"eyepatch",
+					"earring",
+					"scar",
+					"none",
+					"cigar",
+					"necklace"
+				],
+				"clothingPool": [
+					"coat",
+					"vest",
+					"jacket",
+					"hoodie",
+					"vneck"
+				],
+				"clothingPaletteKey": "pirate_red",
+				"professionCategory": "combat"
+			},
+			"bounty_hunter": {
+				"hatPool": [
+					"helmet",
+					"hood",
+					"none",
+					"cap",
+					"ushanka",
+					"visor_hat"
+				],
+				"facialHairPool": [
+					"stubble",
+					"goatee",
+					"none",
+					"mustache",
+					"chinstrap",
+					"soul_patch"
+				],
+				"accessoryPool": [
+					"scar",
+					"cybernetic",
+					"glasses",
+					"none",
+					"visor",
+					"shades"
+				],
+				"clothingPool": [
+					"armor",
+					"jacket",
+					"coat",
+					"turtleneck"
+				],
+				"clothingPaletteKey": "hunter_leather",
+				"professionCategory": "combat"
+			},
+			"patrol_guard": {
+				"hatPool": [
+					"helmet",
+					"cap",
+					"none",
+					"beret",
+					"pilot_cap"
+				],
+				"facialHairPool": [
+					"none",
+					"mustache",
+					"stubble",
+					"handlebar"
+				],
+				"accessoryPool": [
+					"none",
+					"glasses",
+					"visor"
+				],
+				"clothingPool": [
+					"uniform",
+					"armor",
+					"turtleneck"
+				],
+				"clothingPaletteKey": "military_blue",
+				"professionCategory": "combat"
+			},
+			"escort": {
+				"hatPool": [
+					"helmet",
+					"cap",
+					"none",
+					"beret"
+				],
+				"facialHairPool": [
+					"stubble",
+					"none",
+					"goatee",
+					"soul_patch"
+				],
+				"accessoryPool": [
+					"glasses",
+					"none",
+					"scar",
+					"visor"
+				],
+				"clothingPool": [
+					"armor",
+					"uniform",
+					"jacket",
+					"turtleneck"
+				],
+				"clothingPaletteKey": "military_gray",
+				"professionCategory": "combat"
+			},
+			"trader": {
+				"hatPool": [
+					"fedora",
+					"cap",
+					"none",
+					"bowler",
+					"top_hat"
+				],
+				"facialHairPool": [
+					"mustache",
+					"none",
+					"goatee",
+					"stubble",
+					"handlebar",
+					"van_dyke"
+				],
+				"accessoryPool": [
+					"glasses",
+					"none",
+					"earring",
+					"monocle",
+					"necklace"
+				],
+				"clothingPool": [
+					"vest",
+					"jacket",
+					"casual",
+					"buttonup",
+					"tshirt"
+				],
+				"clothingPaletteKey": "civilian_brown",
+				"professionCategory": "economic"
+			},
+			"miner": {
+				"hatPool": [
+					"hardhat",
+					"cap",
+					"goggles_up",
+					"bandana",
+					"ushanka"
+				],
+				"facialHairPool": [
+					"stubble",
+					"full_beard",
+					"none",
+					"chinstrap"
+				],
+				"accessoryPool": [
+					"goggles",
+					"none",
+					"scar",
+					"mask"
+				],
+				"clothingPool": [
+					"jumpsuit",
+					"tank",
+					"vest",
+					"overalls",
+					"tshirt"
+				],
+				"clothingPaletteKey": "miner_orange",
+				"professionCategory": "economic"
+			},
+			"salvager": {
+				"hatPool": [
+					"cap",
+					"goggles_up",
+					"bandana",
+					"none",
+					"hardhat"
+				],
+				"facialHairPool": [
+					"stubble",
+					"goatee",
+					"none",
+					"chinstrap"
+				],
+				"accessoryPool": [
+					"goggles",
+					"mask",
+					"none",
+					"scar"
+				],
+				"clothingPool": [
+					"jumpsuit",
+					"vest",
+					"jacket",
+					"overalls",
+					"hoodie"
+				],
+				"clothingPaletteKey": "civilian_green",
+				"professionCategory": "economic"
+			},
+			"smuggler": {
+				"hatPool": [
+					"hood",
+					"cap",
+					"fedora",
+					"none",
+					"bowler"
+				],
+				"facialHairPool": [
+					"stubble",
+					"goatee",
+					"none",
+					"soul_patch",
+					"van_dyke"
+				],
+				"accessoryPool": [
+					"scar",
+					"earring",
+					"glasses",
+					"none",
+					"shades",
+					"cigar"
+				],
+				"clothingPool": [
+					"jacket",
+					"coat",
+					"vest",
+					"hoodie",
+					"turtleneck"
+				],
+				"clothingPaletteKey": "smuggler_dark",
+				"professionCategory": "economic"
+			}
+		}
+	};
+	var name_pools_default = {
+		version: "1.2",
+		description: "Name generation pools for procedural character portraits",
+		firstNamesMale: [
+			"Zane",
+			"Marcus",
+			"Viktor",
+			"Cole",
+			"Jasper",
+			"Drake",
+			"Felix",
+			"Owen",
+			"Silas",
+			"Axel",
+			"Reed",
+			"Flynn",
+			"Nash",
+			"Brock",
+			"Kane",
+			"Rex",
+			"Troy",
+			"Wade",
+			"Blaine",
+			"Dex",
+			"Jax",
+			"Orion",
+			"Kade",
+			"Ryder",
+			"Dante",
+			"Colt",
+			"Zeke",
+			"Milo",
+			"Gage",
+			"Knox",
+			"Beckett",
+			"Easton",
+			"Atlas",
+			"Maverick",
+			"Phoenix",
+			"Roman",
+			"Gunner",
+			"Crew",
+			"Cash",
+			"Ace",
+			"Holt",
+			"Slade",
+			"Finn",
+			"Jett",
+			"Ronan",
+			"Cyrus",
+			"Thane",
+			"Vex",
+			"Gideon",
+			"Cade",
+			"Ryker",
+			"Stone",
+			"Archer",
+			"Bodhi",
+			"Kai",
+			"Leo",
+			"Hugo",
+			"Ivan",
+			"Nero",
+			"Titus",
+			"Bear",
+			"Wolf",
+			"Hawk",
+			"Buck",
+			"Fox",
+			"Moose",
+			"Badger",
+			"Falcon",
+			"Cougar",
+			"Panther",
+			"Butch",
+			"Chunk",
+			"Biff",
+			"Cletus",
+			"Gus",
+			"Hank",
+			"Earl",
+			"Bubba",
+			"Cooter",
+			"Skeeter",
+			"Beef",
+			"Tank",
+			"Brick",
+			"Sledge",
+			"Turbo",
+			"Nitro",
+			"Blaster",
+			"Crunch",
+			"Ruckus",
+			"Chaos"
+		],
+		firstNamesFemale: [
+			"Nova",
+			"Kira",
+			"Maya",
+			"Jade",
+			"Luna",
+			"Zara",
+			"Iris",
+			"Vera",
+			"Nyx",
+			"Freya",
+			"Quinn",
+			"Sage",
+			"Echo",
+			"Vega",
+			"Lyra",
+			"Cleo",
+			"Blair",
+			"Juno",
+			"Skye",
+			"Raven",
+			"Seren",
+			"Mira",
+			"Thea",
+			"Ember",
+			"Wren",
+			"Piper",
+			"Harlow",
+			"Astrid",
+			"Celeste",
+			"Daria",
+			"Elara",
+			"Faye",
+			"Gemma",
+			"Hana",
+			"Ivy",
+			"Jinx",
+			"Kaya",
+			"Lexi",
+			"Maeve",
+			"Nia",
+			"Opal",
+			"Pearl",
+			"Rio",
+			"Sable",
+			"Talia",
+			"Uma",
+			"Vesper",
+			"Winter",
+			"Xena",
+			"Yara",
+			"Zelda",
+			"Aurora",
+			"Briar",
+			"Cass",
+			"Delta",
+			"Eden",
+			"Flux",
+			"Gwen",
+			"Haven",
+			"Indigo",
+			"Bunny",
+			"Kitty",
+			"Foxy",
+			"Birdie",
+			"Doe",
+			"Cricket",
+			"Sparrow",
+			"Finch",
+			"Starling",
+			"Otter",
+			"Peaches",
+			"Candy",
+			"Babs",
+			"Dixie",
+			"Dolly",
+			"Flo",
+			"Midge",
+			"Trudy",
+			"Velma",
+			"Beulah",
+			"Bliss",
+			"Glitter",
+			"Dazzle",
+			"Sparkle",
+			"Twinkle",
+			"Fizz",
+			"Pixie",
+			"Jinx",
+			"Hex",
+			"Chaos"
+		],
+		lastNames: [
+			"Vance",
+			"Kross",
+			"Wolfe",
+			"Stone",
+			"Drake",
+			"Stark",
+			"Cross",
+			"Steel",
+			"Black",
+			"Frost",
+			"Blaze",
+			"Storm",
+			"Crane",
+			"Thorn",
+			"Pike",
+			"Marsh",
+			"Vale",
+			"Ridge",
+			"Shaw",
+			"Webb",
+			"Hawk",
+			"Rowe",
+			"Vex",
+			"Caine",
+			"Mercer",
+			"Ash",
+			"Nova",
+			"Graves",
+			"Locke",
+			"Reyes",
+			"Quinn",
+			"Knox",
+			"Steele",
+			"Cole",
+			"West",
+			"North",
+			"Hayes",
+			"Brooks",
+			"Rivers",
+			"Fox",
+			"Pierce",
+			"Kane",
+			"Reece",
+			"Sloane",
+			"Ward",
+			"Chase",
+			"Banks",
+			"Lane",
+			"Holt",
+			"Reed",
+			"Archer",
+			"Vaughn",
+			"Saxon",
+			"Ryder",
+			"Vega",
+			"Cruz",
+			"Sinclair",
+			"Monroe",
+			"Sterling",
+			"Novak",
+			"Blackwood",
+			"Ashford",
+			"Stryker",
+			"Voss",
+			"Kessler",
+			"Thorne",
+			"Raven",
+			"Falco",
+			"Orion",
+			"Zenith",
+			"Badger",
+			"Otter",
+			"Ferret",
+			"Weasel",
+			"Marten",
+			"Beaver",
+			"Possum",
+			"Raccoon",
+			"Skunk",
+			"Moose",
+			"Bear",
+			"Wolf",
+			"Lynx",
+			"Bobcat",
+			"Panther",
+			"Cougar",
+			"Falcon",
+			"Eagle",
+			"Osprey",
+			"Condor",
+			"McFly",
+			"Dangles",
+			"Bonkers",
+			"Waffles",
+			"Pickles",
+			"Noodles",
+			"Biscuits",
+			"Crumbs",
+			"Chunks",
+			"Spud",
+			"Thunders",
+			"Kaboom",
+			"Mayhem",
+			"Ruckus",
+			"Havoc",
+			"Bedlam",
+			"Calamity",
+			"Disaster",
+			"Fiasco",
+			"Shambles",
+			"Buttsworth",
+			"Fartington",
+			"Wigglebottom",
+			"Snortface",
+			"Bumstead",
+			"Dorkmeyer",
+			"Goofball",
+			"Dimwit",
+			"Bonehead",
+			"Schmuck"
+		]
+	};
+	var procedural_config_default = {
+		version: "1.0",
+		description: "Procedural generation configuration and probability weights for portraits",
+		portraitSize: 64,
+		portraitCenterX: 32,
+		portraitCenterY: 32,
+		faceBounds: {
+			"top": 14,
+			"bottom": 48,
+			"left": 18,
+			"right": 46
+		},
+		headBounds: {
+			"top": 8,
+			"hairTop": 4
+		},
+		bodyBounds: {
+			"top": 46,
+			"bottom": 64
+		},
+		genderDistribution: {
+			"male": .45,
+			"female": .45,
+			"androgynous": .1
+		},
+		accessoryChances: {
+			"earring": .25,
+			"scar": .15,
+			"glasses": .2,
+			"eyepatch": .05,
+			"cybernetic": .1,
+			"goggles": .15,
+			"mask": .08
+		},
+		headwearChance: .7,
+		noseTypes: [
+			"small",
+			"medium",
+			"large",
+			"wide",
+			"narrow"
+		],
+		genderHairPools: {
+			"male": [
+				"short",
+				"bald",
+				"shaved",
+				"buzz",
+				"slicked",
+				"spiky",
+				"mohawk",
+				"medium",
+				"afro",
+				"undercut",
+				"mullet",
+				"pompadour",
+				"bob",
+				"long",
+				"wavy"
+			],
+			"female": [
+				"long",
+				"medium",
+				"ponytail",
+				"short",
+				"curly",
+				"shaved",
+				"wavy",
+				"afro",
+				"undercut",
+				"bob",
+				"bun",
+				"pigtails",
+				"mullet",
+				"pompadour"
+			],
+			"androgynous": [
+				"short",
+				"medium",
+				"slicked",
+				"spiky",
+				"long",
+				"shaved",
+				"buzz",
+				"wavy",
+				"undercut",
+				"bob",
+				"bun",
+				"mullet",
+				"pigtails",
+				"pompadour",
+				"afro"
+			]
+		},
+		genderFacialHairPools: {
+			"male": [
+				"stubble",
+				"goatee",
+				"full_beard",
+				"mustache",
+				"none",
+				"mutton_chops",
+				"soul_patch",
+				"van_dyke",
+				"handlebar",
+				"chinstrap"
+			],
+			"female": ["none"],
+			"androgynous": [
+				"none",
+				"stubble",
+				"soul_patch",
+				"mustache"
+			]
+		},
+		skinToneWeights: {
+			"pale": 1,
+			"light": 1.2,
+			"medium": 1.5,
+			"tan": 1.2,
+			"dark": 1,
+			"deep": .8
+		},
+		hairColorWeights: {
+			"black": 2,
+			"brown": 2.5,
+			"auburn": 1,
+			"blonde": 1.5,
+			"ginger": .6,
+			"gray": .8,
+			"white": .3,
+			"cyan": .15,
+			"purple": .1,
+			"pink": .1
+		},
+		eyeColorWeights: {
+			"brown": 3,
+			"blue": 1.5,
+			"green": 1,
+			"hazel": 1,
+			"gray": .5,
+			"red": .1,
+			"gold": .1,
+			"cybernetic": .15
+		}
+	};
+	var color_palettes_default = {
+		version: "1.0",
+		description: "Color palettes for procedural character portrait generation with multiple shading levels",
+		skinPalettes: {
+			"pale": {
+				"highlight": "#ffeedf",
+				"base": "#eeddcc",
+				"shadow": "#ccaa99",
+				"deep": "#aa8877",
+				"outline": "#664433"
+			},
+			"fair": {
+				"highlight": "#ffe8d4",
+				"base": "#ecd3ba",
+				"shadow": "#cca88c",
+				"deep": "#a68066",
+				"outline": "#63412c"
+			},
+			"light": {
+				"highlight": "#ffe0c8",
+				"base": "#e8c8a8",
+				"shadow": "#c8a080",
+				"deep": "#a07858",
+				"outline": "#604830"
+			},
+			"olive": {
+				"highlight": "#e4c8a0",
+				"base": "#d0b088",
+				"shadow": "#b08c64",
+				"deep": "#8a6a48",
+				"outline": "#54402a"
+			},
+			"medium": {
+				"highlight": "#ddb088",
+				"base": "#c89868",
+				"shadow": "#a87848",
+				"deep": "#885830",
+				"outline": "#503018"
+			},
+			"tan": {
+				"highlight": "#c89058",
+				"base": "#a87040",
+				"shadow": "#885028",
+				"deep": "#683818",
+				"outline": "#402008"
+			},
+			"brown": {
+				"highlight": "#a87850",
+				"base": "#8a5c34",
+				"shadow": "#6c4420",
+				"deep": "#503014",
+				"outline": "#301c08"
+			},
+			"dark": {
+				"highlight": "#906040",
+				"base": "#704828",
+				"shadow": "#583818",
+				"deep": "#402810",
+				"outline": "#281808"
+			},
+			"deep": {
+				"highlight": "#704030",
+				"base": "#583020",
+				"shadow": "#402018",
+				"deep": "#301010",
+				"outline": "#200808"
+			}
+		},
+		hairPalettes: {
+			"black": {
+				"highlight": "#484848",
+				"base": "#282828",
+				"shadow": "#181818",
+				"outline": "#080808"
+			},
+			"brown": {
+				"highlight": "#907050",
+				"base": "#685030",
+				"shadow": "#483820",
+				"outline": "#282010"
+			},
+			"auburn": {
+				"highlight": "#b06840",
+				"base": "#884828",
+				"shadow": "#683018",
+				"outline": "#401808"
+			},
+			"blonde": {
+				"highlight": "#f8e8a0",
+				"base": "#d8c878",
+				"shadow": "#b8a858",
+				"outline": "#887830"
+			},
+			"ginger": {
+				"highlight": "#f8a050",
+				"base": "#d87830",
+				"shadow": "#a85820",
+				"outline": "#783810"
+			},
+			"gray": {
+				"highlight": "#c0c0c0",
+				"base": "#909090",
+				"shadow": "#606060",
+				"outline": "#383838"
+			},
+			"white": {
+				"highlight": "#ffffff",
+				"base": "#e0e0e0",
+				"shadow": "#b0b0b0",
+				"outline": "#707070"
+			},
+			"cyan": {
+				"highlight": "#80f8f8",
+				"base": "#40d8d8",
+				"shadow": "#20a8a8",
+				"outline": "#106060"
+			},
+			"purple": {
+				"highlight": "#d080f8",
+				"base": "#a848d8",
+				"shadow": "#7828a8",
+				"outline": "#481060"
+			},
+			"pink": {
+				"highlight": "#f8a0c8",
+				"base": "#d86898",
+				"shadow": "#a84068",
+				"outline": "#682040"
+			},
+			"red": {
+				"highlight": "#e05848",
+				"base": "#b03028",
+				"shadow": "#801c18",
+				"outline": "#500c08"
+			},
+			"blue": {
+				"highlight": "#6888d8",
+				"base": "#3a5ab0",
+				"shadow": "#284080",
+				"outline": "#142048"
+			}
+		},
+		eyePalettes: {
+			"brown": {
+				"iris": "#684830",
+				"pupil": "#201008",
+				"highlight": "#ffffff",
+				"sclera": "#f0e8e0"
+			},
+			"blue": {
+				"iris": "#4888c8",
+				"pupil": "#103050",
+				"highlight": "#ffffff",
+				"sclera": "#f0f0f8"
+			},
+			"green": {
+				"iris": "#408848",
+				"pupil": "#103010",
+				"highlight": "#ffffff",
+				"sclera": "#f0f8f0"
+			},
+			"hazel": {
+				"iris": "#888040",
+				"pupil": "#302810",
+				"highlight": "#ffffff",
+				"sclera": "#f0e8e0"
+			},
+			"gray": {
+				"iris": "#787888",
+				"pupil": "#303040",
+				"highlight": "#ffffff",
+				"sclera": "#f0f0f0"
+			},
+			"red": {
+				"iris": "#c83030",
+				"pupil": "#500808",
+				"highlight": "#f8a0a0",
+				"sclera": "#f0e0e0"
+			},
+			"gold": {
+				"iris": "#d8a830",
+				"pupil": "#604008",
+				"highlight": "#f8f0a0",
+				"sclera": "#f8f0e0"
+			},
+			"amber": {
+				"iris": "#d88828",
+				"pupil": "#502808",
+				"highlight": "#f8d8a0",
+				"sclera": "#f8f0e0"
+			},
+			"cybernetic": {
+				"iris": "#00f8f8",
+				"pupil": "#004848",
+				"highlight": "#a0f8f8",
+				"sclera": "#102020"
+			}
+		},
+		clothingPalettes: {
+			"pirate_red": {
+				"primary": "#882828",
+				"secondary": "#583030",
+				"accent": "#d8a040",
+				"outline": "#301010"
+			},
+			"pirate_black": {
+				"primary": "#282828",
+				"secondary": "#404040",
+				"accent": "#c89030",
+				"outline": "#101010"
+			},
+			"pirate_brown": {
+				"primary": "#5c4030",
+				"secondary": "#403028",
+				"accent": "#b89050",
+				"outline": "#201810"
+			},
+			"military_blue": {
+				"primary": "#384858",
+				"secondary": "#506070",
+				"accent": "#909090",
+				"outline": "#182028"
+			},
+			"military_gray": {
+				"primary": "#505050",
+				"secondary": "#686868",
+				"accent": "#a0a0a0",
+				"outline": "#282828"
+			},
+			"civilian_brown": {
+				"primary": "#584840",
+				"secondary": "#706858",
+				"accent": "#988878",
+				"outline": "#302820"
+			},
+			"civilian_blue": {
+				"primary": "#405868",
+				"secondary": "#587080",
+				"accent": "#8098a8",
+				"outline": "#203040"
+			},
+			"civilian_green": {
+				"primary": "#405840",
+				"secondary": "#587058",
+				"accent": "#809878",
+				"outline": "#203020"
+			},
+			"miner_orange": {
+				"primary": "#b87030",
+				"secondary": "#886028",
+				"accent": "#f8a048",
+				"outline": "#503010"
+			},
+			"miner_yellow": {
+				"primary": "#a8a030",
+				"secondary": "#808028",
+				"accent": "#d8d048",
+				"outline": "#404008"
+			},
+			"smuggler_dark": {
+				"primary": "#303038",
+				"secondary": "#484850",
+				"accent": "#686870",
+				"outline": "#181820"
+			},
+			"hunter_leather": {
+				"primary": "#604838",
+				"secondary": "#483830",
+				"accent": "#907058",
+				"outline": "#282018"
+			},
+			"neutral": {
+				"primary": "#585858",
+				"secondary": "#707070",
+				"accent": "#909090",
+				"outline": "#303030"
+			},
+			"faction_settlers": {
+				"primary": "#2e5a38",
+				"secondary": "#3d6e48",
+				"accent": "#6ecf7a",
+				"outline": "#14301c"
+			},
+			"faction_settlers_b": {
+				"primary": "#4a5430",
+				"secondary": "#5c6840",
+				"accent": "#b8c86a",
+				"outline": "#2a3014"
+			},
+			"faction_corp": {
+				"primary": "#243c54",
+				"secondary": "#2e4e6c",
+				"accent": "#3d8fd4",
+				"outline": "#0c2234"
+			},
+			"faction_corp_b": {
+				"primary": "#2a3458",
+				"secondary": "#384878",
+				"accent": "#5a6ec8",
+				"outline": "#14182e"
+			},
+			"faction_pirates": {
+				"primary": "#5a2228",
+				"secondary": "#6e2c34",
+				"accent": "#c83a48",
+				"outline": "#2a1014"
+			},
+			"faction_cult": {
+				"primary": "#3a2858",
+				"secondary": "#4a3470",
+				"accent": "#8a4ec8",
+				"outline": "#1a1028"
+			},
+			"faction_nomads": {
+				"primary": "#5a3a18",
+				"secondary": "#704820",
+				"accent": "#d4893a",
+				"outline": "#2a180c"
+			},
+			"faction_independent": {
+				"primary": "#3a4048",
+				"secondary": "#4c545c",
+				"accent": "#7a8490",
+				"outline": "#14161a"
+			}
+		},
+		accessoryPalettes: {
+			"leather_brown": {
+				"primary": "#6c5040",
+				"secondary": "#504030",
+				"accent": "#8c7060",
+				"outline": "#302820"
+			},
+			"leather_black": {
+				"primary": "#383838",
+				"secondary": "#282828",
+				"accent": "#505050",
+				"outline": "#181818"
+			},
+			"metal_gray": {
+				"primary": "#808080",
+				"secondary": "#606060",
+				"accent": "#a0a0a0",
+				"outline": "#404040"
+			},
+			"metal_gold": {
+				"primary": "#c8a040",
+				"secondary": "#a08030",
+				"accent": "#e8c060",
+				"outline": "#604010"
+			},
+			"fabric_red": {
+				"primary": "#a03030",
+				"secondary": "#802020",
+				"accent": "#c04040",
+				"outline": "#501010"
+			},
+			"fabric_blue": {
+				"primary": "#3050a0",
+				"secondary": "#204080",
+				"accent": "#4070c0",
+				"outline": "#102050"
+			},
+			"hardhat_yellow": {
+				"primary": "#d8c030",
+				"secondary": "#b0a028",
+				"accent": "#f0d848",
+				"outline": "#605010"
+			},
+			"hardhat_orange": {
+				"primary": "#d87030",
+				"secondary": "#b05820",
+				"accent": "#f89048",
+				"outline": "#603010"
+			},
+			"goggles": {
+				"primary": "#484848",
+				"secondary": "#303030",
+				"accent": "#60b8c8",
+				"outline": "#181818"
+			}
+		},
+		backgroundPalettes: {
+			"space": {
+				"dark": "#0a1018",
+				"mid": "#182030",
+				"light": "#284050",
+				"accent": "#506080"
+			},
+			"station": {
+				"dark": "#181820",
+				"mid": "#282838",
+				"light": "#404058",
+				"accent": "#606080"
+			},
+			"planet": {
+				"dark": "#101810",
+				"mid": "#203020",
+				"light": "#385038",
+				"accent": "#507050"
+			}
+		},
+		professionColors: {
+			"combat": {
+				"primary": "#ff4444",
+				"secondary": "#cc3333",
+				"glow": "rgba(255, 68, 68, 0.3)"
+			},
+			"economic": {
+				"primary": "#00ff00",
+				"secondary": "#00cc00",
+				"glow": "rgba(0, 255, 0, 0.3)"
+			}
+		}
+	};
+	var hair_styles_default = {
+		version: "1.0",
+		description: "Hair style pixel definitions for portrait generation with back, front, and top layer rows",
+		styles: /* @__PURE__ */ JSON.parse("{\"shaved\":{\"type\":\"shaved\",\"backRows\":[],\"frontRows\":[],\"topRows\":[],\"coversEars\":false},\"bald\":{\"type\":\"bald\",\"backRows\":[],\"frontRows\":[{\"y\":12,\"xStart\":-13,\"xEnd\":-10},{\"y\":12,\"xStart\":10,\"xEnd\":13},{\"y\":13,\"xStart\":-14,\"xEnd\":-10},{\"y\":13,\"xStart\":10,\"xEnd\":14},{\"y\":14,\"xStart\":-14,\"xEnd\":-11},{\"y\":14,\"xStart\":11,\"xEnd\":14},{\"y\":15,\"xStart\":-14,\"xEnd\":-12},{\"y\":15,\"xStart\":12,\"xEnd\":14}],\"topRows\":[],\"coversEars\":false},\"short\":{\"type\":\"short\",\"backRows\":[],\"frontRows\":[{\"y\":14,\"xStart\":-14,\"xEnd\":-11},{\"y\":14,\"xStart\":11,\"xEnd\":14},{\"y\":15,\"xStart\":-14,\"xEnd\":-12},{\"y\":15,\"xStart\":12,\"xEnd\":14}],\"topRows\":[{\"y\":8,\"xStart\":-8,\"xEnd\":8},{\"y\":9,\"xStart\":-10,\"xEnd\":10},{\"y\":10,\"xStart\":-11,\"xEnd\":11},{\"y\":11,\"xStart\":-12,\"xEnd\":12},{\"y\":12,\"xStart\":-12,\"xEnd\":12},{\"y\":13,\"xStart\":-13,\"xEnd\":13},{\"y\":14,\"xStart\":-13,\"xEnd\":13},{\"y\":15,\"xStart\":-13,\"xEnd\":13},{\"y\":16,\"xStart\":-12,\"xEnd\":12}],\"coversEars\":false},\"medium\":{\"type\":\"medium\",\"backRows\":[],\"frontRows\":[{\"y\":14,\"xStart\":-15,\"xEnd\":-10},{\"y\":14,\"xStart\":10,\"xEnd\":15},{\"y\":15,\"xStart\":-16,\"xEnd\":-10},{\"y\":15,\"xStart\":10,\"xEnd\":16},{\"y\":16,\"xStart\":-16,\"xEnd\":-11},{\"y\":16,\"xStart\":11,\"xEnd\":16},{\"y\":17,\"xStart\":-16,\"xEnd\":-11},{\"y\":17,\"xStart\":11,\"xEnd\":16},{\"y\":18,\"xStart\":-16,\"xEnd\":-12},{\"y\":18,\"xStart\":12,\"xEnd\":16},{\"y\":19,\"xStart\":-16,\"xEnd\":-12},{\"y\":19,\"xStart\":12,\"xEnd\":16},{\"y\":20,\"xStart\":-16,\"xEnd\":-12},{\"y\":20,\"xStart\":12,\"xEnd\":16},{\"y\":21,\"xStart\":-16,\"xEnd\":-12},{\"y\":21,\"xStart\":12,\"xEnd\":16},{\"y\":22,\"xStart\":-16,\"xEnd\":-13},{\"y\":22,\"xStart\":13,\"xEnd\":16},{\"y\":23,\"xStart\":-16,\"xEnd\":-13},{\"y\":23,\"xStart\":13,\"xEnd\":16},{\"y\":24,\"xStart\":-16,\"xEnd\":-13},{\"y\":24,\"xStart\":13,\"xEnd\":16},{\"y\":25,\"xStart\":-16,\"xEnd\":-13},{\"y\":25,\"xStart\":13,\"xEnd\":16},{\"y\":26,\"xStart\":-16,\"xEnd\":-13},{\"y\":26,\"xStart\":13,\"xEnd\":16},{\"y\":27,\"xStart\":-16,\"xEnd\":-13},{\"y\":27,\"xStart\":13,\"xEnd\":16},{\"y\":28,\"xStart\":-16,\"xEnd\":-13},{\"y\":28,\"xStart\":13,\"xEnd\":16},{\"y\":29,\"xStart\":-15,\"xEnd\":-13},{\"y\":29,\"xStart\":13,\"xEnd\":15},{\"y\":30,\"xStart\":-15,\"xEnd\":-13},{\"y\":30,\"xStart\":13,\"xEnd\":15},{\"y\":31,\"xStart\":-15,\"xEnd\":-13},{\"y\":31,\"xStart\":13,\"xEnd\":15},{\"y\":32,\"xStart\":-15,\"xEnd\":-13},{\"y\":32,\"xStart\":13,\"xEnd\":15}],\"topRows\":[{\"y\":6,\"xStart\":-6,\"xEnd\":6},{\"y\":7,\"xStart\":-9,\"xEnd\":9},{\"y\":8,\"xStart\":-10,\"xEnd\":10},{\"y\":9,\"xStart\":-11,\"xEnd\":11},{\"y\":10,\"xStart\":-12,\"xEnd\":12},{\"y\":11,\"xStart\":-13,\"xEnd\":13},{\"y\":12,\"xStart\":-14,\"xEnd\":14},{\"y\":13,\"xStart\":-14,\"xEnd\":14},{\"y\":14,\"xStart\":-14,\"xEnd\":14},{\"y\":15,\"xStart\":-13,\"xEnd\":13},{\"y\":16,\"xStart\":-12,\"xEnd\":12}],\"coversEars\":true},\"long\":{\"type\":\"long\",\"backRows\":[{\"y\":40,\"xStart\":-18,\"xEnd\":-10},{\"y\":40,\"xStart\":10,\"xEnd\":18},{\"y\":41,\"xStart\":-18,\"xEnd\":-9},{\"y\":41,\"xStart\":9,\"xEnd\":18},{\"y\":42,\"xStart\":-19,\"xEnd\":-9},{\"y\":42,\"xStart\":9,\"xEnd\":19},{\"y\":43,\"xStart\":-19,\"xEnd\":-8},{\"y\":43,\"xStart\":8,\"xEnd\":19},{\"y\":44,\"xStart\":-19,\"xEnd\":-8},{\"y\":44,\"xStart\":8,\"xEnd\":19},{\"y\":45,\"xStart\":-19,\"xEnd\":-7},{\"y\":45,\"xStart\":7,\"xEnd\":19},{\"y\":46,\"xStart\":-19,\"xEnd\":-7},{\"y\":46,\"xStart\":7,\"xEnd\":19},{\"y\":47,\"xStart\":-19,\"xEnd\":-6},{\"y\":47,\"xStart\":6,\"xEnd\":19},{\"y\":48,\"xStart\":-19,\"xEnd\":-6},{\"y\":48,\"xStart\":6,\"xEnd\":19},{\"y\":49,\"xStart\":-19,\"xEnd\":-7},{\"y\":49,\"xStart\":7,\"xEnd\":19},{\"y\":50,\"xStart\":-18,\"xEnd\":-7},{\"y\":50,\"xStart\":7,\"xEnd\":18},{\"y\":51,\"xStart\":-18,\"xEnd\":-8},{\"y\":51,\"xStart\":8,\"xEnd\":18},{\"y\":52,\"xStart\":-18,\"xEnd\":-8},{\"y\":52,\"xStart\":8,\"xEnd\":18},{\"y\":53,\"xStart\":-17,\"xEnd\":-9},{\"y\":53,\"xStart\":9,\"xEnd\":17},{\"y\":54,\"xStart\":-17,\"xEnd\":-9},{\"y\":54,\"xStart\":9,\"xEnd\":17},{\"y\":55,\"xStart\":-16,\"xEnd\":-10},{\"y\":55,\"xStart\":10,\"xEnd\":16},{\"y\":56,\"xStart\":-16,\"xEnd\":-10},{\"y\":56,\"xStart\":10,\"xEnd\":16}],\"frontRows\":[{\"y\":14,\"xStart\":-16,\"xEnd\":-9},{\"y\":14,\"xStart\":9,\"xEnd\":16},{\"y\":15,\"xStart\":-16,\"xEnd\":-10},{\"y\":15,\"xStart\":10,\"xEnd\":16},{\"y\":16,\"xStart\":-17,\"xEnd\":-10},{\"y\":16,\"xStart\":10,\"xEnd\":17},{\"y\":17,\"xStart\":-17,\"xEnd\":-11},{\"y\":17,\"xStart\":11,\"xEnd\":17},{\"y\":18,\"xStart\":-17,\"xEnd\":-11},{\"y\":18,\"xStart\":11,\"xEnd\":17},{\"y\":19,\"xStart\":-17,\"xEnd\":-11},{\"y\":19,\"xStart\":11,\"xEnd\":17},{\"y\":20,\"xStart\":-17,\"xEnd\":-11},{\"y\":20,\"xStart\":11,\"xEnd\":17},{\"y\":21,\"xStart\":-17,\"xEnd\":-12},{\"y\":21,\"xStart\":12,\"xEnd\":17},{\"y\":22,\"xStart\":-17,\"xEnd\":-12},{\"y\":22,\"xStart\":12,\"xEnd\":17},{\"y\":23,\"xStart\":-17,\"xEnd\":-12},{\"y\":23,\"xStart\":12,\"xEnd\":17},{\"y\":24,\"xStart\":-17,\"xEnd\":-12},{\"y\":24,\"xStart\":12,\"xEnd\":17},{\"y\":25,\"xStart\":-17,\"xEnd\":-12},{\"y\":25,\"xStart\":12,\"xEnd\":17},{\"y\":26,\"xStart\":-17,\"xEnd\":-13},{\"y\":26,\"xStart\":13,\"xEnd\":17},{\"y\":27,\"xStart\":-17,\"xEnd\":-13},{\"y\":27,\"xStart\":13,\"xEnd\":17},{\"y\":28,\"xStart\":-17,\"xEnd\":-13},{\"y\":28,\"xStart\":13,\"xEnd\":17},{\"y\":29,\"xStart\":-17,\"xEnd\":-13},{\"y\":29,\"xStart\":13,\"xEnd\":17},{\"y\":30,\"xStart\":-17,\"xEnd\":-13},{\"y\":30,\"xStart\":13,\"xEnd\":17},{\"y\":31,\"xStart\":-17,\"xEnd\":-13},{\"y\":31,\"xStart\":13,\"xEnd\":17},{\"y\":32,\"xStart\":-17,\"xEnd\":-13},{\"y\":32,\"xStart\":13,\"xEnd\":17},{\"y\":33,\"xStart\":-17,\"xEnd\":-13},{\"y\":33,\"xStart\":13,\"xEnd\":17},{\"y\":34,\"xStart\":-17,\"xEnd\":-14},{\"y\":34,\"xStart\":14,\"xEnd\":17},{\"y\":35,\"xStart\":-17,\"xEnd\":-14},{\"y\":35,\"xStart\":14,\"xEnd\":17},{\"y\":36,\"xStart\":-17,\"xEnd\":-14},{\"y\":36,\"xStart\":14,\"xEnd\":17},{\"y\":37,\"xStart\":-17,\"xEnd\":-14},{\"y\":37,\"xStart\":14,\"xEnd\":17},{\"y\":38,\"xStart\":-17,\"xEnd\":-14},{\"y\":38,\"xStart\":14,\"xEnd\":17},{\"y\":39,\"xStart\":-17,\"xEnd\":-14},{\"y\":39,\"xStart\":14,\"xEnd\":17},{\"y\":40,\"xStart\":-17,\"xEnd\":-14},{\"y\":40,\"xStart\":14,\"xEnd\":17}],\"topRows\":[{\"y\":5,\"xStart\":-5,\"xEnd\":5},{\"y\":6,\"xStart\":-8,\"xEnd\":8},{\"y\":7,\"xStart\":-10,\"xEnd\":10},{\"y\":8,\"xStart\":-11,\"xEnd\":11},{\"y\":9,\"xStart\":-12,\"xEnd\":12},{\"y\":10,\"xStart\":-13,\"xEnd\":13},{\"y\":11,\"xStart\":-14,\"xEnd\":14},{\"y\":12,\"xStart\":-15,\"xEnd\":15},{\"y\":13,\"xStart\":-15,\"xEnd\":15},{\"y\":14,\"xStart\":-15,\"xEnd\":15},{\"y\":15,\"xStart\":-14,\"xEnd\":14},{\"y\":16,\"xStart\":-13,\"xEnd\":13}],\"coversEars\":true},\"mohawk\":{\"type\":\"mohawk\",\"backRows\":[],\"frontRows\":[],\"topRows\":[{\"y\":2,\"xStart\":-2,\"xEnd\":2},{\"y\":3,\"xStart\":-3,\"xEnd\":3},{\"y\":4,\"xStart\":-3,\"xEnd\":3},{\"y\":5,\"xStart\":-4,\"xEnd\":4},{\"y\":6,\"xStart\":-4,\"xEnd\":4},{\"y\":7,\"xStart\":-4,\"xEnd\":4},{\"y\":8,\"xStart\":-4,\"xEnd\":4},{\"y\":9,\"xStart\":-4,\"xEnd\":4},{\"y\":10,\"xStart\":-3,\"xEnd\":3},{\"y\":11,\"xStart\":-3,\"xEnd\":3},{\"y\":12,\"xStart\":-3,\"xEnd\":3},{\"y\":13,\"xStart\":-3,\"xEnd\":3},{\"y\":14,\"xStart\":-3,\"xEnd\":3},{\"y\":15,\"xStart\":-3,\"xEnd\":3},{\"y\":16,\"xStart\":-2,\"xEnd\":2}],\"coversEars\":false},\"ponytail\":{\"type\":\"ponytail\",\"backRows\":[{\"y\":16,\"xStart\":12,\"xEnd\":18},{\"y\":17,\"xStart\":13,\"xEnd\":19},{\"y\":18,\"xStart\":13,\"xEnd\":19},{\"y\":19,\"xStart\":14,\"xEnd\":20},{\"y\":20,\"xStart\":14,\"xEnd\":20},{\"y\":21,\"xStart\":14,\"xEnd\":21},{\"y\":22,\"xStart\":15,\"xEnd\":21},{\"y\":23,\"xStart\":15,\"xEnd\":22},{\"y\":24,\"xStart\":15,\"xEnd\":22},{\"y\":25,\"xStart\":16,\"xEnd\":22},{\"y\":26,\"xStart\":16,\"xEnd\":23},{\"y\":27,\"xStart\":16,\"xEnd\":23},{\"y\":28,\"xStart\":16,\"xEnd\":23},{\"y\":29,\"xStart\":17,\"xEnd\":23},{\"y\":30,\"xStart\":17,\"xEnd\":24},{\"y\":31,\"xStart\":17,\"xEnd\":24},{\"y\":32,\"xStart\":17,\"xEnd\":24},{\"y\":33,\"xStart\":18,\"xEnd\":24},{\"y\":34,\"xStart\":18,\"xEnd\":24},{\"y\":35,\"xStart\":18,\"xEnd\":24},{\"y\":36,\"xStart\":18,\"xEnd\":24},{\"y\":37,\"xStart\":18,\"xEnd\":24},{\"y\":38,\"xStart\":18,\"xEnd\":23},{\"y\":39,\"xStart\":18,\"xEnd\":23},{\"y\":40,\"xStart\":18,\"xEnd\":23},{\"y\":41,\"xStart\":18,\"xEnd\":22},{\"y\":42,\"xStart\":17,\"xEnd\":22},{\"y\":43,\"xStart\":17,\"xEnd\":22},{\"y\":44,\"xStart\":17,\"xEnd\":22},{\"y\":45,\"xStart\":17,\"xEnd\":21},{\"y\":46,\"xStart\":16,\"xEnd\":21},{\"y\":47,\"xStart\":16,\"xEnd\":20},{\"y\":48,\"xStart\":16,\"xEnd\":20}],\"frontRows\":[{\"y\":14,\"xStart\":-14,\"xEnd\":-10},{\"y\":14,\"xStart\":10,\"xEnd\":14},{\"y\":15,\"xStart\":-14,\"xEnd\":-11},{\"y\":15,\"xStart\":11,\"xEnd\":14},{\"y\":16,\"xStart\":-14,\"xEnd\":-11},{\"y\":16,\"xStart\":11,\"xEnd\":14}],\"topRows\":[{\"y\":7,\"xStart\":-8,\"xEnd\":8},{\"y\":8,\"xStart\":-10,\"xEnd\":10},{\"y\":9,\"xStart\":-11,\"xEnd\":11},{\"y\":10,\"xStart\":-12,\"xEnd\":12},{\"y\":11,\"xStart\":-12,\"xEnd\":12},{\"y\":12,\"xStart\":-13,\"xEnd\":13},{\"y\":13,\"xStart\":-13,\"xEnd\":13},{\"y\":14,\"xStart\":-13,\"xEnd\":13},{\"y\":15,\"xStart\":-12,\"xEnd\":12},{\"y\":16,\"xStart\":-12,\"xEnd\":12}],\"coversEars\":false},\"slicked\":{\"type\":\"slicked\",\"backRows\":[],\"frontRows\":[],\"topRows\":[{\"y\":9,\"xStart\":-9,\"xEnd\":9},{\"y\":10,\"xStart\":-11,\"xEnd\":11},{\"y\":11,\"xStart\":-12,\"xEnd\":12},{\"y\":12,\"xStart\":-12,\"xEnd\":12},{\"y\":13,\"xStart\":-13,\"xEnd\":13},{\"y\":14,\"xStart\":-13,\"xEnd\":13},{\"y\":15,\"xStart\":-13,\"xEnd\":13},{\"y\":16,\"xStart\":-12,\"xEnd\":12}],\"coversEars\":false},\"spiky\":{\"type\":\"spiky\",\"backRows\":[],\"frontRows\":[{\"y\":12,\"xStart\":-14,\"xEnd\":-12},{\"y\":12,\"xStart\":12,\"xEnd\":14},{\"y\":13,\"xStart\":-14,\"xEnd\":-12},{\"y\":13,\"xStart\":12,\"xEnd\":14}],\"topRows\":[{\"y\":3,\"xStart\":-6,\"xEnd\":-4},{\"y\":4,\"xStart\":-7,\"xEnd\":-3},{\"y\":5,\"xStart\":-8,\"xEnd\":-2},{\"y\":4,\"xStart\":-1,\"xEnd\":1},{\"y\":5,\"xStart\":-2,\"xEnd\":2},{\"y\":3,\"xStart\":4,\"xEnd\":6},{\"y\":4,\"xStart\":3,\"xEnd\":7},{\"y\":5,\"xStart\":2,\"xEnd\":8},{\"y\":6,\"xStart\":-9,\"xEnd\":9},{\"y\":7,\"xStart\":-10,\"xEnd\":10},{\"y\":8,\"xStart\":-11,\"xEnd\":11},{\"y\":9,\"xStart\":-12,\"xEnd\":12},{\"y\":10,\"xStart\":-12,\"xEnd\":12},{\"y\":11,\"xStart\":-13,\"xEnd\":13},{\"y\":12,\"xStart\":-13,\"xEnd\":13},{\"y\":13,\"xStart\":-13,\"xEnd\":13},{\"y\":14,\"xStart\":-12,\"xEnd\":12},{\"y\":15,\"xStart\":-12,\"xEnd\":12}],\"coversEars\":false},\"curly\":{\"type\":\"curly\",\"backRows\":[{\"y\":42,\"xStart\":-16,\"xEnd\":-10},{\"y\":42,\"xStart\":10,\"xEnd\":16},{\"y\":43,\"xStart\":-17,\"xEnd\":-10},{\"y\":43,\"xStart\":10,\"xEnd\":17},{\"y\":44,\"xStart\":-17,\"xEnd\":-9},{\"y\":44,\"xStart\":9,\"xEnd\":17},{\"y\":45,\"xStart\":-17,\"xEnd\":-9},{\"y\":45,\"xStart\":9,\"xEnd\":17},{\"y\":46,\"xStart\":-17,\"xEnd\":-9},{\"y\":46,\"xStart\":9,\"xEnd\":17}],\"frontRows\":[{\"y\":12,\"xStart\":-17,\"xEnd\":-9},{\"y\":12,\"xStart\":9,\"xEnd\":17},{\"y\":13,\"xStart\":-17,\"xEnd\":-10},{\"y\":13,\"xStart\":10,\"xEnd\":17},{\"y\":14,\"xStart\":-18,\"xEnd\":-10},{\"y\":14,\"xStart\":10,\"xEnd\":18},{\"y\":15,\"xStart\":-18,\"xEnd\":-11},{\"y\":15,\"xStart\":11,\"xEnd\":18},{\"y\":16,\"xStart\":-18,\"xEnd\":-11},{\"y\":16,\"xStart\":11,\"xEnd\":18},{\"y\":17,\"xStart\":-18,\"xEnd\":-11},{\"y\":17,\"xStart\":11,\"xEnd\":18},{\"y\":18,\"xStart\":-18,\"xEnd\":-12},{\"y\":18,\"xStart\":12,\"xEnd\":18},{\"y\":19,\"xStart\":-18,\"xEnd\":-12},{\"y\":19,\"xStart\":12,\"xEnd\":18},{\"y\":20,\"xStart\":-18,\"xEnd\":-12},{\"y\":20,\"xStart\":12,\"xEnd\":18},{\"y\":21,\"xStart\":-18,\"xEnd\":-12},{\"y\":21,\"xStart\":12,\"xEnd\":18},{\"y\":22,\"xStart\":-17,\"xEnd\":-12},{\"y\":22,\"xStart\":12,\"xEnd\":17},{\"y\":23,\"xStart\":-17,\"xEnd\":-13},{\"y\":23,\"xStart\":13,\"xEnd\":17},{\"y\":24,\"xStart\":-17,\"xEnd\":-13},{\"y\":24,\"xStart\":13,\"xEnd\":17},{\"y\":25,\"xStart\":-17,\"xEnd\":-13},{\"y\":25,\"xStart\":13,\"xEnd\":17},{\"y\":26,\"xStart\":-17,\"xEnd\":-13},{\"y\":26,\"xStart\":13,\"xEnd\":17},{\"y\":27,\"xStart\":-17,\"xEnd\":-13},{\"y\":27,\"xStart\":13,\"xEnd\":17},{\"y\":28,\"xStart\":-16,\"xEnd\":-13},{\"y\":28,\"xStart\":13,\"xEnd\":16},{\"y\":29,\"xStart\":-16,\"xEnd\":-13},{\"y\":29,\"xStart\":13,\"xEnd\":16},{\"y\":30,\"xStart\":-16,\"xEnd\":-13},{\"y\":30,\"xStart\":13,\"xEnd\":16},{\"y\":31,\"xStart\":-16,\"xEnd\":-13},{\"y\":31,\"xStart\":13,\"xEnd\":16},{\"y\":32,\"xStart\":-16,\"xEnd\":-13},{\"y\":32,\"xStart\":13,\"xEnd\":16}],\"topRows\":[{\"y\":4,\"xStart\":-6,\"xEnd\":6},{\"y\":5,\"xStart\":-9,\"xEnd\":9},{\"y\":6,\"xStart\":-11,\"xEnd\":11},{\"y\":7,\"xStart\":-13,\"xEnd\":13},{\"y\":8,\"xStart\":-14,\"xEnd\":14},{\"y\":9,\"xStart\":-15,\"xEnd\":15},{\"y\":10,\"xStart\":-15,\"xEnd\":15},{\"y\":11,\"xStart\":-16,\"xEnd\":16},{\"y\":12,\"xStart\":-16,\"xEnd\":16},{\"y\":13,\"xStart\":-15,\"xEnd\":15},{\"y\":14,\"xStart\":-14,\"xEnd\":14},{\"y\":15,\"xStart\":-13,\"xEnd\":13},{\"y\":16,\"xStart\":-12,\"xEnd\":12}],\"coversEars\":true},\"buzz\":{\"type\":\"buzz\",\"backRows\":[],\"frontRows\":[{\"y\":13,\"xStart\":-13,\"xEnd\":-11},{\"y\":13,\"xStart\":11,\"xEnd\":13},{\"y\":14,\"xStart\":-13,\"xEnd\":-11},{\"y\":14,\"xStart\":11,\"xEnd\":13}],\"topRows\":[{\"y\":9,\"xStart\":-7,\"xEnd\":7},{\"y\":10,\"xStart\":-9,\"xEnd\":9},{\"y\":11,\"xStart\":-10,\"xEnd\":10},{\"y\":12,\"xStart\":-11,\"xEnd\":11},{\"y\":13,\"xStart\":-11,\"xEnd\":11},{\"y\":14,\"xStart\":-11,\"xEnd\":11},{\"y\":15,\"xStart\":-11,\"xEnd\":11}],\"coversEars\":false},\"afro\":{\"type\":\"afro\",\"backRows\":[],\"frontRows\":[{\"y\":8,\"xStart\":-18,\"xEnd\":-12},{\"y\":8,\"xStart\":12,\"xEnd\":18},{\"y\":9,\"xStart\":-20,\"xEnd\":-11},{\"y\":9,\"xStart\":11,\"xEnd\":20},{\"y\":10,\"xStart\":-21,\"xEnd\":-11},{\"y\":10,\"xStart\":11,\"xEnd\":21},{\"y\":11,\"xStart\":-22,\"xEnd\":-11},{\"y\":11,\"xStart\":11,\"xEnd\":22},{\"y\":12,\"xStart\":-22,\"xEnd\":-11},{\"y\":12,\"xStart\":11,\"xEnd\":22},{\"y\":13,\"xStart\":-22,\"xEnd\":-11},{\"y\":13,\"xStart\":11,\"xEnd\":22},{\"y\":14,\"xStart\":-22,\"xEnd\":-11},{\"y\":14,\"xStart\":11,\"xEnd\":22},{\"y\":15,\"xStart\":-21,\"xEnd\":-12},{\"y\":15,\"xStart\":12,\"xEnd\":21},{\"y\":16,\"xStart\":-20,\"xEnd\":-12},{\"y\":16,\"xStart\":12,\"xEnd\":20},{\"y\":17,\"xStart\":-19,\"xEnd\":-13},{\"y\":17,\"xStart\":13,\"xEnd\":19},{\"y\":18,\"xStart\":-18,\"xEnd\":-13},{\"y\":18,\"xStart\":13,\"xEnd\":18}],\"topRows\":[{\"y\":0,\"xStart\":-6,\"xEnd\":6},{\"y\":1,\"xStart\":-10,\"xEnd\":10},{\"y\":2,\"xStart\":-13,\"xEnd\":13},{\"y\":3,\"xStart\":-15,\"xEnd\":15},{\"y\":4,\"xStart\":-17,\"xEnd\":17},{\"y\":5,\"xStart\":-18,\"xEnd\":18},{\"y\":6,\"xStart\":-19,\"xEnd\":19},{\"y\":7,\"xStart\":-19,\"xEnd\":19},{\"y\":8,\"xStart\":-19,\"xEnd\":19},{\"y\":9,\"xStart\":-19,\"xEnd\":19},{\"y\":10,\"xStart\":-18,\"xEnd\":18},{\"y\":11,\"xStart\":-17,\"xEnd\":17},{\"y\":12,\"xStart\":-16,\"xEnd\":16},{\"y\":13,\"xStart\":-15,\"xEnd\":15},{\"y\":14,\"xStart\":-14,\"xEnd\":14},{\"y\":15,\"xStart\":-13,\"xEnd\":13}],\"coversEars\":true},\"undercut\":{\"type\":\"undercut\",\"backRows\":[],\"frontRows\":[{\"y\":14,\"xStart\":-14,\"xEnd\":-12},{\"y\":14,\"xStart\":12,\"xEnd\":14},{\"y\":15,\"xStart\":-14,\"xEnd\":-12},{\"y\":15,\"xStart\":12,\"xEnd\":14}],\"topRows\":[{\"y\":6,\"xStart\":-4,\"xEnd\":10},{\"y\":7,\"xStart\":-6,\"xEnd\":12},{\"y\":8,\"xStart\":-8,\"xEnd\":14},{\"y\":9,\"xStart\":-9,\"xEnd\":15},{\"y\":10,\"xStart\":-10,\"xEnd\":15},{\"y\":11,\"xStart\":-11,\"xEnd\":14},{\"y\":12,\"xStart\":-12,\"xEnd\":13},{\"y\":13,\"xStart\":-12,\"xEnd\":12},{\"y\":14,\"xStart\":-12,\"xEnd\":12},{\"y\":15,\"xStart\":-12,\"xEnd\":12},{\"y\":16,\"xStart\":-11,\"xEnd\":11}],\"coversEars\":false},\"wavy\":{\"type\":\"wavy\",\"backRows\":[{\"y\":40,\"xStart\":-16,\"xEnd\":-11},{\"y\":40,\"xStart\":11,\"xEnd\":16},{\"y\":41,\"xStart\":-17,\"xEnd\":-10},{\"y\":41,\"xStart\":10,\"xEnd\":17},{\"y\":42,\"xStart\":-17,\"xEnd\":-10},{\"y\":42,\"xStart\":10,\"xEnd\":17}],\"frontRows\":[{\"y\":13,\"xStart\":-16,\"xEnd\":-10},{\"y\":13,\"xStart\":10,\"xEnd\":16},{\"y\":14,\"xStart\":-17,\"xEnd\":-10},{\"y\":14,\"xStart\":10,\"xEnd\":17},{\"y\":15,\"xStart\":-17,\"xEnd\":-11},{\"y\":15,\"xStart\":11,\"xEnd\":17},{\"y\":16,\"xStart\":-17,\"xEnd\":-11},{\"y\":16,\"xStart\":11,\"xEnd\":17},{\"y\":17,\"xStart\":-17,\"xEnd\":-12},{\"y\":17,\"xStart\":12,\"xEnd\":17},{\"y\":18,\"xStart\":-16,\"xEnd\":-12},{\"y\":18,\"xStart\":12,\"xEnd\":16},{\"y\":19,\"xStart\":-16,\"xEnd\":-12},{\"y\":19,\"xStart\":12,\"xEnd\":16},{\"y\":20,\"xStart\":-16,\"xEnd\":-12},{\"y\":20,\"xStart\":12,\"xEnd\":16},{\"y\":21,\"xStart\":-16,\"xEnd\":-13},{\"y\":21,\"xStart\":13,\"xEnd\":16},{\"y\":22,\"xStart\":-16,\"xEnd\":-13},{\"y\":22,\"xStart\":13,\"xEnd\":16},{\"y\":23,\"xStart\":-15,\"xEnd\":-13},{\"y\":23,\"xStart\":13,\"xEnd\":15},{\"y\":24,\"xStart\":-15,\"xEnd\":-13},{\"y\":24,\"xStart\":13,\"xEnd\":15},{\"y\":25,\"xStart\":-14,\"xEnd\":-13},{\"y\":25,\"xStart\":13,\"xEnd\":14}],\"topRows\":[{\"y\":6,\"xStart\":-8,\"xEnd\":8},{\"y\":7,\"xStart\":-11,\"xEnd\":11},{\"y\":8,\"xStart\":-13,\"xEnd\":13},{\"y\":9,\"xStart\":-14,\"xEnd\":14},{\"y\":10,\"xStart\":-15,\"xEnd\":15},{\"y\":11,\"xStart\":-15,\"xEnd\":15},{\"y\":12,\"xStart\":-14,\"xEnd\":14},{\"y\":13,\"xStart\":-13,\"xEnd\":13},{\"y\":14,\"xStart\":-12,\"xEnd\":12},{\"y\":15,\"xStart\":-12,\"xEnd\":12},{\"y\":16,\"xStart\":-11,\"xEnd\":11}],\"coversEars\":true},\"bob\":{\"type\":\"bob\",\"backRows\":[],\"frontRows\":[],\"topRows\":[],\"coversEars\":true},\"bun\":{\"type\":\"bun\",\"backRows\":[],\"frontRows\":[],\"topRows\":[],\"coversEars\":false},\"mullet\":{\"type\":\"mullet\",\"backRows\":[],\"frontRows\":[],\"topRows\":[],\"coversEars\":false},\"pigtails\":{\"type\":\"pigtails\",\"backRows\":[],\"frontRows\":[],\"topRows\":[],\"coversEars\":false},\"pompadour\":{\"type\":\"pompadour\",\"backRows\":[],\"frontRows\":[],\"topRows\":[],\"coversEars\":false},\"coils\":{\"type\":\"coils\",\"backRows\":[],\"frontRows\":[],\"topRows\":[],\"coversEars\":false},\"locs\":{\"type\":\"locs\",\"backRows\":[],\"frontRows\":[],\"topRows\":[],\"coversEars\":true},\"braids\":{\"type\":\"braids\",\"backRows\":[],\"frontRows\":[],\"topRows\":[],\"coversEars\":true},\"cornrows\":{\"type\":\"cornrows\",\"backRows\":[],\"frontRows\":[],\"topRows\":[],\"coversEars\":false},\"pixie\":{\"type\":\"pixie\",\"backRows\":[],\"frontRows\":[],\"topRows\":[],\"coversEars\":false},\"long_bangs\":{\"type\":\"long_bangs\",\"backRows\":[],\"frontRows\":[],\"topRows\":[],\"coversEars\":true},\"long_wavy\":{\"type\":\"long_wavy\",\"backRows\":[],\"frontRows\":[],\"topRows\":[],\"coversEars\":true},\"curly_long\":{\"type\":\"curly_long\",\"backRows\":[],\"frontRows\":[],\"topRows\":[],\"coversEars\":true},\"space_buns\":{\"type\":\"space_buns\",\"backRows\":[],\"frontRows\":[],\"topRows\":[],\"coversEars\":false},\"side_braid\":{\"type\":\"side_braid\",\"backRows\":[],\"frontRows\":[],\"topRows\":[],\"coversEars\":false}}")
+	};
+	var facial_hair_default = {
+		version: "1.0",
+		description: "Facial hair style pixel definitions for portrait generation",
+		styles: {
+			"none": {
+				"type": "none",
+				"rows": []
+			},
+			"stubble": {
+				"type": "stubble",
+				"rows": [
+					{
+						"y": 38,
+						"xStart": -6,
+						"xEnd": 6
+					},
+					{
+						"y": 40,
+						"xStart": -8,
+						"xEnd": 8
+					},
+					{
+						"y": 42,
+						"xStart": -7,
+						"xEnd": 7
+					},
+					{
+						"y": 44,
+						"xStart": -5,
+						"xEnd": 5
+					}
+				]
+			},
+			"goatee": {
+				"type": "goatee",
+				"rows": [
+					{
+						"y": 38,
+						"xStart": -4,
+						"xEnd": 4
+					},
+					{
+						"y": 40,
+						"xStart": -5,
+						"xEnd": 5
+					},
+					{
+						"y": 42,
+						"xStart": -5,
+						"xEnd": 5
+					},
+					{
+						"y": 44,
+						"xStart": -4,
+						"xEnd": 4
+					},
+					{
+						"y": 46,
+						"xStart": -3,
+						"xEnd": 3
+					},
+					{
+						"y": 48,
+						"xStart": -2,
+						"xEnd": 2
+					}
+				]
+			},
+			"full_beard": {
+				"type": "full_beard",
+				"rows": [
+					{
+						"y": 34,
+						"xStart": -10,
+						"xEnd": -6
+					},
+					{
+						"y": 34,
+						"xStart": 6,
+						"xEnd": 10
+					},
+					{
+						"y": 35,
+						"xStart": -11,
+						"xEnd": -4
+					},
+					{
+						"y": 35,
+						"xStart": 4,
+						"xEnd": 11
+					},
+					{
+						"y": 36,
+						"xStart": -12,
+						"xEnd": 12
+					},
+					{
+						"y": 37,
+						"xStart": -12,
+						"xEnd": 12
+					},
+					{
+						"y": 38,
+						"xStart": -12,
+						"xEnd": 12
+					},
+					{
+						"y": 39,
+						"xStart": -12,
+						"xEnd": 12
+					},
+					{
+						"y": 40,
+						"xStart": -12,
+						"xEnd": 12
+					},
+					{
+						"y": 41,
+						"xStart": -11,
+						"xEnd": 11
+					},
+					{
+						"y": 42,
+						"xStart": -11,
+						"xEnd": 11
+					},
+					{
+						"y": 43,
+						"xStart": -10,
+						"xEnd": 10
+					},
+					{
+						"y": 44,
+						"xStart": -10,
+						"xEnd": 10
+					},
+					{
+						"y": 45,
+						"xStart": -9,
+						"xEnd": 9
+					},
+					{
+						"y": 46,
+						"xStart": -8,
+						"xEnd": 8
+					},
+					{
+						"y": 47,
+						"xStart": -7,
+						"xEnd": 7
+					},
+					{
+						"y": 48,
+						"xStart": -6,
+						"xEnd": 6
+					},
+					{
+						"y": 49,
+						"xStart": -5,
+						"xEnd": 5
+					},
+					{
+						"y": 50,
+						"xStart": -4,
+						"xEnd": 4
+					},
+					{
+						"y": 51,
+						"xStart": -3,
+						"xEnd": 3
+					},
+					{
+						"y": 52,
+						"xStart": -2,
+						"xEnd": 2
+					}
+				]
+			},
+			"mustache": {
+				"type": "mustache",
+				"rows": [
+					{
+						"y": 34,
+						"xStart": -6,
+						"xEnd": -2
+					},
+					{
+						"y": 34,
+						"xStart": 2,
+						"xEnd": 6
+					},
+					{
+						"y": 35,
+						"xStart": -7,
+						"xEnd": -1
+					},
+					{
+						"y": 35,
+						"xStart": 1,
+						"xEnd": 7
+					},
+					{
+						"y": 36,
+						"xStart": -7,
+						"xEnd": -2
+					},
+					{
+						"y": 36,
+						"xStart": 2,
+						"xEnd": 7
+					}
+				]
+			},
+			"mutton_chops": {
+				"type": "mutton_chops",
+				"rows": [
+					{
+						"y": 28,
+						"xStart": -13,
+						"xEnd": -10
+					},
+					{
+						"y": 28,
+						"xStart": 10,
+						"xEnd": 13
+					},
+					{
+						"y": 29,
+						"xStart": -13,
+						"xEnd": -10
+					},
+					{
+						"y": 29,
+						"xStart": 10,
+						"xEnd": 13
+					},
+					{
+						"y": 30,
+						"xStart": -14,
+						"xEnd": -9
+					},
+					{
+						"y": 30,
+						"xStart": 9,
+						"xEnd": 14
+					},
+					{
+						"y": 31,
+						"xStart": -14,
+						"xEnd": -9
+					},
+					{
+						"y": 31,
+						"xStart": 9,
+						"xEnd": 14
+					},
+					{
+						"y": 32,
+						"xStart": -14,
+						"xEnd": -9
+					},
+					{
+						"y": 32,
+						"xStart": 9,
+						"xEnd": 14
+					},
+					{
+						"y": 33,
+						"xStart": -14,
+						"xEnd": -8
+					},
+					{
+						"y": 33,
+						"xStart": 8,
+						"xEnd": 14
+					},
+					{
+						"y": 34,
+						"xStart": -14,
+						"xEnd": -8
+					},
+					{
+						"y": 34,
+						"xStart": 8,
+						"xEnd": 14
+					},
+					{
+						"y": 35,
+						"xStart": -14,
+						"xEnd": -8
+					},
+					{
+						"y": 35,
+						"xStart": 8,
+						"xEnd": 14
+					},
+					{
+						"y": 36,
+						"xStart": -14,
+						"xEnd": -8
+					},
+					{
+						"y": 36,
+						"xStart": 8,
+						"xEnd": 14
+					},
+					{
+						"y": 37,
+						"xStart": -13,
+						"xEnd": -8
+					},
+					{
+						"y": 37,
+						"xStart": 8,
+						"xEnd": 13
+					},
+					{
+						"y": 38,
+						"xStart": -13,
+						"xEnd": -8
+					},
+					{
+						"y": 38,
+						"xStart": 8,
+						"xEnd": 13
+					},
+					{
+						"y": 39,
+						"xStart": -13,
+						"xEnd": -8
+					},
+					{
+						"y": 39,
+						"xStart": 8,
+						"xEnd": 13
+					},
+					{
+						"y": 40,
+						"xStart": -13,
+						"xEnd": -8
+					},
+					{
+						"y": 40,
+						"xStart": 8,
+						"xEnd": 13
+					},
+					{
+						"y": 41,
+						"xStart": -12,
+						"xEnd": -9
+					},
+					{
+						"y": 41,
+						"xStart": 9,
+						"xEnd": 12
+					},
+					{
+						"y": 42,
+						"xStart": -12,
+						"xEnd": -9
+					},
+					{
+						"y": 42,
+						"xStart": 9,
+						"xEnd": 12
+					},
+					{
+						"y": 43,
+						"xStart": -12,
+						"xEnd": -9
+					},
+					{
+						"y": 43,
+						"xStart": 9,
+						"xEnd": 12
+					},
+					{
+						"y": 44,
+						"xStart": -12,
+						"xEnd": -9
+					},
+					{
+						"y": 44,
+						"xStart": 9,
+						"xEnd": 12
+					}
+				]
+			},
+			"soul_patch": {
+				"type": "soul_patch",
+				"rows": []
+			},
+			"van_dyke": {
+				"type": "van_dyke",
+				"rows": []
+			},
+			"handlebar": {
+				"type": "handlebar",
+				"rows": []
+			},
+			"chinstrap": {
+				"type": "chinstrap",
+				"rows": []
+			}
+		}
+	};
+	// src/portrait/jobs.ts
+	/**
+	* NPC Job Types
+	* Defines the role/occupation of an NPC (portrait / persona flavor).
+	* Legacy space-NPC behavior tables (JOB_CONFIGS + guards) were removed in
+	* unused after the React rewrite.
+	*/
+	var NPC_JOBS = {
+		PIRATE: "pirate",
+		BOUNTY_HUNTER: "bounty_hunter",
+		PATROL_GUARD: "patrol_guard",
+		ESCORT: "escort",
+		TRADER: "trader",
+		MINER: "miner",
+		SALVAGER: "salvager",
+		SMUGGLER: "smuggler"
+	};
+	// src/portrait/PortraitTemplates.ts
+	/**
+	* PortraitTemplates - Face shape and job-specific configuration templates
+	*
+	* Defines the structural templates for face generation and
+	* job-specific accessory/clothing pools.
+	*
+	* Loads template data from portrait-face-templates.json, portrait-job-configs.json,
+	* portrait-name-pools.json, and portrait-procedural-config.json
+	*/
+	var PortraitTemplatesData = class {
+		static {
+			this.faceTemplatesData = null;
+		}
+		static {
+			this.jobConfigsData = null;
+		}
+		static {
+			this.namePoolsData = null;
+		}
+		static {
+			this.proceduralConfigData = null;
+		}
+		/**
+		* Check if all data is loaded
+		*/
+		static isLoaded() {
+			return this.faceTemplatesData !== null && this.jobConfigsData !== null && this.namePoolsData !== null && this.proceduralConfigData !== null;
+		}
+		/**
+		* Inject data directly (replaces the bundled data)
+		*/
+		static injectData(faceTemplates, jobConfigs, namePools, proceduralConfig) {
+			this.faceTemplatesData = faceTemplates;
+			this.jobConfigsData = jobConfigs;
+			this.namePoolsData = namePools;
+			this.proceduralConfigData = proceduralConfig;
+		}
+		static get FACE_TEMPLATES() {
+			if (!this.faceTemplatesData) throw new Error("PortraitTemplates: Face templates data not loaded! Import from the package root (it injects the bundled data) or call injectData().");
+			return this.faceTemplatesData.templates;
+		}
+		static get FACE_TEMPLATE_KEYS() {
+			return Object.keys(this.FACE_TEMPLATES);
+		}
+		static get FEATURE_PLACEMENTS() {
+			if (!this.faceTemplatesData) throw new Error("PortraitTemplates: Face templates data not loaded! Import from the package root (it injects the bundled data) or call injectData().");
+			return this.faceTemplatesData.featurePlacements;
+		}
+		static get DEFAULT_FEATURE_PLACEMENT() {
+			if (!this.faceTemplatesData) throw new Error("PortraitTemplates: Face templates data not loaded! Import from the package root (it injects the bundled data) or call injectData().");
+			return this.faceTemplatesData.defaultFeaturePlacement;
+		}
+		static get JOB_PORTRAIT_CONFIGS() {
+			if (!this.jobConfigsData) throw new Error("PortraitTemplates: Job configs data not loaded! Import from the package root (it injects the bundled data) or call injectData().");
+			return this.jobConfigsData.jobs;
+		}
+		static get FIRST_NAMES_MALE() {
+			if (!this.namePoolsData) throw new Error("PortraitTemplates: Name pools data not loaded! Import from the package root (it injects the bundled data) or call injectData().");
+			return this.namePoolsData.firstNamesMale;
+		}
+		static get FIRST_NAMES_FEMALE() {
+			if (!this.namePoolsData) throw new Error("PortraitTemplates: Name pools data not loaded! Import from the package root (it injects the bundled data) or call injectData().");
+			return this.namePoolsData.firstNamesFemale;
+		}
+		static get LAST_NAMES() {
+			if (!this.namePoolsData) throw new Error("PortraitTemplates: Name pools data not loaded! Import from the package root (it injects the bundled data) or call injectData().");
+			return this.namePoolsData.lastNames;
+		}
+		static get GENDER_HAIR_POOLS() {
+			if (!this.proceduralConfigData) throw new Error("PortraitTemplates: Procedural config data not loaded! Import from the package root (it injects the bundled data) or call injectData().");
+			return this.proceduralConfigData.genderHairPools;
+		}
+		static get GENDER_FACIAL_HAIR_POOLS() {
+			if (!this.proceduralConfigData) throw new Error("PortraitTemplates: Procedural config data not loaded! Import from the package root (it injects the bundled data) or call injectData().");
+			return this.proceduralConfigData.genderFacialHairPools;
+		}
+		static get SKIN_TONE_WEIGHTS() {
+			if (!this.proceduralConfigData) throw new Error("PortraitTemplates: Procedural config data not loaded! Import from the package root (it injects the bundled data) or call injectData().");
+			return this.proceduralConfigData.skinToneWeights;
+		}
+		static get HAIR_COLOR_WEIGHTS() {
+			if (!this.proceduralConfigData) throw new Error("PortraitTemplates: Procedural config data not loaded! Import from the package root (it injects the bundled data) or call injectData().");
+			return this.proceduralConfigData.hairColorWeights;
+		}
+		static get EYE_COLOR_WEIGHTS() {
+			if (!this.proceduralConfigData) throw new Error("PortraitTemplates: Procedural config data not loaded! Import from the package root (it injects the bundled data) or call injectData().");
+			return this.proceduralConfigData.eyeColorWeights;
+		}
+	};
+	/**
+	* Get job portrait config with fallback
+	*/
+	function getJobPortraitConfig(job) {
+		const configs = PortraitTemplatesData.JOB_PORTRAIT_CONFIGS;
+		return configs[job] || configs[NPC_JOBS.TRADER];
+	}
+	/**
+	* Get face template by jaw curve
+	*/
+	function getFaceTemplate(jawCurve) {
+		return PortraitTemplatesData.FACE_TEMPLATES[jawCurve];
+	}
+	/**
+	* Get feature placement for face shape
+	*/
+	function getFeaturePlacement(jawCurve) {
+		return PortraitTemplatesData.FEATURE_PLACEMENTS[jawCurve];
+	}
+	// src/portrait/PortraitPalettes.ts
+	var PortraitPalettesData = class {
+		static {
+			this.palettesData = null;
+		}
+		static {
+			this.baseData = null;
+		}
+		static {
+			this.extras = {};
+		}
+		/**
+		* Check if data is loaded
+		*/
+		static isLoaded() {
+			return this.palettesData !== null;
+		}
+		/**
+		* Inject data directly (replaces the bundled data)
+		*/
+		static injectData(colorPalettes) {
+			this.baseData = colorPalettes;
+			this.rebuild();
+		}
+		/**
+		* Layer extra palettes over the injected data, by key (an AvatarConfig's
+		* `palettes`; setAvatarConfig calls this). Pass {} to drop them again.
+		*/
+		static setExtras(extras) {
+			this.extras = extras ?? {};
+			this.rebuild();
+		}
+		static rebuild() {
+			const base = this.baseData;
+			const e = this.extras;
+			if (!base || !(e.skin || e.hair || e.eye || e.clothing)) {
+				this.palettesData = base;
+				return;
+			}
+			this.palettesData = {
+				...base,
+				skinPalettes: {
+					...base.skinPalettes,
+					...e.skin
+				},
+				hairPalettes: {
+					...base.hairPalettes,
+					...e.hair
+				},
+				eyePalettes: {
+					...base.eyePalettes,
+					...e.eye
+				},
+				clothingPalettes: {
+					...base.clothingPalettes,
+					...e.clothing
+				}
+			};
+		}
+		static get SKIN_PALETTES() {
+			if (!this.palettesData) throw new Error("PortraitPalettes: Data not loaded! Import from the package root (it injects the bundled data) or call injectData().");
+			return this.palettesData.skinPalettes;
+		}
+		static get SKIN_PALETTE_KEYS() {
+			return Object.keys(this.SKIN_PALETTES);
+		}
+		static get HAIR_PALETTES() {
+			if (!this.palettesData) throw new Error("PortraitPalettes: Data not loaded! Import from the package root (it injects the bundled data) or call injectData().");
+			return this.palettesData.hairPalettes;
+		}
+		static get HAIR_PALETTE_KEYS() {
+			return Object.keys(this.HAIR_PALETTES);
+		}
+		static get EYE_PALETTES() {
+			if (!this.palettesData) throw new Error("PortraitPalettes: Data not loaded! Import from the package root (it injects the bundled data) or call injectData().");
+			return this.palettesData.eyePalettes;
+		}
+		static get EYE_PALETTE_KEYS() {
+			return Object.keys(this.EYE_PALETTES);
+		}
+		static get CLOTHING_PALETTES() {
+			if (!this.palettesData) throw new Error("PortraitPalettes: Data not loaded! Import from the package root (it injects the bundled data) or call injectData().");
+			return this.palettesData.clothingPalettes;
+		}
+		static get CLOTHING_PALETTE_KEYS() {
+			return Object.keys(this.CLOTHING_PALETTES);
+		}
+		static get ACCESSORY_PALETTES() {
+			if (!this.palettesData) throw new Error("PortraitPalettes: Data not loaded! Import from the package root (it injects the bundled data) or call injectData().");
+			return this.palettesData.accessoryPalettes;
+		}
+		static get BACKGROUND_PALETTES() {
+			if (!this.palettesData) throw new Error("PortraitPalettes: Data not loaded! Import from the package root (it injects the bundled data) or call injectData().");
+			return this.palettesData.backgroundPalettes;
+		}
+		static get PROFESSION_COLORS() {
+			return {
+				combat: {
+					primary: "#ff4444",
+					secondary: "#cc3333",
+					glow: "rgba(255, 68, 68, 0.3)"
+				},
+				economic: {
+					primary: "#00ff00",
+					secondary: "#00cc00",
+					glow: "rgba(0, 255, 0, 0.3)"
+				}
+			};
+		}
+	};
+	/**
+	* Get a skin palette by key, with fallback
+	*/
+	function getSkinPalette(key) {
+		const palettes = PortraitPalettesData.SKIN_PALETTES;
+		return palettes[key] || palettes.medium;
+	}
+	/**
+	* Get a hair palette by key, with fallback
+	*/
+	function getHairPalette(key) {
+		const palettes = PortraitPalettesData.HAIR_PALETTES;
+		return palettes[key] || palettes.brown;
+	}
+	/**
+	* Get an eye palette by key, with fallback
+	*/
+	function getEyePalette(key) {
+		const palettes = PortraitPalettesData.EYE_PALETTES;
+		return palettes[key] || palettes.brown;
+	}
+	/**
+	* Get a clothing palette by key, with fallback
+	*/
+	function getClothingPalette(key) {
+		const palettes = PortraitPalettesData.CLOTHING_PALETTES;
+		return palettes[key] || palettes.neutral;
+	}
+	/**
+	* Get accessory palette by key, with fallback
+	*/
+	function getAccessoryPalette(key) {
+		const palettes = PortraitPalettesData.ACCESSORY_PALETTES;
+		return palettes[key] || palettes.leather_brown;
+	}
+	/**
+	* Parse hex color to RGB
+	*/
+	function hexToRgb(hex) {
+		const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+		if (!result) return {
+			r: 0,
+			g: 0,
+			b: 0
+		};
+		return {
+			r: parseInt(result[1], 16),
+			g: parseInt(result[2], 16),
+			b: parseInt(result[3], 16)
+		};
+	}
+	/**
+	* Convert RGB to hex
+	*/
+	function rgbToHex(r, g, b) {
+		const toHex = (c) => {
+			const hex = Math.max(0, Math.min(255, Math.round(c))).toString(16);
+			return hex.length === 1 ? "0" + hex : hex;
+		};
+		return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+	}
+	/**
+	* Blend two colors
+	*/
+	function blendColors(color1, color2, factor) {
+		const c1 = hexToRgb(color1);
+		const c2 = hexToRgb(color2);
+		const f = Math.max(0, Math.min(1, factor));
+		return rgbToHex(c1.r + (c2.r - c1.r) * f, c1.g + (c2.g - c1.g) * f, c1.b + (c2.b - c1.b) * f);
+	}
+	/**
+	* Darken a color
+	*/
+	function darkenColor(color, amount) {
+		const c = hexToRgb(color);
+		const f = 1 - Math.max(0, Math.min(1, amount));
+		return rgbToHex(c.r * f, c.g * f, c.b * f);
+	}
+	/**
+	* Lighten a color
+	*/
+	function lightenColor(color, amount) {
+		const c = hexToRgb(color);
+		const f = Math.max(0, Math.min(1, amount));
+		return rgbToHex(c.r + (255 - c.r) * f, c.g + (255 - c.g) * f, c.b + (255 - c.b) * f);
+	}
+	// src/portrait/PortraitStyles.ts
+	var PORTRAIT_SIZE = 64;
+	var FACE_HEIGHT_FRAC = .6;
+	function portraitFaceBox(heightRatio) {
+		const faceTop = 16;
+		const faceHeight = Math.floor(64 * heightRatio * FACE_HEIGHT_FRAC);
+		return {
+			faceTop,
+			faceHeight,
+			headBottom: faceTop + faceHeight
+		};
+	}
+	var PortraitStylesData = class {
+		static {
+			this.hairStylesData = null;
+		}
+		static {
+			this.facialHairData = null;
+		}
+		/**
+		* Check if all data is loaded
+		*/
+		static isLoaded() {
+			return this.hairStylesData !== null && this.facialHairData !== null;
+		}
+		/**
+		* Inject data directly (replaces the bundled data): hair and
+		* facial hair; clothing/headwear are code painters.
+		*/
+		static injectData(hairStyles, facialHair) {
+			this.hairStylesData = hairStyles;
+			this.facialHairData = facialHair;
+		}
+		static get HAIR_STYLES() {
+			if (!this.hairStylesData) throw new Error("PortraitStyles: Hair styles data not loaded! Import from the package root (it injects the bundled data) or call injectData().");
+			return this.hairStylesData.styles;
+		}
+		static get FACIAL_HAIR_STYLES() {
+			if (!this.facialHairData) throw new Error("PortraitStyles: Facial hair data not loaded! Import from the package root (it injects the bundled data) or call injectData().");
+			return this.facialHairData.styles;
+		}
+	};
+	function getHairStyle(type) {
+		const styles = PortraitStylesData.HAIR_STYLES;
+		return styles[type] || styles.short;
+	}
+	function getFacialHairStyle(type) {
+		const styles = PortraitStylesData.FACIAL_HAIR_STYLES;
+		return styles[type] || styles.none;
+	}
+	// src/data.ts
+	/**
+	* Bundled avatar data (face templates, jobs, names, palettes, hair). Importing
+	* this module injects it into the data holders; the package root imports it,
+	* so `import { ... } from 'avatar-gen'` is ready to draw with no setup.
+	* Call the holders' injectData() afterwards to swap in your own data.
+	*/
+	function loadBundledData() {
+		PortraitTemplatesData.injectData(face_templates_default, job_configs_default, name_pools_default, procedural_config_default);
+		PortraitPalettesData.injectData(color_palettes_default);
+		PortraitStylesData.injectData(hair_styles_default, facial_hair_default);
+	}
+	loadBundledData();
+	// src/core/SeededRNG.ts
+	/**
+	* SeededRNG - Deterministic random number generator for multiplayer synchronization
+	*
+	* Uses a Linear Congruential Generator (LCG) algorithm which is fast and provides
+	* good enough randomness for game mechanics while being fully deterministic.
+	*
+	* Usage:
+	*   const rng = new SeededRNG(12345);
+	*   const value = rng.random();        // 0 to 1
+	*   const chance = rng.chance(0.3);    // 30% chance to return true
+	*   const pick = rng.pick([a, b, c]);  // Random element from array
+	*/
+	var SeededRNG = class SeededRNG {
+		static {
+			this.A = 1103515245;
+		}
+		static {
+			this.C = 12345;
+		}
+		static {
+			this.M = 2147483648;
+		}
+		constructor(seed) {
+			this.seed = Math.abs(Math.floor(seed)) || 1;
+		}
+		/**
+		* Get current seed value (useful for saving/restoring state)
+		*/
+		getSeed() {
+			return this.seed;
+		}
+		/**
+		* Set seed value (useful for restoring state or resyncing)
+		*/
+		setSeed(seed) {
+			this.seed = Math.abs(Math.floor(seed)) || 1;
+		}
+		/**
+		* Generate next random number between 0 (inclusive) and 1 (exclusive)
+		*/
+		random() {
+			this.seed = (SeededRNG.A * this.seed + SeededRNG.C) % SeededRNG.M;
+			return this.seed / SeededRNG.M;
+		}
+		/**
+		* Generate random number in range [min, max)
+		*/
+		range(min, max) {
+			return min + this.random() * (max - min);
+		}
+		/**
+		* Generate random integer in range [min, max] (inclusive)
+		*/
+		int(min, max) {
+			return Math.floor(this.range(min, max + 1));
+		}
+		/**
+		* Return true with given probability (0-1)
+		*/
+		chance(probability) {
+			return this.random() < probability;
+		}
+		/**
+		* Pick random element from array
+		*/
+		pick(array) {
+			if (array.length === 0) return void 0;
+			return array[Math.floor(this.random() * array.length)];
+		}
+		/**
+		* Shuffle array in place using Fisher-Yates algorithm
+		*/
+		shuffle(array) {
+			for (let i = array.length - 1; i > 0; i--) {
+				const j = Math.floor(this.random() * (i + 1));
+				[array[i], array[j]] = [array[j], array[i]];
+			}
+			return array;
+		}
+		/**
+		* Create a new RNG with a seed derived from this one
+		* Useful for creating deterministic sub-sequences
+		*/
+		fork() {
+			return new SeededRNG(Math.floor(this.random() * SeededRNG.M));
+		}
+		/**
+		* Generate a seed from a string (useful for zone-based seeding)
+		*/
+		static seedFromString(str) {
+			let hash = 0;
+			for (let i = 0; i < str.length; i++) {
+				const char = str.charCodeAt(i);
+				hash = (hash << 5) - hash + char;
+				hash = hash & hash;
+			}
+			return Math.abs(hash) || 1;
+		}
+		/**
+		* Create RNG seeded from current timestamp + entity ID
+		* For multiplayer: server should generate and broadcast the seed instead
+		*/
+		static forEntity(entityId, timestamp) {
+			const time = timestamp ?? Date.now();
+			const seed = SeededRNG.seedFromString(`${entityId}-${time}`);
+			return new SeededRNG(seed);
+		}
+	};
+	// src/portrait/layers/scenes.ts
+	var S$1 = 64;
+	function hash2(x, y, seed) {
+		let n = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ seed;
+		n = Math.imul(n ^ n >>> 13, 1274126177);
+		return ((n ^ n >>> 16) >>> 0) / 4294967296;
+	}
+	function hex(r, g, b) {
+		const c = (n) => Math.max(0, Math.min(255, n | 0)).toString(16).padStart(2, "0");
+		return `#${c(r)}${c(g)}${c(b)}`;
+	}
+	function fill(buf, color) {
+		buf.fillRect(0, 0, S$1, S$1, color);
+	}
+	function stars(buf, seed, count, tone = 200) {
+		for (let i = 0; i < count; i++) {
+			const x = Math.floor(hash2(i, 1, seed) * S$1);
+			const y = Math.floor(hash2(i, 2, seed) * 40);
+			const v = tone + Math.floor(hash2(i, 3, seed) * 55);
+			buf.setPixel(x, y, hex(v, v, v + 8));
+			if (hash2(i, 4, seed) > .82) buf.setPixel(x + 1, y, hex(v - 40, v - 40, v - 20));
+		}
+	}
+	function vignette(buf, strength = .35) {
+		const cx = 32;
+		const cy = 28;
+		for (let y = 0; y < S$1; y++) for (let x = 0; x < S$1; x++) {
+			const dx = (x - cx) / 36;
+			const dy = (y - cy) / 40;
+			const d = Math.sqrt(dx * dx + dy * dy);
+			if (d < .7) continue;
+			const a = Math.min(.55, (d - .7) * strength);
+			buf.setPixel(x, y, "#000000", a);
+		}
+	}
+	function paintGradient(buf, baseColor) {
+		let br = 15, bg = 20, bb = 35;
+		if (baseColor && baseColor.startsWith("#") && baseColor.length >= 7) {
+			br = parseInt(baseColor.slice(1, 3), 16);
+			bg = parseInt(baseColor.slice(3, 5), 16);
+			bb = parseInt(baseColor.slice(5, 7), 16);
+		}
+		for (let y = 0; y < S$1; y++) {
+			const t = y / S$1;
+			buf.fillRect(0, y, S$1, 1, hex(Math.floor(br * .55 + t * br * .55), Math.floor(bg * .55 + t * bg * .55), Math.floor(bb * .55 + t * bb * .55)));
+		}
+	}
+	function paintBlur(buf, seed) {
+		for (let y = 0; y < S$1; y++) for (let x = 0; x < S$1; x++) {
+			const n1 = hash2(Math.floor(x * .18), Math.floor(y * .18), seed);
+			const n2 = hash2(Math.floor(x * .08 + 9), Math.floor(y * .08 + 4), seed + 17);
+			const v = n1 * .55 + n2 * .45;
+			buf.setPixel(x, y, hex(Math.floor(10 + v * 22), Math.floor(14 + v * 28), Math.floor(32 + v * 40)));
+		}
+		stars(buf, seed, 28, 170);
+		const rng = new SeededRNG(seed ^ 20973 || 1);
+		const n = 3 + rng.int(0, 2);
+		for (let i = 0; i < n; i++) {
+			const bx = rng.int(0, S$1);
+			const by = rng.int(0, 22);
+			const rad = 3 + rng.int(0, 5);
+			for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) {
+				const d = Math.sqrt(dx * dx + dy * dy);
+				if (d > rad) continue;
+				buf.setPixel(bx + dx, by + dy, "#5080b0", (1 - d / rad) * .12);
+			}
+		}
+		vignette(buf, .4);
+	}
+	function paintNebula(buf, seed) {
+		fill(buf, "#080614");
+		stars(buf, seed, 46, 190);
+		for (let y = 0; y < 42; y++) for (let x = 0; x < S$1; x++) {
+			const n = hash2(Math.floor(x * .12), Math.floor(y * .1), seed + 3);
+			const n2 = hash2(Math.floor(x * .05 + 4), Math.floor(y * .07), seed + 9);
+			const w = n * .65 + n2 * .35;
+			if (w < .42) continue;
+			const t = (w - .42) / .58;
+			const a = t * (x < 20 || x > 44 ? .55 : .22);
+			const col = hash2(Math.floor(x * .04), 0, seed) > .55 ? hex(40 + t * 90, 20 + t * 40, 80 + t * 100) : hex(70 + t * 80, 20 + t * 30, 70 + t * 50);
+			buf.setPixel(x, y, col, a);
+		}
+		vignette(buf, .28);
+	}
+	function paintHangar(buf, seed) {
+		fill(buf, "#12161c");
+		buf.fillRect(0, 0, S$1, 10, "#1a2028");
+		buf.fillRect(0, 10, S$1, 1, "#2a323c");
+		for (let i = 0; i < 4; i++) {
+			const x = 4 + i * 16;
+			buf.fillRect(x, 2, 10, 2, "#d8c878");
+			buf.fillRect(x + 1, 4, 8, 1, "#8a7840");
+			buf.fillRect(x + 2, 5, 6, 6, "#d8c878", .08);
+		}
+		for (let x of [
+			1,
+			4,
+			59,
+			62
+		]) {
+			buf.fillRect(x, 11, 2, 40, "#2a323c");
+			buf.fillRect(x, 11, 1, 40, "#3a4450");
+		}
+		buf.fillRect(2, 18, 12, 5, "#0c1014");
+		buf.fillRect(4, 16, 8, 3, "#0c1014");
+		buf.fillRect(8, 14, 4, 3, "#181e26");
+		if (hash2(3, 7, seed) > .4) buf.setPixel(10, 15, "#80c8e0");
+		buf.fillRect(0, 58, S$1, 6, "#181c22");
+		buf.fillRect(0, 58, S$1, 1, "#3a4450");
+		vignette(buf, .32);
+	}
+	function paintCockpit(buf, seed) {
+		fill(buf, "#05080e");
+		stars(buf, seed + 2, 40, 200);
+		buf.fillRect(0, 0, S$1, 5, "#1c222c");
+		buf.fillRect(0, 0, 5, 40, "#1c222c");
+		buf.fillRect(59, 0, 5, 40, "#1c222c");
+		buf.fillRect(0, 4, S$1, 1, "#3a4454");
+		buf.fillRect(4, 0, 1, 40, "#3a4454");
+		buf.fillRect(59, 0, 1, 40, "#3a4454");
+		buf.fillRect(30, 5, 2, 18, "#1c222c");
+		buf.fillRect(30, 5, 2, 1, "#4a5868");
+		for (let i = 0; i < 5; i++) buf.fillRect(8 + i * 11, 8, 3, 1, "#40c8a0", .45);
+		buf.fillRect(7, 20, 1, 8, "#40c8a0", .35);
+		buf.fillRect(56, 20, 1, 8, "#40c8a0", .35);
+		buf.fillRect(0, 38, S$1, 4, "#141820");
+		buf.fillRect(0, 38, S$1, 1, "#3a90b0");
+		for (let i = 0; i < 6; i++) {
+			const x = 6 + i * 10;
+			buf.fillRect(x, 40, 4, 2, hash2(i, 1, seed) > .5 ? "#38c070" : "#c04040");
+		}
+		vignette(buf, .25);
+	}
+	function paintCantina(buf, seed) {
+		fill(buf, "#1a1210");
+		buf.fillRect(0, 0, S$1, 36, "#2a1a14");
+		for (let y = 4; y < 34; y += 6) buf.fillRect(0, y, S$1, 1, "#3a241c");
+		buf.fillRect(0, 14, 14, 2, "#4a3024");
+		buf.fillRect(50, 14, 14, 2, "#4a3024");
+		const bottle = (x, h, c) => {
+			buf.fillRect(x, 14 - h, 2, h, c);
+			buf.setPixel(x, 13 - h, "#d8c878");
+		};
+		bottle(2, 6, "#4a2030");
+		bottle(5, 8, "#204030");
+		bottle(8, 5, "#403018");
+		bottle(54, 7, "#4a2030");
+		bottle(57, 5, "#203848");
+		bottle(60, 8, "#403018");
+		buf.fillRect(29, 0, 6, 2, "#3a2a20");
+		buf.fillRect(31, 2, 2, 4, "#c8a040");
+		buf.fillRect(24, 6, 16, 1, "#c8a040", .15);
+		for (let y = 8; y < 28; y++) buf.fillRect(20, y, 24, 1, "#c87830", .04);
+		if (hash2(2, 2, seed) > .5) buf.fillRect(1, 20, 3, 4, "#80c8e0", .25);
+		vignette(buf, .38);
+	}
+	function paintStation(buf, seed) {
+		fill(buf, "#141820");
+		buf.fillRect(0, 0, S$1, 8, "#1c222c");
+		for (let x = 6; x < S$1; x += 14) {
+			buf.fillRect(x, 1, 8, 2, "#d0d8e0", .55);
+			buf.fillRect(x + 1, 3, 6, 5, "#d0d8e0", .08);
+		}
+		for (let x of [
+			0,
+			3,
+			60,
+			63
+		]) buf.fillRect(x, 8, 2, 46, "#2a323c");
+		buf.fillRect(6, 8, 1, 36, "#3a4450");
+		buf.fillRect(57, 8, 1, 36, "#3a4450");
+		buf.fillRect(7, 12, 6, 10, "#1a222c");
+		buf.fillRect(51, 12, 6, 10, "#1a222c");
+		buf.fillRect(8, 14, 4, 2, hash2(1, 1, seed) > .5 ? "#40a0c8" : "#38c070", .5);
+		buf.fillRect(52, 14, 4, 2, "#40a0c8", .35);
+		buf.fillRect(0, 56, S$1, 2, "#c8a040", .35);
+		vignette(buf, .3);
+	}
+	function paintEngine(buf, seed) {
+		fill(buf, "#140c0a");
+		for (let y = 0; y < 40; y++) {
+			const t = y / 40;
+			buf.fillRect(0, y, S$1, 1, hex(Math.floor(40 + t * 40), Math.floor(12 + t * 8), Math.floor(8)), .55);
+		}
+		for (const x of [
+			2,
+			5,
+			58,
+			61
+		]) {
+			buf.fillRect(x, 0, 2, 48, "#3a3430");
+			buf.fillRect(x, 10, 2, 2, "#6a6058");
+			buf.fillRect(x, 24, 2, 2, "#6a6058");
+		}
+		for (let x = 0; x < S$1; x += 6) {
+			buf.fillRect(x, 8, 3, 3, "#c8a020");
+			buf.fillRect(x + 3, 8, 3, 3, "#1a1208");
+		}
+		buf.fillRect(8, 18, 4, 8, "#e07020", .45);
+		buf.fillRect(52, 18, 4, 8, "#e07020", .45);
+		if (hash2(4, 4, seed) > .4) buf.fillRect(30, 2, 4, 4, "#e8a040", .35);
+		vignette(buf, .4);
+	}
+	function paintPlanet(buf, seed) {
+		const dusk = hash2(0, 0, seed) > .5;
+		for (let y = 0; y < 30; y++) {
+			const t = y / 30;
+			buf.fillRect(0, y, S$1, 1, dusk ? hex(Math.floor(40 + t * 50), Math.floor(20 + t * 16), Math.floor(50 + t * 10)) : hex(Math.floor(30 + t * 20), Math.floor(50 + t * 40), Math.floor(90 - t * 20)));
+		}
+		stars(buf, seed, dusk ? 22 : 8, 210);
+		for (let x = 0; x < S$1; x++) {
+			const h = 4 + Math.floor(hash2(Math.floor(x / 5), 2, seed) * 8);
+			buf.fillRect(x, 30 - h, 1, h, dusk ? "#2a1820" : "#204030");
+		}
+		buf.fillRect(0, 30, S$1, 34, dusk ? "#241810" : "#2a3820");
+		buf.fillRect(0, 30, S$1, 1, dusk ? "#6a4030" : "#508060");
+		vignette(buf, .28);
+	}
+	function paintBridge(buf, seed) {
+		fill(buf, "#060a12");
+		stars(buf, seed, 50, 210);
+		buf.fillRect(0, 0, S$1, 4, "#243040");
+		buf.fillRect(0, 0, 4, 36, "#243040");
+		buf.fillRect(60, 0, 4, 36, "#243040");
+		buf.fillRect(0, 3, S$1, 1, "#4a6070");
+		const px0 = 44;
+		const py0 = 14;
+		for (let dy = -7; dy <= 7; dy++) for (let dx = -7; dx <= 7; dx++) {
+			if (dx * dx + dy * dy > 49) continue;
+			if (dx < -1) continue;
+			buf.setPixel(px0 + dx, py0 + dy, "#3a6088");
+			if (dx > 2) buf.setPixel(px0 + dx, py0 + dy, "#68a0c8");
+		}
+		buf.fillRect(0, 36, S$1, 6, "#1a222c");
+		buf.fillRect(0, 36, S$1, 1, "#50b0d0");
+		for (let i = 0; i < 8; i++) buf.fillRect(4 + i * 7, 38, 3, 2, hash2(i, 8, seed) > .45 ? "#40d080" : "#206040");
+		vignette(buf, .22);
+	}
+	function paintCargo(buf, seed) {
+		fill(buf, "#16140e");
+		buf.fillRect(0, 0, S$1, 8, "#201c14");
+		buf.fillRect(26, 1, 12, 2, "#e8d080");
+		buf.fillRect(28, 3, 8, 8, "#e8d080", .1);
+		const crate = (x, y, w, h) => {
+			buf.fillRect(x, y, w, h, "#6a5030");
+			buf.fillRect(x, y, w, 1, "#8a6c40");
+			buf.fillRect(x, y + h - 1, w, 1, "#4a3820");
+			buf.fillRect(x + 1, y + 2, w - 2, 1, "#3a2818");
+		};
+		crate(0, 20, 12, 10);
+		crate(1, 12, 10, 8);
+		crate(52, 18, 12, 12);
+		crate(54, 10, 10, 8);
+		if (hash2(1, 9, seed) > .4) buf.fillRect(3, 14, 4, 2, "#c04040");
+		if (hash2(2, 9, seed) > .4) buf.fillRect(56, 12, 4, 2, "#c8a020");
+		buf.fillRect(0, 56, S$1, 8, "#1c1810");
+		vignette(buf, .34);
+	}
+	function paintNightcity(buf, seed) {
+		for (let y = 0; y < 28; y++) {
+			const t = y / 28;
+			buf.fillRect(0, y, S$1, 1, hex(Math.floor(18 + t * 30), Math.floor(10 + t * 12), Math.floor(40 + t * 20)));
+		}
+		stars(buf, seed, 16, 200);
+		const tower = (x, top, w) => {
+			buf.fillRect(x, top, w, 40 - top, "#0e1018");
+			for (let wy = top + 2; wy < 36; wy += 3) for (let wx = x + 1; wx < x + w - 1; wx += 2) if (hash2(wx, wy, seed) > .55) buf.setPixel(wx, wy, hash2(wx, wy, seed + 1) > .5 ? "#e8c860" : "#60b0e0");
+		};
+		tower(0, 10, 8);
+		tower(7, 16, 6);
+		tower(51, 14, 6);
+		tower(56, 8, 8);
+		buf.fillRect(0, 27, S$1, 2, "#c86040", .25);
+		buf.fillRect(0, 29, S$1, 35, "#0a0c12");
+		vignette(buf, .3);
+	}
+	// src/config/space.ts
+	var SPACE_CONFIG = {
+		name: "Space",
+		genders: {
+			male: .45,
+			female: .45,
+			androgynous: .1
+		},
+		faceShapes: [
+			"round",
+			"square",
+			"pointed",
+			"oval"
+		],
+		skinTones: {
+			pale: 1,
+			fair: 1,
+			light: 1.2,
+			olive: 1.1,
+			medium: 1.5,
+			tan: 1.2,
+			brown: 1.1,
+			dark: 1,
+			deep: .8
+		},
+		hairColors: {
+			black: 2,
+			brown: 2.5,
+			auburn: 1,
+			blonde: 1.5,
+			ginger: .6,
+			gray: .8,
+			white: .3,
+			cyan: .15,
+			purple: .1,
+			pink: .1
+		},
+		eyeColors: {
+			brown: 3,
+			blue: 1.5,
+			green: 1,
+			hazel: 1,
+			gray: .5,
+			red: .1,
+			gold: .1,
+			cybernetic: .15
+		},
+		hairStyles: {
+			male: [
+				"short",
+				"bald",
+				"shaved",
+				"buzz",
+				"slicked",
+				"spiky",
+				"mohawk",
+				"medium",
+				"afro",
+				"undercut",
+				"mullet",
+				"pompadour",
+				"bob",
+				"long",
+				"wavy"
+			],
+			female: [
+				"long",
+				"medium",
+				"ponytail",
+				"short",
+				"curly",
+				"shaved",
+				"wavy",
+				"afro",
+				"undercut",
+				"bob",
+				"bun",
+				"pigtails",
+				"mullet",
+				"pompadour"
+			],
+			androgynous: [
+				"short",
+				"medium",
+				"slicked",
+				"spiky",
+				"long",
+				"shaved",
+				"buzz",
+				"wavy",
+				"undercut",
+				"bob",
+				"bun",
+				"mullet",
+				"pigtails",
+				"pompadour",
+				"afro"
+			]
+		},
+		facialHair: {
+			male: [
+				"stubble",
+				"goatee",
+				"full_beard",
+				"mustache",
+				"none",
+				"mutton_chops",
+				"soul_patch",
+				"van_dyke",
+				"handlebar",
+				"chinstrap"
+			],
+			female: ["none"],
+			androgynous: [
+				"none",
+				"stubble",
+				"soul_patch",
+				"mustache"
+			]
+		},
+		noses: [
+			"normal",
+			"small",
+			"wide",
+			"pointed",
+			"flat"
+		],
+		eyeShapes: {
+			round: 4,
+			almond: 2,
+			large: 1.5,
+			narrow: 1.5,
+			small: 1
+		},
+		hairStylesExtra: {
+			male: [
+				"coils",
+				"locs",
+				"cornrows",
+				"braids"
+			],
+			female: [
+				"pixie",
+				"long_bangs",
+				"long_wavy",
+				"curly_long",
+				"space_buns",
+				"side_braid",
+				"braids",
+				"locs",
+				"coils",
+				"cornrows"
+			],
+			androgynous: [
+				"pixie",
+				"locs",
+				"braids",
+				"coils",
+				"cornrows",
+				"long_bangs"
+			]
+		},
+		headCoverings: {
+			male: ["turban"],
+			female: ["hijab", "turban"],
+			androgynous: ["turban", "hood"]
+		},
+		ages: {
+			adult: 8,
+			older: 2
+		},
+		skinMarks: {
+			none: 8,
+			freckles: 1,
+			mole: .6,
+			beauty_mark: .5
+		},
+		headwear: [
+			"none",
+			"cap",
+			"fedora",
+			"bandana",
+			"beanie",
+			"bowler",
+			"headband",
+			"ushanka"
+		],
+		accessories: [
+			"none",
+			"glasses",
+			"earring",
+			"shades",
+			"necklace",
+			"monocle",
+			"nose_ring"
+		],
+		chances: {
+			headwear: .7,
+			earring: .25,
+			scar: .15,
+			glasses: .16,
+			civilianHat: .2,
+			headCovering: .06
+		},
+		civilian: {
+			garments: [
+				"casual",
+				"tshirt",
+				"buttonup",
+				"sweater",
+				"hoodie",
+				"vest",
+				"polo",
+				"jacket"
+			],
+			colorways: [
+				"civilian_brown",
+				"civilian_blue",
+				"civilian_green",
+				"neutral"
+			],
+			backgrounds: [
+				"station",
+				"nebula",
+				"cantina",
+				"nightcity",
+				"hangar",
+				"planet"
+			],
+			wearsHeadwear: false,
+			wearsAccessories: false
+		},
+		jobs: {
+			pirate: {
+				garments: [
+					"coat",
+					"vest",
+					"poncho"
+				],
+				colorway: "pirate_red",
+				colorways: ["pirate_black", "pirate_brown"],
+				backgrounds: [
+					"cantina",
+					"bridge",
+					"nebula",
+					"nightcity",
+					"cargo"
+				],
+				headwear: [
+					"bandana",
+					"tricorn",
+					"none",
+					"hood",
+					"cowboy",
+					"headband"
+				],
+				facialHair: [
+					"full_beard",
+					"stubble",
+					"goatee",
+					"mutton_chops",
+					"handlebar",
+					"van_dyke"
+				],
+				accessories: [
+					"eyepatch",
+					"earring",
+					"scar",
+					"none",
+					"cigar",
+					"necklace"
+				]
+			},
+			bounty_hunter: {
+				label: "bounty hunter",
+				garments: [
+					"armor",
+					"jacket",
+					"vacsuit"
+				],
+				colorway: "hunter_leather",
+				colorways: ["smuggler_dark", "pirate_brown"],
+				backgrounds: [
+					"hangar",
+					"station",
+					"planet",
+					"cockpit",
+					"engine"
+				],
+				headwear: [
+					"helmet",
+					"hood",
+					"none",
+					"cap",
+					"ushanka",
+					"visor_hat"
+				],
+				facialHair: [
+					"stubble",
+					"goatee",
+					"none",
+					"mustache",
+					"chinstrap",
+					"soul_patch"
+				],
+				accessories: [
+					"scar",
+					"cybernetic",
+					"glasses",
+					"none",
+					"visor",
+					"shades"
+				]
+			},
+			patrol_guard: {
+				label: "patrol guard",
+				garments: [
+					"uniform",
+					"armor",
+					"flightsuit"
+				],
+				colorway: "military_blue",
+				colorways: ["military_gray"],
+				backgrounds: [
+					"bridge",
+					"station",
+					"cockpit",
+					"hangar"
+				],
+				headwear: [
+					"helmet",
+					"cap",
+					"none",
+					"beret",
+					"pilot_cap"
+				],
+				facialHair: [
+					"none",
+					"mustache",
+					"stubble",
+					"handlebar"
+				],
+				accessories: [
+					"none",
+					"glasses",
+					"visor"
+				]
+			},
+			escort: {
+				garments: [
+					"uniform",
+					"buttonup",
+					"flightsuit"
+				],
+				colorway: "military_gray",
+				colorways: ["military_blue"],
+				backgrounds: [
+					"bridge",
+					"cockpit",
+					"station",
+					"hangar"
+				],
+				headwear: [
+					"helmet",
+					"cap",
+					"none",
+					"beret"
+				],
+				facialHair: [
+					"stubble",
+					"none",
+					"goatee",
+					"soul_patch"
+				],
+				accessories: [
+					"glasses",
+					"none",
+					"scar",
+					"visor"
+				]
+			},
+			trader: {
+				garments: [
+					"vest",
+					"buttonup",
+					"apron"
+				],
+				colorway: "civilian_brown",
+				colorways: ["civilian_blue", "civilian_green"],
+				backgrounds: [
+					"cantina",
+					"station",
+					"cargo",
+					"nightcity",
+					"hangar"
+				],
+				headwear: [
+					"fedora",
+					"cap",
+					"none",
+					"bowler",
+					"top_hat"
+				],
+				facialHair: [
+					"mustache",
+					"none",
+					"goatee",
+					"stubble",
+					"handlebar",
+					"van_dyke"
+				],
+				accessories: [
+					"glasses",
+					"none",
+					"earring",
+					"monocle",
+					"necklace"
+				]
+			},
+			miner: {
+				garments: [
+					"overalls",
+					"jumpsuit",
+					"hazmat"
+				],
+				colorway: "miner_orange",
+				colorways: ["miner_yellow"],
+				backgrounds: [
+					"engine",
+					"planet",
+					"hangar",
+					"cargo"
+				],
+				headwear: [
+					"hardhat",
+					"cap",
+					"goggles_up",
+					"bandana",
+					"ushanka"
+				],
+				facialHair: [
+					"stubble",
+					"full_beard",
+					"none",
+					"chinstrap"
+				],
+				accessories: [
+					"goggles",
+					"none",
+					"scar",
+					"mask"
+				]
+			},
+			salvager: {
+				garments: [
+					"overalls",
+					"hazmat",
+					"vacsuit"
+				],
+				colorway: "civilian_green",
+				colorways: ["miner_yellow", "civilian_brown"],
+				backgrounds: [
+					"hangar",
+					"engine",
+					"cargo",
+					"planet"
+				],
+				headwear: [
+					"cap",
+					"goggles_up",
+					"bandana",
+					"none",
+					"hardhat"
+				],
+				facialHair: [
+					"stubble",
+					"goatee",
+					"none",
+					"chinstrap"
+				],
+				accessories: [
+					"goggles",
+					"mask",
+					"none",
+					"scar"
+				]
+			},
+			smuggler: {
+				garments: [
+					"jacket",
+					"hoodie",
+					"racer"
+				],
+				colorway: "smuggler_dark",
+				colorways: ["pirate_black", "hunter_leather"],
+				backgrounds: [
+					"nightcity",
+					"cantina",
+					"cargo",
+					"nebula",
+					"cockpit"
+				],
+				headwear: [
+					"hood",
+					"cap",
+					"fedora",
+					"none",
+					"bowler"
+				],
+				facialHair: [
+					"stubble",
+					"goatee",
+					"none",
+					"soul_patch",
+					"van_dyke"
+				],
+				accessories: [
+					"scar",
+					"earring",
+					"glasses",
+					"none",
+					"shades",
+					"cigar"
+				]
+			},
+			pilot: {
+				garments: [
+					"flightsuit",
+					"racer",
+					"vacsuit"
+				],
+				colorway: "military_blue",
+				colorways: ["civilian_blue"],
+				backgrounds: [
+					"cockpit",
+					"bridge",
+					"hangar",
+					"nebula"
+				]
+			}
+		},
+		factions: {
+			settlers: {
+				jewels: ["#6ecf7a", "#b8c86a"],
+				nights: ["#14301c", "#2a3014"],
+				mark: "leaf",
+				colorways: ["faction_settlers", "faction_settlers_b"]
+			},
+			corp: {
+				jewels: ["#3d8fd4", "#5a6ec8"],
+				nights: ["#0c2234", "#14182e"],
+				mark: "rank",
+				colorways: ["faction_corp", "faction_corp_b"]
+			},
+			pirates: {
+				jewels: ["#c83a48"],
+				nights: ["#2a1014"],
+				mark: "sash",
+				colorways: ["faction_pirates"]
+			},
+			cult: {
+				jewels: ["#8a4ec8"],
+				nights: ["#1a1028"],
+				mark: "medallion",
+				colorways: ["faction_cult"]
+			},
+			nomads: {
+				jewels: ["#d4893a"],
+				nights: ["#2a180c"],
+				mark: "wrap",
+				colorways: ["faction_nomads"]
+			},
+			independent: {
+				jewels: ["#7a8490"],
+				nights: ["#14161a"],
+				mark: "patch",
+				colorways: ["faction_independent"]
+			}
+		},
+		scenes: {
+			hangar: paintHangar,
+			nebula: paintNebula,
+			cockpit: paintCockpit,
+			cantina: paintCantina,
+			station: paintStation,
+			engine: paintEngine,
+			planet: paintPlanet,
+			bridge: paintBridge,
+			cargo: paintCargo,
+			nightcity: paintNightcity
+		},
+		colorways: [
+			{
+				value: "pirate_red",
+				label: "Corsair Red"
+			},
+			{
+				value: "pirate_black",
+				label: "Void Black"
+			},
+			{
+				value: "pirate_brown",
+				label: "Tar Brown"
+			},
+			{
+				value: "military_blue",
+				label: "Fleet Blue"
+			},
+			{
+				value: "military_gray",
+				label: "Gunmetal"
+			},
+			{
+				value: "civilian_brown",
+				label: "Dust Brown"
+			},
+			{
+				value: "civilian_blue",
+				label: "Harbor Blue"
+			},
+			{
+				value: "civilian_green",
+				label: "Moss Green"
+			},
+			{
+				value: "miner_orange",
+				label: "Hazard Orange"
+			},
+			{
+				value: "miner_yellow",
+				label: "Strip-mine Yellow"
+			},
+			{
+				value: "smuggler_dark",
+				label: "Smoke Gray"
+			},
+			{
+				value: "hunter_leather",
+				label: "Worn Leather"
+			},
+			{
+				value: "neutral",
+				label: "Station Gray"
+			},
+			{
+				value: "faction_settlers",
+				label: "Settler Leaf"
+			},
+			{
+				value: "faction_settlers_b",
+				label: "Settler Straw"
+			},
+			{
+				value: "faction_corp",
+				label: "Corp Steel"
+			},
+			{
+				value: "faction_corp_b",
+				label: "Corp Indigo"
+			},
+			{
+				value: "faction_pirates",
+				label: "Pirate Blood"
+			},
+			{
+				value: "faction_cult",
+				label: "Cult Incense"
+			},
+			{
+				value: "faction_nomads",
+				label: "Nomad Brass"
+			},
+			{
+				value: "faction_independent",
+				label: "Lane Slate"
+			}
+		],
+		options: {
+			skin: [
+				{
+					value: "pale",
+					label: "Pale"
+				},
+				{
+					value: "fair",
+					label: "Fair"
+				},
+				{
+					value: "light",
+					label: "Light"
+				},
+				{
+					value: "olive",
+					label: "Olive"
+				},
+				{
+					value: "medium",
+					label: "Medium"
+				},
+				{
+					value: "tan",
+					label: "Tan"
+				},
+				{
+					value: "brown",
+					label: "Brown"
+				},
+				{
+					value: "dark",
+					label: "Dark"
+				},
+				{
+					value: "deep",
+					label: "Deep"
+				}
+			],
+			hairColor: [
+				{
+					value: "black",
+					label: "Black"
+				},
+				{
+					value: "brown",
+					label: "Brown"
+				},
+				{
+					value: "auburn",
+					label: "Auburn"
+				},
+				{
+					value: "blonde",
+					label: "Blonde"
+				},
+				{
+					value: "ginger",
+					label: "Ginger"
+				},
+				{
+					value: "red",
+					label: "Red"
+				},
+				{
+					value: "gray",
+					label: "Gray"
+				},
+				{
+					value: "white",
+					label: "White"
+				},
+				{
+					value: "cyan",
+					label: "Cyan"
+				},
+				{
+					value: "blue",
+					label: "Blue"
+				},
+				{
+					value: "purple",
+					label: "Purple"
+				},
+				{
+					value: "pink",
+					label: "Pink"
+				}
+			],
+			eyeColor: [
+				{
+					value: "brown",
+					label: "Brown"
+				},
+				{
+					value: "blue",
+					label: "Blue"
+				},
+				{
+					value: "green",
+					label: "Green"
+				},
+				{
+					value: "hazel",
+					label: "Hazel"
+				},
+				{
+					value: "gray",
+					label: "Gray"
+				},
+				{
+					value: "amber",
+					label: "Amber"
+				},
+				{
+					value: "gold",
+					label: "Gold"
+				},
+				{
+					value: "red",
+					label: "Red"
+				},
+				{
+					value: "cybernetic",
+					label: "Cybernetic"
+				}
+			]
+		}
+	};
+	// src/config/drawable.ts
+	/**
+	* What the painters can draw. A config may only pick from these; anything
+	* else silently falls back to a default look, which checkAvatarConfig flags.
+	*
+	* Add a value here only together with the painter code that draws it
+	* (test/config.test.ts renders every value and fails on one that draws
+	* nothing new).
+	*/
+	/** Headwear the portrait (PortraitHeadwear) and walker paint. */
+	var DRAWABLE_HEADWEAR = [
+		"none",
+		"fedora",
+		"cap",
+		"bandana",
+		"tricorn",
+		"hardhat",
+		"helmet",
+		"goggles_up",
+		"hood",
+		"beanie",
+		"beret",
+		"cowboy",
+		"headset",
+		"visor_hat",
+		"turban",
+		"pilot_cap",
+		"bowler",
+		"top_hat",
+		"ushanka",
+		"headband",
+		"hijab"
+	];
+	/** Skin marks PortraitHead can draw. */
+	var DRAWABLE_SKIN_MARKS = [
+		"none",
+		"freckles",
+		"mole",
+		"beauty_mark"
+	];
+	/** Ages PortraitHead can draw (older adds lines to the face). */
+	var DRAWABLE_AGES = ["adult", "older"];
+	/** Accessories the portrait paints (the walker shows a readable subset: no scar, no cybernetic). */
+	var DRAWABLE_ACCESSORIES = [
+		"none",
+		"glasses",
+		"shades",
+		"visor",
+		"eyepatch",
+		"eyepatch_right",
+		"earring",
+		"scar",
+		"goggles",
+		"mask",
+		"cybernetic",
+		"monocle",
+		"cigar",
+		"necklace",
+		"nose_ring"
+	];
+	var DRAWABLE_NOSES = [
+		"normal",
+		"small",
+		"wide",
+		"pointed",
+		"flat"
+	];
+	/** Eye shapes PortraitEyes can draw. */
+	var DRAWABLE_EYE_SHAPES = [
+		"round",
+		"large",
+		"narrow",
+		"almond",
+		"small"
+	];
+	var DRAWABLE_GENDERS = [
+		"male",
+		"female",
+		"androgynous"
+	];
+	/** Backgrounds every config gets on top of its own scenes. */
+	var BUILTIN_BACKGROUNDS = [
+		"gradient",
+		"solid",
+		"blur",
+		"none"
+	];
+	var CREED_MARKS = [
+		"leaf",
+		"rank",
+		"sash",
+		"medallion",
+		"wrap",
+		"patch"
+	];
+	var GARMENT_FAMILY = {
+		casual: "slim",
+		tshirt: "slim",
+		vneck: "slim",
+		scoop: "slim",
+		tank: "slim",
+		polo: "slim",
+		turtleneck: "slim",
+		sweater: "slim",
+		jacket: "layered",
+		coat: "layered",
+		hoodie: "layered",
+		buttonup: "layered",
+		jumpsuit: "suit",
+		flightsuit: "suit",
+		uniform: "suit",
+		overalls: "suit",
+		labcoat: "suit",
+		hazmat: "suit",
+		racer: "suit",
+		vacsuit: "suit",
+		armor: "bulk",
+		vest: "bulk",
+		robe: "drape",
+		poncho: "drape",
+		apron: "drape"
+	};
+	/** Every garment key the identity system may emit (AV4 closure check). */
+	var ALL_GARMENTS = Object.keys(GARMENT_FAMILY);
+	/** Garments the bust and walker paint (keys of GARMENT_FAMILY). */
+	var DRAWABLE_GARMENTS = ALL_GARMENTS;
+	/** Data-driven sets, read live from the injected JSON (plus config palettes). */
+	function drawableHairStyles() {
+		return Object.keys(PortraitStylesData.HAIR_STYLES);
+	}
+	function drawableFacialHair() {
+		return Object.keys(PortraitStylesData.FACIAL_HAIR_STYLES);
+	}
+	function drawableFaceShapes() {
+		return PortraitTemplatesData.FACE_TEMPLATE_KEYS;
+	}
+	function paletteKeys() {
+		return {
+			skin: PortraitPalettesData.SKIN_PALETTE_KEYS,
+			hair: PortraitPalettesData.HAIR_PALETTE_KEYS,
+			eye: PortraitPalettesData.EYE_PALETTE_KEYS,
+			clothing: PortraitPalettesData.CLOTHING_PALETTE_KEYS
+		};
+	}
+	// src/config/active.ts
+	/**
+	* The active AvatarConfig. Every roll and painter reads it through
+	* getAvatarConfig(); SPACE_CONFIG is active until setAvatarConfig() swaps it.
+	*
+	*   setAvatarConfig(MY_CONFIG);                        // whole config
+	*   setAvatarConfig(extendAvatarConfig(SPACE_CONFIG, { jobs: { ... } }));
+	*
+	* The switch is global (one look per page), which suits a kit a project
+	* copies: set it once at start-up, before drawing.
+	*/
+	var active = SPACE_CONFIG;
+	function getAvatarConfig() {
+		return active;
+	}
+	/**
+	* Make `config` the look for everything drawn from now on. Its palettes are
+	* layered over the bundled ones. Throws, listing the problems, when a value
+	* can't be drawn (call checkAvatarConfig yourself to see them first).
+	*/
+	function setAvatarConfig(config) {
+		const previous = active;
+		PortraitPalettesData.setExtras(config.palettes);
+		const problems = checkAvatarConfig(config);
+		if (problems.length) {
+			PortraitPalettesData.setExtras(previous.palettes);
+			throw new Error(`avatar config "${config.name}" has values the painters can't draw:\n  ${problems.join("\n  ")}`);
+		}
+		active = config;
+	}
+	/** Back to SPACE_CONFIG. */
+	function resetAvatarConfig() {
+		setAvatarConfig(SPACE_CONFIG);
+	}
+	/**
+	* A new config: `base` with the top-level fields of `patch` replacing its
+	* own. Records are replaced, not merged; to add one job, spread the base:
+	* `{ jobs: { ...SPACE_CONFIG.jobs, cook: {...} } }`.
+	*/
+	function extendAvatarConfig(base, patch) {
+		return {
+			...base,
+			...patch,
+			civilian: {
+				...base.civilian,
+				...patch.civilian
+			},
+			chances: {
+				...base.chances,
+				...patch.chances
+			}
+		};
+	}
+	/** The job's face pools, or undefined when the job keeps the civilian face. */
+	function jobFacePools(job) {
+		return job && (job.headwear || job.facialHair || job.accessories) ? job : void 0;
+	}
+	/**
+	* Every value in `config` that the painters can't draw, as readable lines.
+	* Empty means the config is good. Reads palettes as currently loaded, so
+	* call it after the config's palettes are in (setAvatarConfig does).
+	*/
+	function checkAvatarConfig(config) {
+		const out = [];
+		const pal = paletteKeys();
+		const extra = config.palettes ?? {};
+		const has = (list, v, more) => list.includes(v) || !!more?.[v];
+		const each = (where, values, ok) => {
+			if (!values.length) out.push(`${where}: empty`);
+			for (const v of values) if (!ok(v)) out.push(`${where}: "${v}"`);
+		};
+		const hair = drawableHairStyles();
+		const facial = drawableFacialHair();
+		const scenes = (v) => BUILTIN_BACKGROUNDS.includes(v) || typeof config.scenes[v] === "function";
+		const garment = (v) => DRAWABLE_GARMENTS.includes(v);
+		const clothing = (v) => has(pal.clothing, v, extra.clothing);
+		each("genders", Object.keys(config.genders), (v) => DRAWABLE_GENDERS.includes(v));
+		each("faceShapes", config.faceShapes, (v) => drawableFaceShapes().includes(v));
+		each("skinTones", Object.keys(config.skinTones), (v) => has(pal.skin, v, extra.skin));
+		each("hairColors", Object.keys(config.hairColors), (v) => has(pal.hair, v, extra.hair));
+		each("eyeColors", Object.keys(config.eyeColors), (v) => has(pal.eye, v, extra.eye));
+		for (const [g, pool] of Object.entries(config.hairStyles)) each(`hairStyles.${g}`, pool, (v) => hair.includes(v));
+		for (const [g, pool] of Object.entries(config.facialHair)) each(`facialHair.${g}`, pool, (v) => facial.includes(v));
+		each("noses", config.noses, (v) => DRAWABLE_NOSES.includes(v));
+		if (config.eyeShapes) each("eyeShapes", Object.keys(config.eyeShapes), (v) => DRAWABLE_EYE_SHAPES.includes(v));
+		for (const [g, pool] of Object.entries(config.hairStylesExtra ?? {})) each(`hairStylesExtra.${g}`, pool, (v) => hair.includes(v));
+		for (const [g, pool] of Object.entries(config.headCoverings ?? {})) each(`headCoverings.${g}`, pool, (v) => DRAWABLE_HEADWEAR.includes(v));
+		if (config.ages) each("ages", Object.keys(config.ages), (v) => DRAWABLE_AGES.includes(v));
+		if (config.skinMarks) each("skinMarks", Object.keys(config.skinMarks), (v) => DRAWABLE_SKIN_MARKS.includes(v));
+		each("headwear", config.headwear, (v) => DRAWABLE_HEADWEAR.includes(v));
+		each("accessories", config.accessories, (v) => DRAWABLE_ACCESSORIES.includes(v));
+		each("civilian.garments", config.civilian.garments, garment);
+		each("civilian.colorways", config.civilian.colorways, clothing);
+		each("civilian.backgrounds", config.civilian.backgrounds, scenes);
+		for (const [k, j] of Object.entries(config.jobs)) {
+			each(`jobs.${k}.garments`, j.garments, garment);
+			each(`jobs.${k}.colorway`, [j.colorway], clothing);
+			if (j.colorways) each(`jobs.${k}.colorways`, j.colorways, clothing);
+			each(`jobs.${k}.backgrounds`, j.backgrounds, scenes);
+			if (j.headwear) each(`jobs.${k}.headwear`, j.headwear, (v) => DRAWABLE_HEADWEAR.includes(v));
+			if (j.facialHair) each(`jobs.${k}.facialHair`, j.facialHair, (v) => facial.includes(v));
+			if (j.accessories) each(`jobs.${k}.accessories`, j.accessories, (v) => DRAWABLE_ACCESSORIES.includes(v));
+		}
+		if (config.jobs[""]) out.push("jobs: \"\" is reserved for no job (use civilian)");
+		for (const [k, f] of Object.entries(config.factions)) {
+			if (!CREED_MARKS.includes(f.mark)) out.push(`factions.${k}.mark: "${f.mark}"`);
+			each(`factions.${k}.jewels`, f.jewels, (v) => /^#[0-9a-f]{6}$/i.test(v));
+			each(`factions.${k}.nights`, f.nights, (v) => /^#[0-9a-f]{6}$/i.test(v));
+			if (f.colorways) each(`factions.${k}.colorways`, f.colorways, clothing);
+		}
+		for (const [k, p] of Object.entries(config.scenes)) if (typeof p !== "function") out.push(`scenes.${k}: not a painter function`);
+		each("colorways", config.colorways.map((o) => o.value), clothing);
+		each("options.skin", config.options.skin.map((o) => o.value), (v) => has(pal.skin, v, extra.skin));
+		each("options.hairColor", config.options.hairColor.map((o) => o.value), (v) => has(pal.hair, v, extra.hair));
+		each("options.eyeColor", config.options.eyeColor.map((o) => o.value), (v) => has(pal.eye, v, extra.eye));
+		if (config.names) {
+			for (const k of [
+				"male",
+				"female",
+				"last"
+			]) if (!config.names[k]?.length) out.push(`names.${k}: empty`);
+		}
+		return out;
+	}
+	var pretty = (v) => v.replace(/_/g, " ");
+	var uniq = (xs) => [...new Set(xs)];
+	var asOptions = (xs) => uniq(xs).map((v) => ({
+		value: v,
+		label: pretty(v)
+	}));
+	/**
+	* The editor lists for a config: everything its rolls can produce, in pool
+	* order, labelled (option lists and colorway names where it has them).
+	*/
+	function attributeChoices(config = active) {
+		const jobs = Object.values(config.jobs);
+		const withLabels = (labelled, rolled) => {
+			const seen = new Set(labelled.map((o) => o.value));
+			return [...labelled, ...asOptions(rolled.filter((v) => !seen.has(v)))];
+		};
+		return {
+			jobs: Object.entries(config.jobs).map(([value, j]) => ({
+				value,
+				label: j.label ?? pretty(value)
+			})),
+			factions: Object.entries(config.factions).map(([value, f]) => ({
+				value,
+				label: f.label ?? pretty(value)
+			})),
+			backgrounds: asOptions([
+				...Object.keys(config.scenes),
+				...config.civilian.backgrounds,
+				...jobs.flatMap((j) => j.backgrounds),
+				...BUILTIN_BACKGROUNDS
+			]),
+			genders: asOptions(Object.keys(config.genders)),
+			skinTones: withLabels(config.options.skin, Object.keys(config.skinTones)),
+			hairStyles: asOptions([...Object.values(config.hairStyles).flat(), ...Object.values(config.hairStylesExtra ?? {}).flat()]),
+			hairColors: withLabels(config.options.hairColor, Object.keys(config.hairColors)),
+			facialHair: asOptions([
+				"none",
+				...Object.values(config.facialHair).flat(),
+				...jobs.flatMap((j) => j.facialHair ?? [])
+			]),
+			eyeColors: withLabels(config.options.eyeColor, Object.keys(config.eyeColors)),
+			eyeShapes: asOptions(config.eyeShapes ? Object.keys(config.eyeShapes) : DRAWABLE_EYE_SHAPES),
+			ages: asOptions(config.ages ? Object.keys(config.ages) : DRAWABLE_AGES),
+			skinMarks: asOptions(config.skinMarks ? Object.keys(config.skinMarks) : DRAWABLE_SKIN_MARKS),
+			headwear: asOptions([
+				"none",
+				...config.headwear,
+				...jobs.flatMap((j) => j.headwear ?? []),
+				...Object.values(config.headCoverings ?? {}).flat()
+			]),
+			garments: asOptions([...config.civilian.garments, ...jobs.flatMap((j) => j.garments)]),
+			colorways: withLabels(config.colorways, [
+				...config.civilian.colorways,
+				...jobs.flatMap((j) => [j.colorway, ...j.colorways ?? []]),
+				...Object.values(config.factions).flatMap((f) => f.colorways ?? [])
+			])
+		};
+	}
+	// src/identity/slots.ts
+	/**
+	* Editor helpers brought back from Scrapship's pilot editor. They sit over the identity
+	* and add no new identity field: resolveIdentity still takes `accessories` and the two head stretches.
+	*
+	* - Eyewear and an extra: the identity carries one accessories list; an editor offers one thing on the eyes and one
+	*   other thing. Setting one keeps what the seed rolled of the other kind.
+	* - Width and length: the head's two stretches by name (narrow, normal, wide; short, normal, long).
+	* - A face from a name: someone with no face of their own looks the same wherever their name shows.
+	*/
+	/** Accessories that sit on the eyes (only one at a time). */
+	var EYEWEAR = [
+		"glasses",
+		"shades",
+		"visor",
+		"goggles",
+		"monocle",
+		"eyepatch",
+		"eyepatch_right"
+	];
+	var isEye = (a) => EYEWEAR.includes(a);
+	/** What is on the eyes ('none' when nothing). */
+	var eyewearOf = (accessories = []) => accessories.find(isEye) ?? "none";
+	/** The one other accessory an editor shows ('none' when nothing). */
+	var extraOf = (accessories = []) => accessories.find((a) => !isEye(a) && a !== "none") ?? "none";
+	/**
+	* The accessories list with the eyewear and/or the extra set (undefined leaves that kind as rolled; 'none' takes it
+	* off). The rest of the rolled list stays, eyewear first.
+	*/
+	function withAccessories(rolled = [], set) {
+		const acc = rolled.filter((a) => a !== "none");
+		const eye = set.eyewear != null ? [set.eyewear] : acc.filter(isEye);
+		const rest = set.extra != null ? [set.extra] : acc.filter((a) => !isEye(a));
+		return eye.concat(rest).filter((a) => a !== "none");
+	}
+	/** The head's width stretch by name (resolveIdentity's faceWidthJitter, -0.05..0.05). */
+	var FACE_WIDTHS = {
+		narrow: -.05,
+		normal: 0,
+		wide: .05
+	};
+	/** The head's length stretch by name (faceHeightJitter, -0.03..0.03). */
+	var FACE_LENGTHS = {
+		short: -.03,
+		normal: 0,
+		long: .03
+	};
+	var third = (v, end, names) => !Number.isFinite(v) ? names[1] : v < -end / 3 ? names[0] : v > end / 3 ? names[2] : names[1];
+	/** A rolled width stretch as its name: the outer thirds of the range are narrow and wide. */
+	var widthName = (jitter) => third(jitter, .05, [
+		"narrow",
+		"normal",
+		"wide"
+	]);
+	/** A rolled length stretch as its name. */
+	var lengthName = (jitter) => third(jitter, .03, [
+		"short",
+		"normal",
+		"long"
+	]);
+	/**
+	* A seed from a name (32-bit FNV-1a over the name trimmed and in capitals, so "Ada " and "ADA" are one person).
+	* The same hash Scrapship uses, so a name gives the same face in both.
+	*/
+	function seedFromName(name) {
+		let h = 2166136261;
+		for (const ch of String(name ?? "").trim().toUpperCase()) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+		return h >>> 0;
+	}
+	// src/identity/AvatarIdentity.ts
+	/**
+	* AvatarIdentity — one person, every renderer.
+	*
+	* PURE domain code (no React/Phaser/DOM/localStorage/Date.now/Math.random).
+	*
+	* `resolveIdentity(seed, overrides?)` is the ONLY way an appearance is
+	* rolled anywhere in the game. It IS the old
+	* `CharacterPortraitGenerator.deriveAppearance` moved out of the generator:
+	* the RNG consumption order is preserved VERBATIM (so every existing
+	* seed-derived face stays stable), with the new rolls (clothingColor)
+	* APPENDED at the end of the sequence. The existing "always consume, then
+	* override" pattern is kept — overriding any one field never shifts another.
+	*
+	* Two thin adapters — `portraitParamsOf` and `walkerAppearanceOf` — are the
+	* ONLY field-mapping code between an identity and the two renderers.
+	* `applyGearVisual` merges equipped suit/head/accessory item visuals over a
+	* base identity.
+	*/
+	var clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+	/** Strip a resolved identity down to its storable core (specs, saves). */
+	function toStoredIdentity(id) {
+		const base = {
+			job: id.job,
+			gender: id.gender,
+			skinTone: id.skinTone,
+			hairStyle: id.hairStyle,
+			hairColor: id.hairColor,
+			facialHair: id.facialHair,
+			eyeColor: id.eyeColor,
+			headwear: id.headwear,
+			clothing: id.clothing,
+			clothingColor: id.clothingColor
+		};
+		if (id.factionArchetype) base.factionArchetype = id.factionArchetype;
+		if ("detail" in id && id.detail) {
+			base.faceShape = id.detail.faceShape;
+			base.hasScar = id.detail.hasScar;
+			base.eyeShape = id.detail.eyeShape;
+			base.age = id.detail.age;
+			base.skinMark = id.detail.skinMark;
+		} else if ("faceShape" in id && id.faceShape) {
+			base.faceShape = id.faceShape;
+			if (id.hasScar !== void 0) base.hasScar = id.hasScar;
+		}
+		return base;
+	}
+	/** Eye shape weights when a config does not set `eyeShapes`. */
+	var DEFAULT_EYE_SHAPES = {
+		round: 4,
+		almond: 2,
+		large: 1.5,
+		narrow: 1.5,
+		small: 1
+	};
+	function pickWeighted(weights, rngValue) {
+		const entries = Object.entries(weights);
+		const total = entries.reduce((sum, [, w]) => sum + w, 0);
+		let cumulative = 0;
+		const target = rngValue * total;
+		for (const [key, weight] of entries) {
+			cumulative += weight;
+			if (target <= cumulative) return key;
+		}
+		return entries[0][0];
+	}
+	/** Cumulative pick with strict `<` (space: < 0.45 male, < 0.9 female, else androgynous). */
+	function pickGender(weights, r) {
+		const entries = Object.entries(weights);
+		const total = entries.reduce((sum, [, w]) => sum + w, 0);
+		let cumulative = 0;
+		for (const [key, weight] of entries) {
+			cumulative += weight;
+			if (r * total < cumulative) return key;
+		}
+		return entries[entries.length - 1][0];
+	}
+	/**
+	* Resolve a person from a seed. Explicit beats seed: overrides always win;
+	* the seed fills what isn't stored. RNG draws happen in the exact order (and
+	* with the exact conditionality) of the old deriveAppearance — see the
+	* numbered comments. New rolls are appended at the very end.
+	*/
+	function resolveIdentity(seed, overrides = {}) {
+		const cfg = getAvatarConfig();
+		const rng = new SeededRNG(seed);
+		const side = new SeededRNG(seed ^ 1369948382 || 1);
+		const sHair = side.random(), sHairPick = side.random();
+		const sColor = side.random(), sColorPick = side.random();
+		const sGlasses = side.random();
+		const sCover = side.random(), sCoverPick = side.random();
+		const sHat = side.random(), sHatPick = side.random();
+		const sAge = side.random();
+		const sMark = side.random();
+		const sFaction = side.random();
+		const pickAt = (pool, r) => pool[Math.min(pool.length - 1, Math.floor(r * pool.length))];
+		let sideHair = "";
+		const job = overrides.job ?? "";
+		const jobLook = job && Object.prototype.hasOwnProperty.call(cfg.jobs, job) ? cfg.jobs[job] : void 0;
+		const jobCfg = jobFacePools(jobLook);
+		const derivedGender = pickGender(cfg.genders, rng.random());
+		const gender = overrides.gender || derivedGender;
+		const derivedFaceShape = rng.pick(cfg.faceShapes);
+		const faceShape = overrides.faceShape || derivedFaceShape;
+		const derivedWidthJitter = rng.range(-.05, .05);
+		const derivedHeightJitter = rng.range(-.03, .03);
+		const faceWidthJitter = Number.isFinite(overrides.faceWidthJitter) ? clamp(overrides.faceWidthJitter, -.05, .05) : derivedWidthJitter;
+		const faceHeightJitter = Number.isFinite(overrides.faceHeightJitter) ? clamp(overrides.faceHeightJitter, -.03, .03) : derivedHeightJitter;
+		const derivedSkinTone = pickWeighted(cfg.skinTones, rng.random());
+		const skinTone = overrides.skinTone || derivedSkinTone;
+		const derivedHairColor = pickWeighted(cfg.hairColors, rng.random());
+		const hairColor = overrides.hairColor || derivedHairColor;
+		const derivedEyeColor = pickWeighted(cfg.eyeColors, rng.random());
+		const eyeColor = overrides.eyeColor || derivedEyeColor;
+		const hairPool = cfg.hairStyles[derivedGender] ?? Object.values(cfg.hairStyles)[0] ?? [];
+		const derivedHairStyle = rng.pick(hairPool) || "short";
+		const extraHair = cfg.hairStylesExtra?.[derivedGender] ?? [];
+		if (extraHair.length && sHair < extraHair.length / (hairPool.length + extraHair.length)) sideHair = pickAt(extraHair, sHairPick) ?? "";
+		const hairStyle = overrides.hairStyle || sideHair || derivedHairStyle;
+		const facialHairPool = cfg.facialHair[derivedGender] ?? Object.values(cfg.facialHair)[0] ?? [];
+		const derivedFacialHair = rng.pick(facialHairPool) || "none";
+		const jobFacialHair = jobCfg ? new SeededRNG(seed ^ 1779129981 || 1).pick(jobCfg.facialHair ?? facialHairPool) ?? null : null;
+		let facialHair = "none";
+		if (overrides.facialHair) facialHair = overrides.facialHair;
+		else if (gender !== "female") facialHair = jobFacialHair ?? derivedFacialHair;
+		const derivedNose = rng.pick(cfg.noses) || "normal";
+		const noseType = overrides.noseType || derivedNose;
+		const headwearChance = rng.chance(cfg.chances.headwear);
+		const derivedHeadwear = rng.pick(jobCfg ? jobCfg.headwear ?? cfg.headwear : cfg.headwear) || "none";
+		let headwear = "none";
+		if (overrides.headwear) headwear = overrides.headwear;
+		else {
+			if ((jobCfg || cfg.civilian.wearsHeadwear) && headwearChance) headwear = derivedHeadwear;
+			const coverings = cfg.headCoverings?.[gender] ?? [];
+			if (headwear === "none" && coverings.length && sCover < (cfg.chances.headCovering ?? 0)) headwear = pickAt(coverings, sCoverPick) ?? "none";
+			const hats = cfg.headwear.filter((h) => h !== "none");
+			if (headwear === "none" && !jobLook && hats.length && sHat < (cfg.chances.civilianHat ?? 0)) headwear = pickAt(hats, sHatPick) ?? "none";
+		}
+		const garmentPool = jobLook ? jobLook.garments : cfg.civilian.garments;
+		const derivedClothing = rng.pick(garmentPool) || "casual";
+		const clothing = overrides.clothing || derivedClothing;
+		const hasEarring = rng.chance(cfg.chances.earring);
+		const derivedScar = rng.chance(cfg.chances.scar);
+		const hasScar = overrides.hasScar !== void 0 ? overrides.hasScar : derivedScar;
+		const jobAccessory = rng.pick(jobCfg ? jobCfg.accessories ?? cfg.accessories : cfg.accessories);
+		let accessories;
+		if (overrides.accessories !== void 0) accessories = [...overrides.accessories];
+		else {
+			accessories = [];
+			if ((jobCfg || cfg.civilian.wearsAccessories) && jobAccessory && jobAccessory !== "none") accessories.push(jobAccessory);
+			if (hasEarring && !accessories.includes("earring")) accessories.push("earring");
+			if (sGlasses < (cfg.chances.glasses ?? 0) && !accessories.some((a) => EYEWEAR.includes(a))) accessories.push("glasses");
+		}
+		const scarSide = rng.chance(.5) ? "left" : "right";
+		const civilianColorway = rng.pick(cfg.civilian.colorways) || "neutral";
+		const jobColorway = jobLook && jobLook.colorways?.length && sColor >= .5 ? pickAt(jobLook.colorways, sColorPick) ?? jobLook.colorway : jobLook?.colorway;
+		const arch = overrides.factionArchetype;
+		const factionWays = arch && Object.prototype.hasOwnProperty.call(cfg.factions, arch) ? cfg.factions[arch].colorways ?? [] : [];
+		const factionColorway = factionWays.length ? pickAt(factionWays, sFaction) : void 0;
+		const clothingColor = overrides.clothingColor || factionColorway || (jobLook ? jobColorway : civilianColorway);
+		const age = overrides.age || (cfg.ages ? pickWeighted(cfg.ages, sAge) : "adult");
+		const skinMark = overrides.skinMark || (cfg.skinMarks ? pickWeighted(cfg.skinMarks, sMark) : "none");
+		const derivedEyeShape = pickWeighted(cfg.eyeShapes ?? DEFAULT_EYE_SHAPES, new SeededRNG(seed ^ 49734321 || 1).random());
+		const eyeShape = overrides.eyeShape || derivedEyeShape;
+		return {
+			seed,
+			job,
+			gender,
+			skinTone,
+			hairStyle,
+			hairColor,
+			facialHair,
+			eyeColor,
+			headwear,
+			clothing,
+			clothingColor,
+			accessories,
+			...overrides.factionArchetype ? { factionArchetype: overrides.factionArchetype } : {},
+			detail: {
+				noseType,
+				faceShape,
+				faceWidthJitter,
+				faceHeightJitter,
+				hasScar,
+				scarSide,
+				eyeShape,
+				age,
+				skinMark
+			}
+		};
+	}
+	function walkerAppearanceOf(id) {
+		return {
+			gender: id.gender,
+			skinTone: id.skinTone,
+			hairStyle: id.hairStyle,
+			hairColor: id.hairColor,
+			facialHair: id.facialHair,
+			headwear: id.headwear,
+			clothing: id.clothing,
+			clothingColor: id.clothingColor,
+			accessories: [...id.accessories],
+			...id.factionArchetype ? { factionArchetype: id.factionArchetype } : {}
+		};
+	}
+	/** The detail pins a portrait carries, so an overridden nose or head stretch reaches the drawing. */
+	function detailParams(d) {
+		return {
+			faceShape: d.faceShape,
+			eyeShape: d.eyeShape,
+			age: d.age,
+			skinMark: d.skinMark,
+			noseType: d.noseType,
+			faceWidthJitter: d.faceWidthJitter,
+			faceHeightJitter: d.faceHeightJitter
+		};
+	}
+	/**
+	* The portrait-params shape of an identity. Every canonical field is passed
+	* explicitly, so the generator's resolver call re-derives ONLY the detail
+	* fields (from the same seed → identical) — nothing visible re-rolls.
+	* The field mapping is asserted by AV5.
+	*/
+	function portraitParamsOf(id) {
+		return {
+			seed: id.seed,
+			job: id.job || void 0,
+			gender: id.gender,
+			skinTone: id.skinTone,
+			hairStyle: id.hairStyle,
+			hairColor: id.hairColor,
+			facialHair: id.facialHair,
+			eyeColor: id.eyeColor,
+			headwear: id.headwear,
+			clothing: id.clothing,
+			clothingColor: id.clothingColor,
+			accessories: [...id.accessories],
+			..."detail" in id ? detailParams(id.detail) : {},
+			...id.factionArchetype ? { factionArchetype: id.factionArchetype } : {}
+		};
+	}
+	/**
+	* Merge equipped gear visuals over a base identity:
+	* - suit equipped → clothing (+clothingColor when the instance has one)
+	* - head equipped → headwear (empty slot → the base/creator pick stands)
+	* - accessory equipped → appended to accessories
+	* Unequip → pass fewer visuals → the base look returns (round-trips, AV6).
+	*/
+	function applyGearVisual(base, gear) {
+		const out = {
+			...base,
+			accessories: [...base.accessories],
+			detail: { ...base.detail }
+		};
+		if (gear.suit) {
+			out.clothing = gear.suit.garment;
+			if (gear.suit.colorway) out.clothingColor = gear.suit.colorway;
+		}
+		if (gear.head) out.headwear = gear.head;
+		if (gear.accessory && !out.accessories.includes(gear.accessory)) out.accessories.push(gear.accessory);
+		return out;
+	}
+	// src/identity/identityPools.ts
+	/**
+	* identityPools: the old named exports for the roll pools, kept so existing
+	* imports keep working. They are SPACE_CONFIG's values (config/space.ts),
+	* NOT the active config: after setAvatarConfig() read getAvatarConfig().
+	*
+	* To change what a face can be, edit config/space.ts (or pass your own
+	* config); nothing here needs touching.
+	*
+	* What does live here is painter-side: GARMENT_FAMILY, the garments the bust
+	* and walker know how to draw and the silhouette each one uses.
+	*/
+	var S = SPACE_CONFIG;
+	var SKIN_TONE_WEIGHTS = S.skinTones;
+	var HAIR_COLOR_WEIGHTS = S.hairColors;
+	var EYE_COLOR_WEIGHTS = S.eyeColors;
+	var FACE_SHAPE_KEYS = S.faceShapes;
+	var GENDER_HAIR_POOLS = S.hairStyles;
+	var GENDER_FACIAL_HAIR_POOLS = S.facialHair;
+	var NOSE_TYPES = S.noses;
+	var DEFAULT_HAT_POOL = S.headwear;
+	var DEFAULT_ACCESSORY_POOL = S.accessories;
+	var HEADWEAR_CHANCE = S.chances.headwear;
+	var EARRING_CHANCE = S.chances.earring;
+	var SCAR_CHANCE = S.chances.scar;
+	var facePooled = Object.entries(S.jobs).filter(([, j]) => j.headwear || j.facialHair || j.accessories);
+	/** Space jobs that roll their own face (the 8 legacy NPC jobs). */
+	var JOB_APPEARANCE = Object.fromEntries(facePooled.map(([k, j]) => [k, {
+		hatPool: j.headwear ?? S.headwear,
+		facialHairPool: j.facialHair ?? [],
+		accessoryPool: j.accessories ?? S.accessories,
+		signatureGarments: j.garments,
+		colorway: j.colorway
+	}]));
+	/** Space jobs with a signature outfit but the civilian face ('pilot'). */
+	var EXTRA_SIGNATURES = Object.fromEntries(Object.entries(S.jobs).filter(([k]) => !(k in JOB_APPEARANCE)).map(([k, j]) => [k, {
+		signatureGarments: j.garments,
+		colorway: j.colorway
+	}]));
+	var CIVILIAN_GARMENTS = S.civilian.garments;
+	var CIVILIAN_COLORWAYS = S.civilian.colorways;
+	/** Signature garments + colorway of a job in the ACTIVE config (null = civilian). */
+	function signatureFor(job) {
+		const j = job ? getAvatarConfig().jobs[job] : void 0;
+		return j ? {
+			signatureGarments: j.garments,
+			colorway: j.colorway
+		} : null;
+	}
+	var COLORWAYS = S.colorways.map((o) => ({
+		key: o.value,
+		label: o.label
+	}));
+	var COLORWAY_KEYS = COLORWAYS.map((c) => c.key);
+	/** Display name of a colorway in the ACTIVE config (the key when it has none). */
+	function colorwayLabel(key) {
+		return getAvatarConfig().colorways.find((c) => c.value === key)?.label ?? key;
+	}
+	/**
+	* Legacy garment token normalization: the pre-overhaul store default was
+	* 'flight_suit' (never a real ClothingType — it silently rendered as
+	* 'casual'). Old saves and option lists normalize through here.
+	*/
+	function normalizeGarment(token) {
+		if (token === "flight_suit") return "flightsuit";
+		return ALL_GARMENTS.includes(token) ? token : "casual";
+	}
+	// src/identity/options.ts
+	/**
+	* The labelled option lists for an avatar editor (skin, hair colour, eye
+	* colour), as SPACE_CONFIG has them. They live in the config now
+	* (`options`); attributeChoices() gives every editor list for any config.
+	*/
+	var SKIN_OPTIONS = SPACE_CONFIG.options.skin;
+	var HAIR_COLOR_OPTIONS = SPACE_CONFIG.options.hairColor;
+	var EYE_COLOR_OPTIONS = SPACE_CONFIG.options.eyeColor;
+	// src/factions/factions.ts
+	/**
+	* Factions (creeds): ink colours that trim an avatar's clothing, bust and
+	* portrait backdrop, plus the mark shape each one stamps. The roster comes
+	* from the active AvatarConfig (`factions`); space has settlers, corp,
+	* pirates, cult, nomads and independent.
+	*/
+	/** Space ink table (SPACE_CONFIG). The active one is getAvatarConfig().factions. */
+	var FACTION_INK = Object.fromEntries(Object.entries(SPACE_CONFIG.factions).map(([k, f]) => [k, {
+		jewels: f.jewels,
+		nights: f.nights
+	}]));
+	/** Space roster (SPACE_CONFIG). The active one is factionNames(). */
+	var FACTION_ARCHETYPES = Object.keys(SPACE_CONFIG.factions);
+	var FALLBACK = {
+		jewels: ["#7a8490"],
+		nights: ["#14161a"],
+		mark: "patch"
+	};
+	function own(rec, key) {
+		return Object.prototype.hasOwnProperty.call(rec, key) ? rec[key] : void 0;
+	}
+	/** The active config's faction, a plain grey patch when it has no such faction. */
+	function factionLook(archetype) {
+		return own(getAvatarConfig().factions, archetype) ?? FALLBACK;
+	}
+	/** Faction keys of the active config, in order. */
+	function factionNames() {
+		return Object.keys(getAvatarConfig().factions);
+	}
+	function factionMark(archetype) {
+		return factionLook(archetype).mark;
+	}
+	function factionJewel(archetype, shade = 0) {
+		const ink = factionLook(archetype);
+		return ink.jewels[Math.min(shade, ink.jewels.length - 1)];
+	}
+	function factionNight(archetype, shade = 0) {
+		const ink = factionLook(archetype);
+		return ink.nights[Math.min(shade, ink.nights.length - 1)];
+	}
+	/** Seed-stable creed pick, no RNG stream (identity goldens stay put). Undefined when the config has none. */
+	function factionFromSeed(seed) {
+		const names = factionNames();
+		if (!names.length) return void 0;
+		let n = Math.imul(seed | 0, 374761393) ^ (seed | 0) >>> 13;
+		n = Math.imul(n ^ n >>> 16, 1274126177);
+		return names[(n >>> 0) % names.length];
+	}
+	function isFactionArchetype(s) {
+		return !!s && !!own(getAvatarConfig().factions, s);
+	}
+	/** The faction whose `colorways` include this clothing palette key (job colorways stay untagged). */
+	function factionFromColorway(key) {
+		if (!key) return void 0;
+		for (const [name, f] of Object.entries(getAvatarConfig().factions)) if (f.colorways?.includes(key)) return name;
+	}
+	/** Clothing palette key dyed in a faction's colours (shade 1 = its second colorway, when it has one). */
+	function factionColorwayKey(archetype, shade = 0) {
+		const ways = factionLook(archetype).colorways;
+		if (!ways?.length) return `faction_${archetype}`;
+		return ways[Math.min(shade, ways.length - 1)];
+	}
+	// src/factions/factionDress.ts
+	function blob(plot, x, y, w, h, color) {
+		for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) plot(x + dx, y + dy, color);
+	}
+	/**
+	* Walker side/front chest. `ox,oy` is the torso front (side: ~11,14+bob).
+	* Paints a filled piece that reads at 4× — plate, sash, diamond, not a wire.
+	*/
+	function dressWalkerCreed(plot, arch, ox, oy) {
+		const jewel = factionJewel(arch);
+		const dark = factionNight(arch);
+		switch (factionMark(arch)) {
+			case "leaf":
+				plot(ox, oy, jewel);
+				plot(ox - 1, oy + 1, jewel);
+				plot(ox, oy + 1, jewel);
+				plot(ox, oy + 2, dark);
+				break;
+			case "rank":
+				blob(plot, ox - 3, oy - 2, 2, 1, jewel);
+				blob(plot, ox - 1, oy, 2, 2, jewel);
+				plot(ox, oy + 1, dark);
+				break;
+			case "sash":
+				for (let i = 0; i < 5; i++) plot(ox - 2 + i, oy - 1 + i, jewel);
+				plot(ox + 2, oy + 3, dark);
+				break;
+			case "medallion":
+				plot(ox, oy - 1, jewel);
+				blob(plot, ox - 1, oy, 3, 1, jewel);
+				plot(ox, oy + 1, jewel);
+				plot(ox, oy, dark);
+				break;
+			case "wrap":
+				blob(plot, ox - 2, oy + 1, 5, 1, jewel);
+				plot(ox, oy + 1, dark);
+				break;
+			default:
+				blob(plot, ox - 1, oy, 2, 2, jewel);
+				plot(ox, oy, dark);
+		}
+	}
+	/** Portrait bust — bigger versions of the same pieces (64×64 chest). */
+	function dressBustCreed(plot, arch, cx, cy) {
+		const jewel = factionJewel(arch);
+		const dark = factionNight(arch);
+		switch (factionMark(arch)) {
+			case "leaf":
+				blob(plot, cx - 3, cy - 2, 7, 6, jewel);
+				blob(plot, cx - 4, cy - 1, 9, 4, jewel);
+				blob(plot, cx - 2, cy + 3, 5, 1, dark);
+				plot(cx, cy - 2, dark);
+				plot(cx - 1, cy - 1, dark);
+				plot(cx + 1, cy - 1, dark);
+				stampShoulders(plot, jewel, cx, cy - 9);
+				break;
+			case "rank":
+				blob(plot, cx - 16, cy - 10, 5, 3, jewel);
+				blob(plot, cx + 12, cy - 10, 5, 3, jewel);
+				blob(plot, cx - 4, cy - 1, 9, 5, jewel);
+				blob(plot, cx - 3, cy, 7, 3, dark);
+				blob(plot, cx - 2, cy + 1, 5, 1, jewel);
+				break;
+			case "sash":
+				for (let i = 0; i < 9; i++) blob(plot, cx - 4 + i, cy - 3 + i, 3, 2, jewel);
+				blob(plot, cx + 2, cy + 3, 4, 3, dark);
+				stampShoulders(plot, jewel, cx, cy - 9);
+				break;
+			case "medallion":
+				blob(plot, cx - 1, cy - 4, 3, 9, jewel);
+				blob(plot, cx - 4, cy - 1, 9, 3, jewel);
+				blob(plot, cx - 2, cy - 2, 5, 5, jewel);
+				blob(plot, cx - 1, cy - 1, 3, 3, dark);
+				plot(cx, cy, jewel);
+				break;
+			case "wrap":
+				blob(plot, cx - 8, cy + 1, 17, 3, jewel);
+				blob(plot, cx - 2, cy + 1, 5, 3, dark);
+				blob(plot, cx - 1, cy + 2, 3, 1, jewel);
+				stampShoulders(plot, jewel, cx, cy - 9);
+				break;
+			default:
+				blob(plot, cx - 3, cy - 2, 7, 5, jewel);
+				blob(plot, cx - 2, cy - 1, 5, 3, dark);
+				blob(plot, cx - 1, cy, 3, 1, jewel);
+		}
+	}
+	function stampShoulders(plot, jewel, cx, sy) {
+		blob(plot, cx - 16, sy, 4, 2, jewel);
+		blob(plot, cx + 13, sy, 4, 2, jewel);
+	}
+	/**
+	* 24×N item-icon creed. `mark` is the walker pip (wearables only).
+	* Everything else gets just the jewel corner — a hint, not a smear.
+	*/
+	function dressIconCreed(ctx, arch, w, h, opts = {}) {
+		const jewel = factionJewel(arch);
+		const dark = factionNight(arch);
+		if (opts.mark) {
+			const plot = (x, y, color) => {
+				if (x < 1 || y < 1 || x >= w - 1 || y >= h - 1) return;
+				ctx.fillStyle = color;
+				ctx.fillRect(x, y, 1, 1);
+			};
+			dressWalkerCreed(plot, arch, Math.floor(w / 2), Math.max(4, Math.floor(h * .42)));
+		}
+		ctx.fillStyle = jewel;
+		ctx.fillRect(1, 1, 3, 2);
+		ctx.fillStyle = dark;
+		ctx.fillRect(2, 1, 1, 1);
+	}
+	/** Night wash + filled corner banners (not 1px ticks). */
+	function dressFactionBackdrop(buf, arch, seed) {
+		const jewel = factionJewel(arch);
+		const night = factionNight(arch);
+		for (let y = 0; y < 16; y++) buf.fillRect(0, y, 64, 1, night, .32);
+		for (let y = 0; y < 56; y++) {
+			buf.fillRect(0, y, 8, 1, night, .26);
+			buf.fillRect(56, y, 8, 1, night, .26);
+		}
+		switch (factionMark(arch)) {
+			case "leaf":
+				buf.fillRect(1, 2, 6, 10, jewel, .55);
+				buf.fillRect(57, 2, 6, 10, jewel, .55);
+				buf.fillRect(2, 5, 4, 4, night, .4);
+				buf.fillRect(58, 5, 4, 4, night, .4);
+				break;
+			case "rank":
+				buf.fillRect(1, 1, 7, 4, jewel, .6);
+				buf.fillRect(56, 1, 7, 4, jewel, .6);
+				buf.fillRect(2, 6, 5, 8, jewel, .35);
+				buf.fillRect(57, 6, 5, 8, jewel, .35);
+				break;
+			case "sash":
+				for (let i = 0; i < 5; i++) {
+					buf.fillRect(1 + i, 2 + i, 3, 2, jewel, .55);
+					buf.fillRect(60 - i, 2 + i, 3, 2, jewel, .55);
+				}
+				buf.fillRect(2 + (seed & 3), 8, 3, 3, "#000000", .5);
+				break;
+			case "medallion":
+				buf.fillRect(2, 3, 5, 5, jewel, .55);
+				buf.fillRect(57, 3, 5, 5, jewel, .55);
+				buf.fillRect(4, 5, 1, 1, night);
+				buf.fillRect(59, 5, 1, 1, night);
+				buf.fillRect(30, 2, 4, 4, jewel, .4);
+				break;
+			case "wrap":
+				buf.fillRect(0, 3, 64, 3, jewel, .35);
+				buf.fillRect(22, 3, 8, 3, night, .4);
+				break;
+			default:
+				buf.fillRect(2, 2, 5, 4, jewel, .45);
+				buf.fillRect(57, 2, 5, 4, jewel, .45);
+		}
+	}
+	// src/core/PixelBuffer.ts
+	var COLOR_CACHE_CAP = 4096;
+	var colorCache = /* @__PURE__ */ new Map();
+	var parseCanvas = null;
+	function parseCssColor(color) {
+		if (!parseCanvas) {
+			const c = document.createElement("canvas");
+			c.width = 1;
+			c.height = 1;
+			parseCanvas = c.getContext("2d", { willReadFrequently: true });
+		}
+		parseCanvas.clearRect(0, 0, 1, 1);
+		parseCanvas.fillStyle = color;
+		parseCanvas.fillRect(0, 0, 1, 1);
+		const d = parseCanvas.getImageData(0, 0, 1, 1).data;
+		return [
+			d[0],
+			d[1],
+			d[2],
+			d[3]
+		];
+	}
+	/**
+	* Parse a color string to [r, g, b, a] with channels in 0-255.
+	* Fast-paths #rgb / #rrggbb / #rrggbbaa; falls back to the browser for the rest.
+	*/
+	function parseColor(color) {
+		const cached = colorCache.get(color);
+		if (cached) return cached;
+		let rgba;
+		if (color.charCodeAt(0) === 35) {
+			const hex = color;
+			if (hex.length === 7) rgba = [
+				parseInt(hex.slice(1, 3), 16),
+				parseInt(hex.slice(3, 5), 16),
+				parseInt(hex.slice(5, 7), 16),
+				255
+			];
+			else if (hex.length === 9) rgba = [
+				parseInt(hex.slice(1, 3), 16),
+				parseInt(hex.slice(3, 5), 16),
+				parseInt(hex.slice(5, 7), 16),
+				parseInt(hex.slice(7, 9), 16)
+			];
+			else if (hex.length === 4) rgba = [
+				parseInt(hex[1] + hex[1], 16),
+				parseInt(hex[2] + hex[2], 16),
+				parseInt(hex[3] + hex[3], 16),
+				255
+			];
+			else rgba = parseCssColor(color);
+		} else if (color.charCodeAt(0) === 114) {
+			const m = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(color);
+			rgba = m ? [
+				Math.round(parseFloat(m[1])),
+				Math.round(parseFloat(m[2])),
+				Math.round(parseFloat(m[3])),
+				m[4] !== void 0 ? Math.round(parseFloat(m[4]) * 255) : 255
+			] : parseCssColor(color);
+		} else rgba = parseCssColor(color);
+		if (colorCache.size >= COLOR_CACHE_CAP) colorCache.clear();
+		colorCache.set(color, rgba);
+		return rgba;
+	}
+	var PixelBuffer = class {
+		constructor(width, height) {
+			this.bufferDirty = false;
+			this.needsResync = false;
+			this.width = width;
+			this.height = height;
+			const canvas = document.createElement("canvas");
+			canvas.width = width;
+			canvas.height = height;
+			const ctx = canvas.getContext("2d", { willReadFrequently: true });
+			ctx.imageSmoothingEnabled = false;
+			this._canvas = canvas;
+			this._ctx = ctx;
+			this.imageData = ctx.createImageData(width, height);
+			this.data = this.imageData.data;
+		}
+		/**
+		* Draw a single pixel with source-over compositing.
+		* Equivalent to `fillStyle = color; globalAlpha = alpha; fillRect(x, y, 1, 1)`.
+		*/
+		setPixel(x, y, color, alpha = 1) {
+			x |= 0;
+			y |= 0;
+			if (x < 0 || y < 0 || x >= this.width || y >= this.height) return;
+			if (this.needsResync) this.syncFromCanvas();
+			const [r, g, b, a] = parseColor(color);
+			this.blend((y * this.width + x) * 4, r, g, b, a / 255 * alpha);
+			this.bufferDirty = true;
+		}
+		/**
+		* Fill an axis-aligned rectangle with source-over compositing.
+		* Equivalent to `fillStyle = color; globalAlpha = alpha; fillRect(x, y, w, h)`.
+		*/
+		fillRect(x, y, w, h, color, alpha = 1) {
+			let x0 = x | 0;
+			let y0 = y | 0;
+			let x1 = x0 + (w | 0);
+			let y1 = y0 + (h | 0);
+			if (x0 < 0) x0 = 0;
+			if (y0 < 0) y0 = 0;
+			if (x1 > this.width) x1 = this.width;
+			if (y1 > this.height) y1 = this.height;
+			if (x0 >= x1 || y0 >= y1) return;
+			if (this.needsResync) this.syncFromCanvas();
+			const [r, g, b, a] = parseColor(color);
+			const srcA = a / 255 * alpha;
+			for (let py = y0; py < y1; py++) {
+				let idx = (py * this.width + x0) * 4;
+				for (let px = x0; px < x1; px++) {
+					this.blend(idx, r, g, b, srcA);
+					idx += 4;
+				}
+			}
+			this.bufferDirty = true;
+		}
+		/** Clear the entire buffer to transparent. */
+		clear() {
+			this.data.fill(0);
+			this.bufferDirty = true;
+			this.needsResync = false;
+		}
+		/**
+		* Canvas2D context escape hatch for passes that need gradients, drawImage,
+		* composite operations, or text. Pending pixel writes are flushed first, and
+		* the next setPixel/fillRect re-reads the canvas so the two stay consistent.
+		*/
+		get ctx() {
+			this.flush();
+			this.needsResync = true;
+			return this._ctx;
+		}
+		/** The backing canvas, with all pending pixel writes flushed. */
+		get canvas() {
+			this.flush();
+			this.needsResync = true;
+			return this._canvas;
+		}
+		/** Alias for `.canvas` — returns the finished canvas. */
+		toCanvas() {
+			return this.canvas;
+		}
+		/** Push pending pixel writes to the canvas. Called automatically as needed. */
+		flush() {
+			if (this.bufferDirty) {
+				this._ctx.putImageData(this.imageData, 0, 0);
+				this.bufferDirty = false;
+			}
+		}
+		syncFromCanvas() {
+			this.imageData = this._ctx.getImageData(0, 0, this.width, this.height);
+			this.data = this.imageData.data;
+			this.needsResync = false;
+			this.bufferDirty = false;
+		}
+		/**
+		* Source-over blend of (r, g, b, srcA in 0-1) onto the pixel at byte `idx`.
+		* Matches Canvas2D globalAlpha compositing exactly for opaque writes; translucent
+		* pixels can differ within canvas's 8-bit premultiplied-alpha rounding (a few /255
+		* at low alpha, ~1 in displayed premultiplied space) — imperceptible.
+		*/
+		blend(idx, r, g, b, srcA) {
+			const data = this.data;
+			if (srcA >= 1) {
+				data[idx] = r;
+				data[idx + 1] = g;
+				data[idx + 2] = b;
+				data[idx + 3] = 255;
+				return;
+			}
+			if (srcA <= 0) return;
+			const dstA = data[idx + 3] / 255;
+			const outA = srcA + dstA * (1 - srcA);
+			if (outA <= 0) {
+				data[idx] = data[idx + 1] = data[idx + 2] = data[idx + 3] = 0;
+				return;
+			}
+			const w0 = srcA / outA;
+			const w1 = dstA * (1 - srcA) / outA;
+			data[idx] = r * w0 + data[idx] * w1;
+			data[idx + 1] = g * w0 + data[idx + 1] * w1;
+			data[idx + 2] = b * w0 + data[idx + 2] * w1;
+			data[idx + 3] = outA * 255;
+		}
+	};
+	// src/portrait/PortraitTypes.ts
+	/**
+	* Parallax configuration for each layer type
+	*/
+	var LAYER_PARALLAX_CONFIG = {
+		background: 0,
+		backHair: .3,
+		body: .5,
+		face: .7,
+		eyeSockets: .72,
+		eyeIris: .78,
+		features: .75,
+		facialHair: .8,
+		damage: .8,
+		frontHair: .9,
+		headwear: 1,
+		accessories: 1
+	};
+	/**
+	* Default light direction (upper-left, slightly forward)
+	*/
+	var DEFAULT_LIGHT_DIRECTION = {
+		x: -.5,
+		y: -.4,
+		z: .76
+	};
+	/**
+	* Pre-defined lighting presets for different contexts
+	*/
+	var LIGHTING_PRESETS = {
+		default: {
+			direction: {
+				x: -.5,
+				y: -.4,
+				z: .76
+			},
+			tint: {
+				r: 1,
+				g: 1,
+				b: 1
+			},
+			intensity: 1
+		},
+		scanner: {
+			direction: {
+				x: 0,
+				y: -.3,
+				z: .95
+			},
+			tint: {
+				r: .7,
+				g: .9,
+				b: 1
+			},
+			intensity: 1.1
+		},
+		station: {
+			direction: {
+				x: -.4,
+				y: -.5,
+				z: .77
+			},
+			tint: {
+				r: 1,
+				g: .95,
+				b: .85
+			},
+			intensity: .95
+		},
+		trade: {
+			direction: {
+				x: -.3,
+				y: -.4,
+				z: .87
+			},
+			tint: {
+				r: 1,
+				g: .98,
+				b: .9
+			},
+			intensity: 1
+		},
+		combat: {
+			direction: {
+				x: .3,
+				y: -.2,
+				z: .93
+			},
+			tint: {
+				r: 1,
+				g: .6,
+				b: .5
+			},
+			intensity: 1.2
+		},
+		social: {
+			direction: {
+				x: 0,
+				y: -.2,
+				z: .98
+			},
+			tint: {
+				r: 1,
+				g: 1,
+				b: 1
+			},
+			intensity: 1.05
+		},
+		planet_lava: {
+			direction: {
+				x: .2,
+				y: .3,
+				z: .93
+			},
+			tint: {
+				r: 1,
+				g: .6,
+				b: .3
+			},
+			intensity: 1.15
+		},
+		planet_ice: {
+			direction: {
+				x: -.3,
+				y: -.5,
+				z: .81
+			},
+			tint: {
+				r: .8,
+				g: .95,
+				b: 1
+			},
+			intensity: 1.1
+		},
+		planet_jungle: {
+			direction: {
+				x: -.4,
+				y: -.3,
+				z: .87
+			},
+			tint: {
+				r: .85,
+				g: 1,
+				b: .8
+			},
+			intensity: .9
+		},
+		planet_desert: {
+			direction: {
+				x: .5,
+				y: -.6,
+				z: .62
+			},
+			tint: {
+				r: 1,
+				g: .9,
+				b: .7
+			},
+			intensity: 1.2
+		},
+		planet_ocean: {
+			direction: {
+				x: -.2,
+				y: -.4,
+				z: .89
+			},
+			tint: {
+				r: .8,
+				g: .95,
+				b: 1
+			},
+			intensity: .95
+		},
+		nebula: {
+			direction: {
+				x: .4,
+				y: -.3,
+				z: .87
+			},
+			tint: {
+				r: .95,
+				g: .8,
+				b: 1
+			},
+			intensity: 1
+		}
+	};
+	// src/portrait/layers/PortraitGarments.ts
+	var CX$6 = 32;
+	var GTOP = 42;
+	var BOTTOM = 63;
+	var SHOULDER_HW = 20;
+	var BOTTOM_HW = 24;
+	var LABCOAT$1 = {
+		primary: "#d8d8d0",
+		secondary: "#b8b8b0",
+		accent: "#e8e8e2",
+		outline: "#3a3a42"
+	};
+	var LAB_OPEN = "#3a3a42";
+	function bustBuildOf(gender) {
+		if (gender === "male") return {
+			shoulder: 2,
+			hip: 0,
+			chest: false
+		};
+		if (gender === "female") return {
+			shoulder: -2,
+			hip: 2,
+			chest: true
+		};
+		return {
+			shoulder: 0,
+			hip: 0,
+			chest: false
+		};
+	}
+	function normalize(p) {
+		const outline = p.outline ?? darkenColor(p.primary, .5);
+		return {
+			primary: p.primary,
+			secondary: p.secondary,
+			accent: p.accent,
+			outline,
+			lit: lightenColor(p.primary, .12),
+			shade: darkenColor(p.primary, .18)
+		};
+	}
+	function neckShapeOf(g) {
+		switch (g) {
+			case "vneck": return "vee";
+			case "scoop": return "scoop";
+			case "tank": return "tank";
+			case "turtleneck": return "turtle";
+			case "coat":
+			case "buttonup":
+			case "labcoat": return "lapel";
+			case "jacket":
+			case "hoodie": return "zip";
+			case "robe": return "shawl";
+			case "poncho": return "slit";
+			default: return "crew";
+		}
+	}
+	/**
+	* Half-width of the bust on row y: a collar that hugs the neck, the slope of
+	* the shoulders running out to the shoulder point, then the arms dropping
+	* nearly straight to the bottom edge.
+	*/
+	var SLOPE = [
+		.5,
+		.64,
+		.78,
+		.88,
+		.95
+	];
+	function halfWidth(y, shoulderHW, bottomHW, chest) {
+		if (y < GTOP) return 0;
+		const drop = y - GTOP;
+		if (drop < SLOPE.length) return Math.round(shoulderHW * SLOPE[drop]);
+		const t = (y - (GTOP + SLOPE.length)) / (BOTTOM - (GTOP + SLOPE.length));
+		return shoulderHW + (bottomHW - shoulderHW) * t;
+	}
+	function clipTo(buf, inside) {
+		const setPixel = (x, y, color, alpha = 1) => {
+			if (inside(x, y)) buf.setPixel(x, y, color, alpha);
+		};
+		return {
+			setPixel,
+			fillRect(x, y, w, h, color, alpha = 1) {
+				for (let py = y; py < y + h; py++) for (let px = x; px < x + w; px++) setPixel(px, py, color, alpha);
+			}
+		};
+	}
+	/** Center hole (skin / shirt / open-front) half-width at row y. */
+	function neckCut(y, shape) {
+		const t = y - GTOP;
+		switch (shape) {
+			case "crew": return t <= 1 ? 3 - t : 0;
+			case "zip": return t <= 1 ? 2 - t : 0;
+			case "vee": return y <= 51 ? Math.max(0, Math.round(6 * (1 - t / 9))) : 0;
+			case "lapel": return y <= 49 ? Math.max(0, Math.round(7 * (1 - t / 7))) : 0;
+			case "shawl": return y <= 54 ? Math.max(0, Math.round(8 * (1 - t / 12))) : 0;
+			case "scoop": return [
+				7,
+				8,
+				8,
+				7,
+				5,
+				3,
+				1
+			][t] ?? 0;
+			case "tank": return [
+				8,
+				8,
+				7,
+				6,
+				5,
+				4,
+				3,
+				1
+			][t] ?? 0;
+			case "slit": return t <= 1 ? 2 - t : 0;
+			case "turtle": return 0;
+			default: return 0;
+		}
+	}
+	function paintBust(buf, opts) {
+		const family = GARMENT_FAMILY[opts.clothing] ?? "slim";
+		const cloth = normalize(opts.clothing === "labcoat" ? LABCOAT$1 : opts.clothingPalette);
+		const skin = opts.skinPalette;
+		const build = bustBuildOf(opts.gender);
+		const extraWide = family === "bulk" || opts.clothing === "vacsuit" ? 2 : 0;
+		const flare = family === "drape" ? 4 : opts.clothing === "coat" ? 2 : 0;
+		const shoulderHW = SHOULDER_HW + build.shoulder + extraWide;
+		const bottomHW = BOTTOM_HW + build.hip + flare;
+		const shape = neckShapeOf(opts.clothing);
+		const hwAt = (y) => Math.round(halfWidth(y, shoulderHW, bottomHW, build.chest));
+		const turtle = shape === "turtle";
+		const turtleHw = (y) => Math.round(6 + 2 * ((y - 36) / 12)) + 1;
+		const inside = (x, y) => {
+			if (y > BOTTOM) return false;
+			const dx = Math.abs(x - CX$6);
+			if (y >= GTOP) return dx <= hwAt(y);
+			return turtle && y >= 38 && dx <= turtleHw(y);
+		};
+		const px = clipTo(buf, inside);
+		if (turtle) for (let y = 38; y < GTOP; y++) {
+			const hw = turtleHw(y);
+			buf.fillRect(CX$6 - hw, y, hw * 2 + 1, 1, cloth.primary);
+		}
+		for (let y = GTOP; y <= BOTTOM; y++) {
+			const hw = hwAt(y);
+			const cut = neckCut(y, shape);
+			for (let dx = -hw; dx <= hw; dx++) {
+				if (Math.abs(dx) < cut) continue;
+				buf.setPixel(CX$6 + dx, y, cloth.primary);
+			}
+		}
+		paintNeckFill(buf, shape, skin, cloth, opts.clothing);
+		switch (family) {
+			case "slim":
+				paintSlim(px, opts.clothing, cloth, skin, shoulderHW);
+				break;
+			case "layered":
+				paintLayered(px, opts.clothing, cloth, skin, shoulderHW);
+				break;
+			case "suit":
+				paintSuit(px, opts.clothing, cloth, skin, shoulderHW);
+				break;
+			case "bulk":
+				paintBulk(px, opts.clothing, cloth, shoulderHW);
+				break;
+			case "drape": paintDrape(px, opts.clothing, cloth, skin);
+		}
+		if (opts.factionArchetype) dressBustCreed((x, y, color) => px.setPixel(x, y, color), opts.factionArchetype, CX$6, 55);
+		const SHADE = "#0c0814";
+		const bare = opts.clothing === "tank";
+		const arm = shoulderHW - 7;
+		for (let y = turtle ? 38 : GTOP; y <= BOTTOM; y++) {
+			const hw = y >= GTOP ? hwAt(y) : turtleHw(y);
+			for (let dx = -hw; dx <= hw; dx++) {
+				const x = CX$6 + dx;
+				const fromEdge = hw - Math.abs(dx);
+				let depth = 0;
+				while (depth < 4 && inside(x, y - depth - 1)) depth++;
+				if (dx > 0 && fromEdge < 5) buf.setPixel(x, y, SHADE, fromEdge < 2 ? .34 : .2);
+				else if (dx < -5 && depth >= 1 && depth <= 2 && y >= GTOP) buf.setPixel(x, y, "#ffffff", .13);
+				if (y >= 53 && dx === arm) buf.setPixel(x, y, SHADE, .32);
+				if (y >= 53 && dx === -arm) buf.setPixel(x, y, SHADE, .2);
+				if (y >= GTOP && y <= 44 && dx >= -2 && dx <= 8 && Math.abs(dx) >= neckCut(y, shape)) buf.setPixel(x, y, SHADE, .22);
+				if (build.chest && y === 54 && Math.abs(dx) >= 3 && Math.abs(dx) <= 8) buf.setPixel(x, y, SHADE, .16);
+			}
+		}
+		const edge = darkenColor(cloth.primary, .42);
+		for (let y = turtle ? 38 : GTOP; y <= BOTTOM; y++) {
+			const hw = y >= GTOP ? hwAt(y) : turtleHw(y);
+			for (let dx = -hw; dx <= hw; dx++) {
+				const x = CX$6 + dx;
+				if (Math.abs(dx) < neckCut(y, shape)) continue;
+				if (!(!inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) && Math.abs(dx) > 8)) continue;
+				buf.setPixel(x, y, bare && y <= 47 && Math.abs(dx) >= 8 ? skin.deep : edge);
+			}
+		}
+	}
+	function paintNeckFill(buf, shape, skin, cloth, g) {
+		if (shape === "turtle") {
+			buf.fillRect(26, 39, 13, 1, cloth.shade);
+			buf.fillRect(26, 41, 13, 1, cloth.secondary);
+			return;
+		}
+		for (let y = GTOP; y <= BOTTOM; y++) {
+			const cut = neckCut(y, shape);
+			if (cut <= 0) continue;
+			for (let dx = -(cut - 1); dx <= cut - 1; dx++) {
+				const x = CX$6 + dx;
+				if (shape === "lapel") {
+					const inner = g === "labcoat" ? LAB_OPEN : lightenColor(cloth.secondary, .18);
+					buf.setPixel(x, y, inner);
+				} else if (y > 48) buf.setPixel(x, y, Math.abs(dx) >= cut - 1 ? skin.shadow : skin.base);
+			}
+		}
+	}
+	function paintSlim(buf, g, cloth, skin, shoulderHW) {
+		if (g === "casual" || g === "polo" || g === "turtleneck" || g === "sweater") buf.fillRect(CX$6, 48, 1, 12, cloth.shade);
+		switch (g) {
+			case "polo":
+				buf.setPixel(28, 43, cloth.accent);
+				buf.setPixel(29, 44, cloth.accent);
+				buf.setPixel(36, 43, cloth.accent);
+				buf.setPixel(35, 44, cloth.accent);
+				buf.setPixel(29, 43, cloth.lit);
+				buf.setPixel(35, 43, cloth.lit);
+				buf.setPixel(CX$6, 49, cloth.accent);
+				buf.setPixel(CX$6, 52, cloth.accent);
+				break;
+			case "vneck":
+				buf.setPixel(26, 43, cloth.accent);
+				buf.setPixel(38, 43, cloth.accent);
+				break;
+			case "scoop":
+				buf.fillRect(25, 44, 3, 1, cloth.accent);
+				buf.fillRect(37, 44, 3, 1, cloth.accent);
+				break;
+			case "tank":
+				for (let y = GTOP; y <= 47; y++) {
+					const hw = Math.round(halfWidth(y, shoulderHW, shoulderHW, false));
+					for (let dx = 8; dx <= hw; dx++) {
+						const edge = dx >= hw - 1;
+						buf.setPixel(CX$6 - dx, y, edge ? skin.shadow : skin.base);
+						buf.setPixel(CX$6 + dx, y, edge ? skin.shadow : skin.base);
+					}
+				}
+				buf.fillRect(25, 42, 2, 7, cloth.primary);
+				buf.fillRect(38, 42, 2, 7, cloth.primary);
+				break;
+			case "turtleneck":
+				buf.fillRect(26, 42, 13, 1, cloth.lit);
+				break;
+			case "sweater":
+				buf.fillRect(22, 62, 21, 1, cloth.shade);
+				buf.fillRect(27, 43, 11, 1, cloth.secondary);
+				break;
+			case "tshirt":
+				buf.fillRect(27, 43, 11, 1, cloth.secondary);
+				buf.fillRect(28, 44, 9, 1, cloth.lit);
+				break;
+			default: buf.fillRect(28, 43, 9, 1, cloth.secondary);
+		}
+	}
+	function paintLayered(buf, g, cloth, skin, shoulderHW) {
+		if (g === "coat" || g === "buttonup") {
+			for (let i = 0; i < 6; i++) {
+				buf.setPixel(25 + i, 43 + i, cloth.accent);
+				buf.setPixel(39 - i, 43 + i, cloth.accent);
+			}
+			if (g === "buttonup") {
+				buf.setPixel(CX$6, 50, cloth.accent);
+				buf.setPixel(CX$6, 53, cloth.accent);
+				buf.setPixel(CX$6, 56, cloth.accent);
+			}
+			if (g === "coat") {
+				buf.fillRect(CX$6 - shoulderHW, 58, shoulderHW * 2 + 1, 5, cloth.primary);
+				buf.fillRect(CX$6 - shoulderHW, 58, 1, 5, cloth.shade);
+				buf.fillRect(CX$6 + shoulderHW, 58, 1, 5, cloth.shade);
+				buf.fillRect(31, 49, 3, 12, cloth.shade);
+				buf.fillRect(CX$6 - shoulderHW, 62, shoulderHW * 2 + 1, 1, cloth.shade);
+			}
+		} else {
+			buf.fillRect(CX$6, 44, 1, 16, cloth.shade);
+			for (let y = 45; y <= 59; y += 2) buf.setPixel(CX$6, y, cloth.accent);
+			buf.fillRect(27, 43, 11, 1, cloth.secondary);
+			if (g === "hoodie") {
+				buf.fillRect(20, 42, 7, 2, cloth.shade);
+				buf.fillRect(38, 42, 7, 2, cloth.shade);
+				buf.fillRect(19, 44, 6, 1, cloth.shade);
+				buf.fillRect(40, 44, 6, 1, cloth.shade);
+				buf.fillRect(30, 47, 1, 4, cloth.secondary);
+				buf.fillRect(34, 47, 1, 4, cloth.secondary);
+				buf.setPixel(30, 51, cloth.lit);
+				buf.setPixel(34, 51, cloth.lit);
+			}
+		}
+	}
+	function paintSuit(buf, g, cloth, skin, shoulderHW) {
+		switch (g) {
+			case "overalls": {
+				const shirt = lightenColor(cloth.secondary, .25);
+				buf.fillRect(CX$6 - shoulderHW, 42, shoulderHW - 7, 6, shirt);
+				buf.fillRect(40, 42, shoulderHW - 7, 6, shirt);
+				buf.fillRect(24, 48, 17, 15, cloth.primary);
+				buf.fillRect(24, 48, 17, 1, cloth.lit);
+				buf.fillRect(25, 43, 2, 6, cloth.primary);
+				buf.fillRect(38, 43, 2, 6, cloth.primary);
+				buf.setPixel(26, 49, cloth.accent);
+				buf.setPixel(38, 49, cloth.accent);
+				buf.fillRect(28, 53, 9, 4, cloth.shade);
+				break;
+			}
+			case "labcoat":
+				buf.fillRect(CX$6, 44, 1, 17, LAB_OPEN);
+				for (let i = 0; i < 5; i++) {
+					buf.setPixel(26 + i, 43 + i, cloth.secondary);
+					buf.setPixel(38 - i, 43 + i, cloth.secondary);
+				}
+				buf.fillRect(36, 53, 5, 4, cloth.secondary);
+				buf.setPixel(37, 51, "#3050a0");
+				break;
+			case "uniform":
+				buf.fillRect(CX$6 - shoulderHW + 1, 46, 6, 2, cloth.accent);
+				buf.fillRect(CX$6 + shoulderHW - 6, 46, 6, 2, cloth.accent);
+				buf.fillRect(CX$6, 44, 1, 16, cloth.shade);
+				for (let y = 48; y <= 57; y += 3) {
+					buf.setPixel(29, y, cloth.accent);
+					buf.setPixel(35, y, cloth.accent);
+				}
+				buf.fillRect(27, 43, 11, 1, cloth.secondary);
+				buf.fillRect(37, 49, 3, 1, cloth.accent);
+				break;
+			case "hazmat":
+				buf.fillRect(24, 41, 17, 3, cloth.shade);
+				buf.fillRect(25, 42, 15, 1, cloth.lit);
+				buf.fillRect(CX$6 - shoulderHW + 2, 50, shoulderHW * 2 - 3, 3, cloth.accent);
+				buf.fillRect(26, 54, 13, 1, cloth.shade);
+				break;
+			case "racer":
+				for (let i = 0; i < 12; i++) {
+					buf.setPixel(28 + Math.floor(i / 3), 45 + i, cloth.accent);
+					buf.setPixel(29 + Math.floor(i / 3), 45 + i, cloth.lit);
+				}
+				buf.fillRect(CX$6 - shoulderHW + 1, 47, 5, 2, cloth.accent);
+				buf.fillRect(CX$6 + shoulderHW - 5, 47, 5, 2, cloth.accent);
+				break;
+			case "vacsuit":
+				buf.fillRect(23, 41, 19, 3, cloth.shade);
+				buf.fillRect(24, 42, 17, 1, cloth.lit);
+				buf.fillRect(27, 50, 11, 8, cloth.shade);
+				buf.fillRect(28, 51, 9, 6, cloth.secondary);
+				buf.setPixel(30, 53, cloth.accent);
+				buf.setPixel(34, 53, cloth.accent);
+				buf.setPixel(CX$6, 55, cloth.lit);
+				break;
+			default:
+				buf.fillRect(CX$6, 44, 1, 16, darkenColor(cloth.primary, .28));
+				buf.setPixel(CX$6, 47, cloth.accent);
+				buf.fillRect(27, 43, 11, 1, cloth.secondary);
+				if (g === "flightsuit") {
+					buf.fillRect(CX$6 - shoulderHW + 2, 47, 4, 3, cloth.accent);
+					buf.fillRect(35, 52, 5, 3, cloth.shade);
+					buf.fillRect(24, 52, 5, 3, cloth.shade);
+				}
+		}
+	}
+	function paintBulk(buf, g, cloth, shoulderHW) {
+		buf.fillRect(CX$6 - shoulderHW + 1, 51, shoulderHW * 2 - 1, 1, cloth.shade);
+		buf.fillRect(CX$6 - shoulderHW + 1, 55, shoulderHW * 2 - 1, 1, cloth.shade);
+		if (g === "armor") {
+			buf.fillRect(CX$6 - shoulderHW, 43, 8, 6, cloth.lit);
+			buf.fillRect(CX$6 + shoulderHW - 7, 43, 8, 6, cloth.lit);
+			buf.fillRect(CX$6 - shoulderHW, 49, 8, 1, cloth.accent);
+			buf.fillRect(CX$6 + shoulderHW - 7, 49, 8, 1, cloth.accent);
+			buf.fillRect(31, 48, 3, 13, cloth.lit);
+			buf.setPixel(23, 49, cloth.accent);
+			buf.setPixel(41, 49, cloth.accent);
+		} else {
+			const shirt = lightenColor(cloth.secondary, .28);
+			buf.fillRect(CX$6 - shoulderHW, 42, shoulderHW - 7, 7, shirt);
+			buf.fillRect(40, 42, shoulderHW - 7, 7, shirt);
+			for (let y = 48; y <= BOTTOM; y++) {
+				const w = 7 + Math.floor((y - 48) * .7);
+				buf.fillRect(CX$6 - w, y, w * 2 + 1, 1, darkenColor(cloth.primary, .12));
+			}
+			for (let i = 0; i < 6; i++) {
+				buf.setPixel(31, 48 + i, lightenColor(cloth.secondary, .28));
+				buf.setPixel(33, 48 + i, lightenColor(cloth.secondary, .28));
+			}
+			buf.setPixel(28, 52, cloth.accent);
+			buf.setPixel(28, 56, cloth.accent);
+		}
+	}
+	function paintDrape(buf, g, cloth, skin) {
+		switch (g) {
+			case "apron":
+				buf.fillRect(23, 47, 19, 16, cloth.secondary);
+				buf.fillRect(25, 46, 15, 17, lightenColor(cloth.primary, .05));
+				buf.fillRect(25, 46, 15, 1, cloth.lit);
+				buf.fillRect(28, 42, 2, 5, cloth.primary);
+				buf.fillRect(35, 42, 2, 5, cloth.primary);
+				buf.fillRect(24, 57, 17, 1, cloth.shade);
+				buf.fillRect(28, 51, 9, 4, darkenColor(cloth.primary, .1));
+				break;
+			case "poncho":
+				buf.fillRect(30, 42, 5, 2, skin.shadow);
+				for (let i = 0; i < 11; i++) buf.setPixel(21 + i, 49 + i, cloth.shade);
+				for (let x = 12; x <= 52; x += 3) buf.setPixel(x, BOTTOM, cloth.accent);
+				break;
+			default:
+				buf.fillRect(CX$6, 45, 1, 18, darkenColor(cloth.primary, .3));
+				for (let i = 0; i < 8; i++) {
+					buf.setPixel(24 + i, 43 + i, cloth.accent);
+					buf.setPixel(40 - i, 43 + i, cloth.accent);
+				}
+				buf.fillRect(18, 56, 4, 1, cloth.shade);
+				buf.fillRect(43, 56, 4, 1, cloth.shade);
+		}
+	}
+	// src/portrait/layers/PortraitHeadwear.ts
+	var CX$5 = 32;
+	var sym = (y, hw) => ({
+		y,
+		a: -hw,
+		b: hw
+	});
+	function clothColors(c) {
+		return {
+			crown: c.primary,
+			shade: darkenColor(c.primary, .2),
+			lit: lightenColor(c.primary, .14),
+			brim: darkenColor(c.primary, .28),
+			band: darkenColor(c.primary, .4),
+			accent: c.accent,
+			outline: c.outline ?? darkenColor(c.primary, .5)
+		};
+	}
+	function fixed(crown, brim, band, accent) {
+		return {
+			crown,
+			shade: darkenColor(crown, .2),
+			lit: lightenColor(crown, .16),
+			brim,
+			band,
+			accent,
+			outline: darkenColor(crown, .5)
+		};
+	}
+	var HEADWEAR = {
+		cap: {
+			rows: [
+				sym(6, 8),
+				sym(7, 10),
+				sym(8, 12),
+				sym(9, 12),
+				sym(10, 12),
+				sym(11, 12)
+			],
+			brim: [
+				sym(12, 13),
+				sym(13, 14),
+				sym(14, 11)
+			],
+			band: {
+				y: 11,
+				hw: 12
+			},
+			coversHair: true,
+			color: "cloth"
+		},
+		pilot_cap: {
+			rows: [
+				sym(5, 9),
+				sym(6, 12),
+				sym(7, 13),
+				sym(8, 13),
+				sym(9, 13),
+				sym(10, 13),
+				sym(11, 14),
+				sym(12, 14),
+				{
+					y: 14,
+					a: -15,
+					b: -12
+				},
+				{
+					y: 14,
+					a: 12,
+					b: 15
+				},
+				{
+					y: 16,
+					a: -16,
+					b: -13
+				},
+				{
+					y: 16,
+					a: 13,
+					b: 16
+				},
+				{
+					y: 18,
+					a: -16,
+					b: -14
+				},
+				{
+					y: 18,
+					a: 14,
+					b: 16
+				}
+			],
+			coversHair: true,
+			color: "cloth",
+			extra: (buf, c) => {
+				buf.fillRect(29, 8, 6, 1, c.accent);
+			}
+		},
+		bandana: {
+			rows: [
+				sym(8, 11),
+				sym(9, 12),
+				sym(10, 13),
+				sym(11, 13),
+				sym(12, 14)
+			],
+			coversHair: false,
+			color: "cloth",
+			extra: (buf, c) => {
+				buf.fillRect(43, 10, 4, 3, c.shade);
+				buf.setPixel(46, 13, c.outline);
+			}
+		},
+		beanie: {
+			rows: [
+				sym(4, 6),
+				sym(5, 9),
+				sym(6, 11),
+				sym(7, 12),
+				sym(8, 13),
+				sym(9, 13),
+				sym(10, 13),
+				sym(11, 13)
+			],
+			brim: [sym(12, 14), sym(13, 14)],
+			coversHair: true,
+			color: "cloth",
+			extra: (buf, c) => {
+				for (let x = 20; x <= 44; x += 3) buf.setPixel(x, 8, c.shade);
+			}
+		},
+		beret: {
+			rows: [
+				{
+					y: 4,
+					a: -4,
+					b: 8
+				},
+				{
+					y: 5,
+					a: -6,
+					b: 10
+				},
+				{
+					y: 6,
+					a: -8,
+					b: 12
+				},
+				{
+					y: 7,
+					a: -10,
+					b: 12
+				},
+				{
+					y: 8,
+					a: -11,
+					b: 12
+				},
+				{
+					y: 9,
+					a: -12,
+					b: 12
+				},
+				{
+					y: 10,
+					a: -12,
+					b: 12
+				},
+				{
+					y: 11,
+					a: -12,
+					b: 12
+				}
+			],
+			coversHair: true,
+			color: "cloth",
+			extra: (buf, c) => {
+				buf.setPixel(42, 4, c.accent);
+			}
+		},
+		fedora: {
+			rows: [
+				sym(4, 6),
+				sym(5, 8),
+				sym(6, 9),
+				sym(7, 10),
+				sym(8, 10),
+				sym(9, 11),
+				sym(10, 11)
+			],
+			brim: [
+				sym(11, 16),
+				sym(12, 17),
+				sym(13, 16)
+			],
+			band: {
+				y: 10,
+				hw: 11
+			},
+			coversHair: true,
+			color: "cloth"
+		},
+		tricorn: {
+			rows: [
+				sym(2, 4),
+				sym(3, 6),
+				sym(4, 8),
+				sym(5, 9),
+				sym(6, 10),
+				sym(7, 11),
+				sym(8, 11),
+				sym(9, 12)
+			],
+			brim: [
+				{
+					y: 10,
+					a: -18,
+					b: -12
+				},
+				{
+					y: 10,
+					a: 12,
+					b: 18
+				},
+				{
+					y: 11,
+					a: -16,
+					b: -11
+				},
+				{
+					y: 11,
+					a: 11,
+					b: 16
+				},
+				sym(12, 14),
+				sym(13, 13)
+			],
+			coversHair: true,
+			color: () => fixed("#3a2c20", "#2c2018", "#c8a040", "#c8a040"),
+			extra: (buf, c) => {
+				buf.fillRect(25, 8, 15, 1, c.accent);
+			}
+		},
+		cowboy: {
+			rows: [
+				sym(2, 4),
+				sym(3, 6),
+				sym(4, 8),
+				sym(5, 9),
+				sym(6, 10),
+				sym(7, 10),
+				sym(8, 11),
+				sym(9, 11)
+			],
+			brim: [
+				sym(10, 20),
+				sym(11, 22),
+				sym(12, 21),
+				sym(13, 18)
+			],
+			band: {
+				y: 9,
+				hw: 11
+			},
+			coversHair: true,
+			color: () => fixed("#a87040", "#8a5c34", "#6c4420", "#6c4420")
+		},
+		hood: {
+			rows: [
+				sym(2, 4),
+				sym(3, 8),
+				sym(4, 11),
+				sym(5, 13),
+				sym(6, 14),
+				sym(7, 15),
+				sym(8, 16),
+				sym(9, 16),
+				sym(10, 16),
+				sym(11, 16),
+				sym(12, 16),
+				sym(13, 16),
+				{
+					y: 14,
+					a: -17,
+					b: -13
+				},
+				{
+					y: 14,
+					a: 13,
+					b: 17
+				},
+				{
+					y: 18,
+					a: -17,
+					b: -14
+				},
+				{
+					y: 18,
+					a: 14,
+					b: 17
+				},
+				{
+					y: 22,
+					a: -17,
+					b: -14
+				},
+				{
+					y: 22,
+					a: 14,
+					b: 17
+				},
+				{
+					y: 26,
+					a: -16,
+					b: -14
+				},
+				{
+					y: 26,
+					a: 14,
+					b: 16
+				}
+			],
+			coversHair: true,
+			color: "cloth",
+			extra: (buf, c) => {
+				buf.fillRect(20, 12, 25, 1, c.shade);
+			}
+		},
+		turban: {
+			rows: [
+				sym(2, 6),
+				sym(3, 9),
+				sym(4, 11),
+				sym(5, 13),
+				sym(6, 14),
+				sym(7, 14),
+				sym(8, 14),
+				sym(9, 14),
+				sym(10, 14),
+				sym(11, 13),
+				sym(12, 12)
+			],
+			coversHair: true,
+			color: "cloth",
+			extra: (buf, c) => {
+				for (let y = 4; y <= 10; y += 3) buf.fillRect(19, y, 27, 1, c.shade);
+				buf.fillRect(30, 2, 3, 2, c.accent);
+			}
+		},
+		helmet: {
+			rows: [
+				sym(4, 8),
+				sym(5, 10),
+				sym(6, 12),
+				sym(7, 13),
+				sym(8, 14),
+				sym(9, 14),
+				sym(10, 14),
+				sym(11, 14),
+				sym(12, 14),
+				sym(13, 14),
+				{
+					y: 14,
+					a: -14,
+					b: -11
+				},
+				{
+					y: 14,
+					a: 11,
+					b: 14
+				},
+				{
+					y: 16,
+					a: -14,
+					b: -11
+				},
+				{
+					y: 16,
+					a: 11,
+					b: 14
+				},
+				{
+					y: 18,
+					a: -14,
+					b: -12
+				},
+				{
+					y: 18,
+					a: 12,
+					b: 14
+				},
+				{
+					y: 20,
+					a: -14,
+					b: -12
+				},
+				{
+					y: 20,
+					a: 12,
+					b: 14
+				}
+			],
+			coversHair: true,
+			color: () => fixed("#6a7078", "#4a5058", "#4a5058", "#9aa2aa"),
+			extra: (buf, c) => {
+				buf.fillRect(26, 4, 12, 1, c.lit);
+				buf.fillRect(18, 12, 29, 1, c.band);
+			}
+		},
+		hardhat: {
+			rows: [
+				sym(3, 6),
+				sym(4, 9),
+				sym(5, 11),
+				sym(6, 12),
+				sym(7, 13),
+				sym(8, 13),
+				sym(9, 14),
+				sym(10, 14)
+			],
+			brim: [
+				sym(11, 15),
+				sym(12, 15),
+				sym(13, 14)
+			],
+			coversHair: true,
+			color: () => fixed("#d8c030", "#b0a028", "#b0a028", "#f0d848"),
+			extra: (buf, c) => {
+				buf.fillRect(31, 3, 2, 8, c.lit);
+			}
+		},
+		headset: {
+			rows: [
+				{
+					y: 6,
+					a: -14,
+					b: -11
+				},
+				{
+					y: 6,
+					a: 11,
+					b: 14
+				},
+				{
+					y: 8,
+					a: -15,
+					b: -11
+				},
+				{
+					y: 8,
+					a: 11,
+					b: 15
+				},
+				{
+					y: 10,
+					a: -16,
+					b: -12
+				},
+				{
+					y: 10,
+					a: 12,
+					b: 16
+				},
+				{
+					y: 12,
+					a: -17,
+					b: -13
+				},
+				{
+					y: 12,
+					a: 13,
+					b: 17
+				},
+				{
+					y: 14,
+					a: -18,
+					b: -14
+				},
+				{
+					y: 14,
+					a: 14,
+					b: 18
+				},
+				{
+					y: 16,
+					a: -18,
+					b: -14
+				},
+				{
+					y: 16,
+					a: 14,
+					b: 18
+				},
+				{
+					y: 18,
+					a: -17,
+					b: -14
+				},
+				{
+					y: 18,
+					a: 14,
+					b: 17
+				}
+			],
+			coversHair: false,
+			color: () => fixed("#404850", "#2a3038", "#2a3038", "#60c8d8"),
+			extra: (buf, c) => {
+				for (let x = 20; x <= 44; x++) buf.setPixel(x, 5, c.shade);
+				buf.setPixel(47, 16, c.accent);
+			}
+		},
+		goggles_up: {
+			rows: [
+				{
+					y: 10,
+					a: -12,
+					b: -6
+				},
+				{
+					y: 10,
+					a: 6,
+					b: 12
+				},
+				{
+					y: 11,
+					a: -13,
+					b: -5
+				},
+				{
+					y: 11,
+					a: 5,
+					b: 13
+				},
+				{
+					y: 12,
+					a: -13,
+					b: -5
+				},
+				{
+					y: 12,
+					a: 5,
+					b: 13
+				},
+				{
+					y: 13,
+					a: -12,
+					b: -6
+				},
+				{
+					y: 13,
+					a: 6,
+					b: 12
+				}
+			],
+			coversHair: false,
+			color: () => fixed("#403020", "#2a2016", "#2a2016", "#80c0d0"),
+			extra: (buf, c) => {
+				buf.fillRect(22, 11, 4, 2, c.accent);
+				buf.fillRect(39, 11, 4, 2, c.accent);
+				buf.fillRect(27, 11, 11, 1, c.shade);
+			}
+		},
+		visor_hat: {
+			rows: [
+				sym(9, 12),
+				sym(10, 13),
+				sym(11, 13)
+			],
+			brim: [
+				sym(12, 14),
+				sym(13, 14),
+				sym(14, 11)
+			],
+			coversHair: false,
+			color: "cloth"
+		},
+		bowler: {
+			rows: [
+				sym(5, 7),
+				sym(6, 10),
+				sym(7, 11),
+				sym(8, 12),
+				sym(9, 12),
+				sym(10, 12)
+			],
+			brim: [sym(11, 14), sym(12, 14)],
+			band: {
+				y: 10,
+				hw: 12
+			},
+			coversHair: true,
+			color: "cloth"
+		},
+		top_hat: {
+			rows: [
+				sym(0, 6),
+				sym(1, 7),
+				sym(2, 7),
+				sym(3, 7),
+				sym(4, 7),
+				sym(5, 7),
+				sym(6, 8),
+				sym(7, 8),
+				sym(8, 8),
+				sym(9, 9)
+			],
+			brim: [
+				sym(10, 15),
+				sym(11, 16),
+				sym(12, 15)
+			],
+			band: {
+				y: 8,
+				hw: 8
+			},
+			coversHair: true,
+			color: "cloth"
+		},
+		ushanka: {
+			rows: [
+				sym(4, 8),
+				sym(5, 11),
+				sym(6, 13),
+				sym(7, 14),
+				sym(8, 14),
+				sym(9, 14),
+				sym(10, 14),
+				{
+					y: 11,
+					a: -16,
+					b: -11
+				},
+				{
+					y: 11,
+					a: 11,
+					b: 16
+				},
+				{
+					y: 12,
+					a: -16,
+					b: -10
+				},
+				{
+					y: 12,
+					a: 10,
+					b: 16
+				},
+				{
+					y: 13,
+					a: -16,
+					b: -10
+				},
+				{
+					y: 13,
+					a: 10,
+					b: 16
+				},
+				{
+					y: 14,
+					a: -15,
+					b: -10
+				},
+				{
+					y: 14,
+					a: 10,
+					b: 15
+				},
+				{
+					y: 15,
+					a: -15,
+					b: -11
+				},
+				{
+					y: 15,
+					a: 11,
+					b: 15
+				}
+			],
+			coversHair: true,
+			color: "cloth",
+			extra: (buf, c) => {
+				buf.fillRect(28, 6, 9, 1, c.accent);
+				buf.fillRect(17, 13, 4, 1, c.lit);
+				buf.fillRect(44, 13, 4, 1, c.lit);
+			}
+		},
+		hijab: {
+			rows: [],
+			build: (g) => {
+				const rows = [];
+				const wide = g.hwMax + 3;
+				for (let y = 5; y <= 13; y++) {
+					const t = (y - 5) / 8;
+					rows.push(sym(y, Math.round(5 + (wide - 5) * Math.sqrt(1 - (1 - t) * (1 - t)))));
+				}
+				const chin = g.headBottom;
+				for (let y = 14; y <= chin + 1; y++) {
+					let inner = y === 14 ? g.hwMax - 5 : y === 15 ? g.hwMax - 2 : g.hw(Math.min(y, chin)) - 1;
+					if (y > chin) inner = 0;
+					const outer = wide - (y > chin - 4 ? 1 : 0);
+					if (inner <= 0) rows.push(sym(y, outer));
+					else rows.push({
+						y,
+						a: -outer,
+						b: -inner
+					}, {
+						y,
+						a: inner,
+						b: outer
+					});
+				}
+				for (let y = chin + 2; y <= 49; y++) {
+					const t = (y - chin - 2) / Math.max(1, 49 - chin - 2);
+					rows.push(sym(y, Math.round(wide - 1 + 4 * t)));
+				}
+				return rows;
+			},
+			coversHair: true,
+			hidesHair: true,
+			color: "cloth",
+			extra: (buf, c) => {
+				buf.fillRect(23, 14, 19, 1, c.shade);
+			}
+		},
+		headband: {
+			rows: [
+				sym(12, 13),
+				{
+					y: 13,
+					a: -14,
+					b: -11
+				},
+				{
+					y: 13,
+					a: 11,
+					b: 14
+				}
+			],
+			coversHair: false,
+			color: "cloth",
+			extra: (buf, c) => {
+				buf.fillRect(29, 12, 7, 1, c.accent);
+			}
+		}
+	};
+	/** Whether this headwear hides the hair (renderFace/frontHair gate on it). */
+	function headwearCoversHair(type) {
+		return HEADWEAR[type]?.coversHair ?? false;
+	}
+	/** Whether this headwear hides every strand (the hair painters are skipped). */
+	function headwearHidesHair(type) {
+		return HEADWEAR[type]?.hidesHair ?? false;
+	}
+	function paintHeadwear(buf, type, clothingPalette, g) {
+		const def = HEADWEAR[type];
+		if (!def) return;
+		const cloth = {
+			primary: clothingPalette.primary,
+			secondary: clothingPalette.secondary,
+			accent: clothingPalette.accent,
+			outline: clothingPalette.outline ?? darkenColor(clothingPalette.primary, .5)
+		};
+		const C = def.color === "cloth" ? clothColors(cloth) : def.color(cloth);
+		const grow = g ? Math.max(-1, Math.min(1, g.hwMax - 13)) : 0;
+		const fit = (r) => {
+			if (r.a < 0 && r.b > 0) return {
+				y: r.y,
+				a: r.a - grow,
+				b: r.b + grow
+			};
+			const side = r.a >= 0 ? grow : -grow;
+			return {
+				y: r.y,
+				a: r.a + side,
+				b: r.b + side
+			};
+		};
+		const crownRows = def.build && g ? def.build(g) : def.rows.map(fit);
+		const brimRows = def.brim?.map(fit);
+		const key = (x, y) => y << 7 | x & 127;
+		const crown = /* @__PURE__ */ new Set();
+		const brim = /* @__PURE__ */ new Set();
+		let reach = 1;
+		for (const r of crownRows) {
+			for (let dx = r.a; dx <= r.b; dx++) crown.add(key(CX$5 + dx, r.y));
+			reach = Math.max(reach, Math.abs(r.a), Math.abs(r.b));
+		}
+		if (brimRows) for (const r of brimRows) for (let dx = r.a; dx <= r.b; dx++) brim.add(key(CX$5 + dx, r.y));
+		const inCrown = (x, y) => y >= 0 && crown.has(key(x, y));
+		const inBrim = (x, y) => y >= 0 && brim.has(key(x, y));
+		const inside = (x, y) => inCrown(x, y) || inBrim(x, y);
+		if (g && (def.brim || def.coversHair)) for (let x = CX$5 - g.hwMax; x <= CX$5 + g.hwMax; x++) {
+			let low = -1;
+			for (let y = 30; y >= 0; y--) if (inside(x, y)) {
+				low = y;
+				break;
+			}
+			if (low < 9 || low > 16) continue;
+			if (g.inside(x, low + 1)) buf.setPixel(x, low + 1, "#200c08", .3);
+			if (g.inside(x, low + 2)) buf.setPixel(x, low + 2, "#200c08", .14);
+		}
+		for (let y = 0; y <= 52; y++) for (let x = 6; x <= 58; x++) {
+			if (inside(x, y)) continue;
+			if (inside(x - 1, y) || inside(x + 1, y) || inside(x, y - 1) || inside(x, y + 1)) buf.setPixel(x, y, C.outline);
+		}
+		for (const r of crownRows) for (let dx = r.a; dx <= r.b; dx++) {
+			const x = CX$5 + dx;
+			let depth = 0;
+			while (depth < 30 && inCrown(x, r.y - depth - 1)) depth++;
+			let c = C.crown;
+			if (dx > reach * .45) c = C.shade;
+			else if (depth >= 1 && depth <= 2 && dx >= -reach * .8 && dx <= reach * .1) c = C.lit;
+			if (!inCrown(x, r.y + 1) && inBrim(x, r.y + 1)) c = C.shade;
+			if (!inCrown(x + 1, r.y) && dx > 0) c = C.shade;
+			buf.setPixel(x, r.y, c);
+		}
+		if (brimRows) {
+			const under = darkenColor(C.brim, .25);
+			for (const r of brimRows) for (let dx = r.a; dx <= r.b; dx++) {
+				const x = CX$5 + dx;
+				const top = !inside(x, r.y - 1);
+				const bottom = !inBrim(x, r.y + 1);
+				buf.setPixel(x, r.y, bottom && !top ? under : top && dx < 0 ? lightenColor(C.brim, .12) : C.brim);
+			}
+		}
+		if (def.band) {
+			const hw = def.band.hw + grow;
+			buf.fillRect(CX$5 - hw, def.band.y, hw * 2 + 1, 1, C.band);
+		}
+		def.extra?.(buf, C);
+	}
+	// src/damage/faceDamage.ts
+	/** Shared pixel palette (walker applyDamage + PortraitDamage). */
+	var FACE_DAMAGE = {
+		BLOOD: "#8a1414",
+		BLOOD2: "#c02424",
+		BRUISE: "#4a2c48",
+		BRUISE2: "#6a3a58",
+		BLACKEYE: "#241018",
+		TORN: "#17171b"
+	};
+	var L1 = ["cheekCut", "browBruise"];
+	var L2 = [
+		...L1,
+		"socketBruise",
+		"cheekWorsen",
+		"splitLip",
+		"foreheadSwell",
+		"collarStain"
+	];
+	var L3 = [
+		...L2,
+		"blackEye",
+		"cheekSmear",
+		"chinNick",
+		"tornCloth"
+	];
+	/** Marks active at a damage level (additive, deterministic). */
+	function faceDamageMarks(level) {
+		const n = level | 0;
+		if (n >= 3) return new Set(L3);
+		if (n >= 2) return new Set(L2);
+		if (n >= 1) return new Set(L1);
+		return /* @__PURE__ */ new Set();
+	}
+	function hasFaceMark(level, mark) {
+		return faceDamageMarks(level).has(mark);
+	}
+	// src/portrait/layers/PortraitDamage.ts
+	var CX$4 = 32;
+	var PORTRAIT_SIZE$1 = 64;
+	var { BLOOD, BLOOD2, BRUISE, BRUISE2, BLACKEYE, TORN } = FACE_DAMAGE;
+	/**
+	* Paint face damage. `geom` is derived from the resolved appearance (kept
+	* structural so this stays dependency-light). Levels are additive via
+	* `hasFaceMark` — the same gates the walker uses.
+	*/
+	function paintPortraitDamage(buf, level, geom) {
+		if (!level) return;
+		const { faceTop, faceHeight } = portraitFaceBox(geom.heightRatio);
+		const eyeY = Math.floor(faceTop + faceHeight * geom.eyeYFrac);
+		const hurtEyeX = CX$4 - Math.floor(geom.eyeSpacing / 2);
+		const browY = eyeY - 4;
+		const cheekY = eyeY + 5;
+		const cheekX = hurtEyeX - 3;
+		const mouthY = Math.floor(faceTop + faceHeight * geom.mouthYFrac);
+		const chinY = faceTop + faceHeight;
+		const px = (x, y, c) => {
+			if (x >= 0 && x < PORTRAIT_SIZE$1 && y >= 0 && y < PORTRAIT_SIZE$1) buf.setPixel(x, y, c);
+		};
+		if (hasFaceMark(level, "cheekCut")) {
+			buf.fillRect(cheekX, cheekY, 1, 2, BLOOD2);
+			px(cheekX, cheekY + 2, BLOOD);
+			px(cheekX + 1, cheekY + 2, BLOOD);
+		}
+		if (hasFaceMark(level, "browBruise")) {
+			buf.fillRect(hurtEyeX - 1, browY, 2, 1, BRUISE);
+			px(hurtEyeX + 1, browY, BRUISE2);
+		}
+		if (hasFaceMark(level, "socketBruise")) {
+			px(hurtEyeX - 2, eyeY, BRUISE);
+			px(hurtEyeX + 2, eyeY, BRUISE);
+			buf.fillRect(hurtEyeX - 1, eyeY + 2, 3, 1, BRUISE2);
+			px(hurtEyeX - 2, eyeY + 3, BRUISE);
+		}
+		if (hasFaceMark(level, "cheekWorsen")) {
+			px(cheekX, cheekY + 3, BLOOD);
+			px(cheekX + 1, cheekY + 2, BLOOD);
+		}
+		if (hasFaceMark(level, "splitLip")) buf.fillRect(31, mouthY, 3, 1, BLOOD2);
+		if (hasFaceMark(level, "foreheadSwell")) buf.fillRect(hurtEyeX - 1, browY - 2, 3, 1, BRUISE);
+		if (hasFaceMark(level, "collarStain")) {
+			buf.fillRect(31, chinY + 2, 2, 1, BLOOD2);
+			px(31, chinY + 3, BLOOD);
+		}
+		if (hasFaceMark(level, "blackEye")) {
+			buf.fillRect(hurtEyeX - 1, eyeY - 2, 3, 1, BRUISE);
+			px(hurtEyeX - 2, eyeY - 1, BRUISE);
+			px(hurtEyeX + 2, eyeY - 1, BRUISE);
+			px(hurtEyeX - 2, eyeY, BLACKEYE);
+			px(hurtEyeX + 2, eyeY, BRUISE);
+			buf.fillRect(hurtEyeX - 1, eyeY + 2, 3, 1, BLACKEYE);
+			px(hurtEyeX - 2, eyeY + 3, BRUISE);
+			px(hurtEyeX + 2, eyeY + 2, BRUISE2);
+		}
+		if (hasFaceMark(level, "cheekSmear")) {
+			buf.fillRect(cheekX, cheekY - 1, 1, 2, BLOOD);
+			px(cheekX - 1, cheekY, BLOOD2);
+			px(cheekX, cheekY + 1, BLOOD);
+		}
+		if (hasFaceMark(level, "chinNick")) px(CX$4, mouthY + 2, BLOOD2);
+		if (hasFaceMark(level, "tornCloth")) {
+			buf.fillRect(30, chinY + 2, 1, 7, TORN);
+			buf.fillRect(33, chinY + 3, 1, 6, TORN);
+			buf.fillRect(31, chinY + 2, 2, 7, darkenColor(geom.clothOutline, .15));
+			buf.fillRect(CX$4, chinY + 4, 1, 4, BLOOD);
+			px(CX$4, chinY + 8, BLOOD2);
+		}
+	}
+	/** Adapter used by the generator: build the geometry from a DerivedAppearance. */
+	function damageGeomOf(d) {
+		return {
+			heightRatio: d.faceTemplate.heightRatio,
+			eyeYFrac: d.featurePlacement.eyeY,
+			eyeSpacing: d.featurePlacement.eyeSpacing,
+			noseYFrac: d.featurePlacement.noseY,
+			mouthYFrac: d.featurePlacement.mouthY,
+			clothOutline: d.clothingPalette.outline ?? darkenColor(d.clothingPalette.primary, .5)
+		};
+	}
+	// src/portrait/layers/PortraitHair.ts
+	var CX$3 = 32;
+	var cap = (y, hw) => ({
+		y,
+		a: -hw,
+		b: hw
+	});
+	var span$1 = (y, a, b) => ({
+		y,
+		a,
+		b
+	});
+	/** Left + right columns at one y. */
+	var fall = (y, outer, inner) => [span$1(y, -outer, -inner), span$1(y, inner, outer)];
+	/** Rows y0..y1 at a fixed half-width. */
+	var block = (y0, y1, hw) => {
+		const rows = [];
+		for (let y = y0; y <= y1; y++) rows.push(cap(y, hw));
+		return rows;
+	};
+	/** Quarter-ellipse dome from a narrow top row to the full rim. */
+	function dome(topY, rimY, peakHw, rimHw) {
+		const rows = [];
+		const h = rimY - topY;
+		for (let y = topY; y <= rimY; y++) {
+			const t = h <= 0 ? 1 : (y - topY) / h;
+			const ease = Math.sqrt(1 - (1 - t) * (1 - t));
+			rows.push(cap(y, Math.round(peakHw + (rimHw - peakHw) * ease)));
+		}
+		return rows;
+	}
+	function sideFall(y0, y1, outer0, inner0, outer1, inner1) {
+		const rows = [];
+		const h = y1 - y0;
+		for (let y = y0; y <= y1; y++) {
+			const t = h <= 0 ? 1 : (y - y0) / h;
+			rows.push(...fall(y, Math.round(outer0 + (outer1 - outer0) * t), Math.round(inner0 + (inner1 - inner0) * t)));
+		}
+		return rows;
+	}
+	/** A spike: a triangle rising from baseY to tipY around column c. */
+	function spike(c, tipY, baseY, baseHw) {
+		const rows = [];
+		for (let y = tipY; y <= baseY; y++) {
+			const hw = Math.round((y - tipY) / Math.max(1, baseY - tipY) * baseHw);
+			rows.push(span$1(y, c - hw, c + hw));
+		}
+		return rows;
+	}
+	var HAT_LINE = 14;
+	/** Hair silhouettes are authored for this skull half-width, then scaled. */
+	var REF_HW = 13;
+	var SIDE_PART = [
+		span$1(16, -15, 2),
+		span$1(16, 7, 15),
+		span$1(17, -15, -3),
+		span$1(17, 10, 15),
+		span$1(18, -15, -8),
+		span$1(18, 12, 15),
+		span$1(19, -15, -12),
+		span$1(19, 13, 15)
+	];
+	var CENTRE_PART = [
+		span$1(16, -15, -2),
+		span$1(16, 2, 15),
+		span$1(17, -15, -5),
+		span$1(17, 5, 15),
+		span$1(18, -15, -8),
+		span$1(18, 8, 15),
+		span$1(19, -15, -11),
+		span$1(19, 11, 15)
+	];
+	var SHORT_SIDES = [
+		...fall(20, 15, 13),
+		...fall(21, 15, 14),
+		...fall(22, 14, 14)
+	];
+	var CAP = dome(7, 15, 5, 15);
+	var TALL_CAP = dome(6, 15, 5, 15);
+	var SCALP = [
+		...block(8, 15, 16),
+		...fall(16, 16, 5),
+		...fall(17, 16, 8),
+		...fall(18, 16, 10),
+		...fall(19, 16, 11),
+		...fall(20, 16, 12),
+		...fall(21, 16, 12)
+	];
+	var HAIR = {
+		bald: {
+			back: [],
+			crown: [],
+			front: [],
+			coversEars: false
+		},
+		shaved: {
+			back: [],
+			crown: [],
+			front: [],
+			film: {
+				rows: SCALP.filter((r) => r.y <= 18),
+				alpha: .28
+			},
+			coversEars: false
+		},
+		buzz: {
+			back: [],
+			crown: [],
+			front: [],
+			film: {
+				rows: SCALP,
+				alpha: .6
+			},
+			coversEars: false
+		},
+		short: {
+			back: [],
+			crown: [...CAP, ...SIDE_PART],
+			front: SHORT_SIDES,
+			coversEars: false
+		},
+		medium: {
+			back: [],
+			crown: [...TALL_CAP, ...CENTRE_PART],
+			front: [
+				...sideFall(20, 29, 15, 12, 16, 12),
+				...fall(30, 16, 12),
+				...fall(31, 16, 13),
+				...fall(32, 15, 13),
+				...fall(33, 14, 13)
+			],
+			coversEars: true
+		},
+		long: {
+			back: [
+				...sideFall(12, 30, 15, 0, 17, 0),
+				...sideFall(31, 42, 17, 0, 17, 0),
+				...sideFall(43, 47, 17, 0, 14, 0)
+			],
+			crown: [...TALL_CAP, ...CENTRE_PART],
+			front: [
+				...sideFall(20, 34, 15, 12, 16, 12),
+				...sideFall(35, 40, 16, 12, 15, 13),
+				...fall(41, 15, 14)
+			],
+			coversEars: true
+		},
+		ponytail: {
+			back: [
+				span$1(6, 11, 15),
+				span$1(7, 10, 17),
+				span$1(8, 10, 18),
+				span$1(9, 11, 19),
+				span$1(10, 13, 19),
+				span$1(11, 14, 20),
+				...Array.from({ length: 19 }, (_, i) => span$1(12 + i, 15, 20)),
+				...Array.from({ length: 6 }, (_, i) => span$1(31 + i, 15, 19)),
+				...Array.from({ length: 4 }, (_, i) => span$1(37 + i, 15, 18)),
+				span$1(41, 16, 18),
+				span$1(42, 16, 17),
+				span$1(43, 16, 17)
+			],
+			crown: [
+				...dome(7, 13, 6, 14),
+				cap(14, 14),
+				span$1(15, -14, -6),
+				span$1(15, 6, 14),
+				span$1(16, -14, -10),
+				span$1(16, 10, 14)
+			],
+			front: [
+				...fall(17, 14, 13),
+				...fall(18, 14, 13),
+				...fall(19, 14, 14),
+				...fall(20, 14, 14)
+			],
+			coversEars: false,
+			texture: "smooth"
+		},
+		mohawk: {
+			back: [],
+			crown: [
+				cap(2, 1),
+				cap(3, 2),
+				...block(4, 15, 3),
+				cap(16, 2),
+				cap(17, 1)
+			],
+			front: [],
+			film: {
+				rows: SCALP.filter((r) => r.y <= 19),
+				alpha: .25
+			},
+			coversEars: false
+		},
+		slicked: {
+			back: [],
+			crown: [
+				...dome(8, 13, 7, 14),
+				cap(14, 14),
+				span$1(15, -14, -7),
+				span$1(15, -2, 2),
+				span$1(15, 7, 14),
+				span$1(16, -14, -11),
+				span$1(16, 11, 14)
+			],
+			front: [
+				...fall(17, 14, 13),
+				...fall(18, 14, 13),
+				...fall(19, 14, 14),
+				...fall(20, 14, 14)
+			],
+			coversEars: false,
+			texture: "smooth"
+		},
+		spiky: {
+			back: [],
+			crown: [
+				...dome(8, 13, 7, 15),
+				...block(14, 15, 15),
+				...spike(-10, 5, 9, 2),
+				...spike(-5, 3, 8, 2),
+				...spike(0, 2, 8, 2),
+				...spike(5, 3, 8, 2),
+				...spike(10, 5, 9, 2),
+				span$1(16, -15, -9),
+				span$1(16, -6, -2),
+				span$1(16, 1, 4),
+				span$1(16, 8, 15),
+				span$1(17, -15, -11),
+				span$1(17, -5, -4),
+				span$1(17, 2, 2),
+				span$1(17, 10, 15),
+				span$1(18, -15, -13),
+				span$1(18, 13, 15)
+			],
+			front: [...fall(19, 15, 13), ...fall(20, 15, 14)],
+			coversEars: false
+		},
+		curly: {
+			back: [],
+			crown: [
+				...dome(6, 13, 7, 16),
+				...block(14, 15, 16),
+				span$1(5, -5, -2),
+				span$1(5, 2, 6),
+				span$1(4, 3, 5),
+				span$1(6, -10, -8),
+				span$1(7, -13, -12),
+				span$1(7, 12, 13),
+				span$1(16, -16, -3),
+				span$1(16, 0, 4),
+				span$1(16, 7, 16),
+				span$1(17, -16, -6),
+				span$1(17, 1, 3),
+				span$1(17, 9, 16),
+				span$1(18, -16, -10),
+				span$1(18, 11, 16)
+			],
+			front: [
+				...fall(19, 17, 12),
+				...fall(20, 16, 13),
+				...fall(21, 17, 13),
+				...fall(22, 17, 13),
+				...fall(23, 16, 13),
+				...fall(24, 17, 13),
+				...fall(25, 17, 13),
+				...fall(26, 16, 13),
+				...fall(27, 15, 13)
+			],
+			coversEars: true,
+			texture: "curly"
+		},
+		afro: {
+			back: [],
+			crown: Array.from({ length: 15 }, (_, i) => {
+				const y = 2 + i;
+				const k = (y - 12) / 10.5;
+				return cap(y, Math.round(20 * Math.sqrt(1 - k * k)));
+			}),
+			front: [
+				...fall(17, 18, 4),
+				...fall(18, 17, 8),
+				...fall(19, 16, 11),
+				...fall(20, 15, 13),
+				...fall(21, 14, 13)
+			],
+			coversEars: true,
+			texture: "curly"
+		},
+		undercut: {
+			back: [],
+			crown: [
+				...dome(6, 12, 6, 13),
+				span$1(13, -13, 14),
+				span$1(14, -13, 14),
+				span$1(15, -12, 15),
+				span$1(16, -6, 15),
+				span$1(17, 0, 15),
+				span$1(18, 6, 15),
+				span$1(19, 11, 15)
+			],
+			front: [span$1(20, 13, 15), span$1(21, 14, 15)],
+			film: {
+				rows: SCALP.filter((r) => r.y >= 12),
+				alpha: .4
+			},
+			coversEars: false,
+			texture: "smooth"
+		},
+		wavy: {
+			back: [],
+			crown: [
+				...TALL_CAP,
+				span$1(16, -15, -6),
+				span$1(16, -1, 15),
+				span$1(17, -15, -9),
+				span$1(17, 4, 15),
+				span$1(18, -15, -12),
+				span$1(18, 9, 15),
+				span$1(19, -15, -13),
+				span$1(19, 12, 15)
+			],
+			front: [
+				...fall(20, 16, 13),
+				...fall(21, 17, 12),
+				...fall(22, 17, 12),
+				...fall(23, 16, 13),
+				...fall(24, 15, 13),
+				...fall(25, 16, 12),
+				...fall(26, 17, 12),
+				...fall(27, 17, 12),
+				...fall(28, 16, 13),
+				...fall(29, 15, 13),
+				...fall(30, 16, 13),
+				...fall(31, 16, 14)
+			],
+			coversEars: true
+		},
+		bob: {
+			back: [],
+			crown: [
+				...TALL_CAP,
+				cap(16, 15),
+				cap(17, 15),
+				span$1(18, -15, -7),
+				span$1(18, -5, 1),
+				span$1(18, 3, 15),
+				span$1(19, -15, -12),
+				span$1(19, 12, 15)
+			],
+			front: [
+				...sideFall(20, 32, 15, 12, 16, 12),
+				...fall(33, 16, 12),
+				...fall(34, 15, 12),
+				...fall(35, 14, 13)
+			],
+			coversEars: true,
+			texture: "smooth"
+		},
+		bun: {
+			back: [],
+			crown: [
+				cap(1, 3),
+				cap(2, 5),
+				cap(3, 6),
+				cap(4, 6),
+				cap(5, 6),
+				cap(6, 5),
+				cap(7, 4),
+				...dome(8, 13, 7, 14),
+				cap(14, 14),
+				span$1(15, -14, -9),
+				span$1(15, 9, 14),
+				span$1(16, -14, -12),
+				span$1(16, 12, 14)
+			],
+			front: [
+				...fall(17, 14, 13),
+				...fall(18, 14, 13),
+				...fall(19, 14, 14),
+				...fall(20, 14, 14)
+			],
+			coversEars: false,
+			texture: "smooth"
+		},
+		mullet: {
+			back: [
+				...sideFall(16, 30, 14, 0, 15, 0),
+				...sideFall(31, 42, 15, 0, 15, 0),
+				...sideFall(43, 47, 15, 0, 12, 0)
+			],
+			crown: [...CAP, ...SIDE_PART],
+			front: SHORT_SIDES,
+			coversEars: false
+		},
+		pigtails: {
+			back: [
+				...fall(18, 17, 14),
+				...fall(19, 19, 14),
+				...fall(20, 19, 14),
+				...fall(21, 19, 14),
+				...fall(22, 18, 15),
+				...sideFall(23, 34, 20, 14, 20, 14),
+				...sideFall(35, 38, 19, 15, 19, 15),
+				...fall(39, 18, 16),
+				...fall(40, 18, 16),
+				...fall(41, 17, 16)
+			],
+			crown: [...CAP, ...CENTRE_PART],
+			front: [...fall(20, 15, 13), ...fall(21, 15, 14)],
+			coversEars: false
+		},
+		coils: {
+			back: [],
+			crown: [
+				...dome(7, 15, 6, 15),
+				span$1(6, -4, -2),
+				span$1(6, 2, 5),
+				span$1(16, -15, -7),
+				span$1(16, 7, 15),
+				span$1(17, -15, -11),
+				span$1(17, 11, 15)
+			],
+			front: [
+				...fall(18, 15, 13),
+				...fall(19, 15, 13),
+				...fall(20, 14, 13)
+			],
+			coversEars: false,
+			texture: "coil"
+		},
+		locs: {
+			back: [...sideFall(14, 44, 16, 0, 17, 0), ...sideFall(45, 47, 17, 0, 15, 0)],
+			crown: [
+				...dome(6, 15, 5, 15),
+				span$1(16, -15, -3),
+				span$1(16, 3, 15),
+				span$1(17, -15, -7),
+				span$1(17, 7, 15)
+			],
+			front: [
+				...sideFall(18, 38, 16, 12, 17, 13),
+				...fall(39, 17, 14),
+				...fall(40, 16, 14)
+			],
+			coversEars: true,
+			texture: "locs"
+		},
+		braids: {
+			back: sideFall(14, 47, 15, 0, 16, 0),
+			crown: [
+				...dome(7, 15, 5, 14),
+				span$1(16, -14, -9),
+				span$1(16, 9, 14)
+			],
+			front: sideFall(17, 46, 15, 12, 16, 13),
+			coversEars: true,
+			texture: "braid"
+		},
+		cornrows: {
+			back: [],
+			crown: [
+				...dome(9, 15, 6, 14),
+				span$1(16, -14, -10),
+				span$1(16, 10, 14)
+			],
+			front: [...fall(17, 14, 13), ...fall(18, 14, 13)],
+			coversEars: false,
+			texture: "rows"
+		},
+		pixie: {
+			back: [],
+			crown: [
+				...CAP,
+				span$1(16, -15, 6),
+				span$1(16, 10, 15),
+				span$1(17, -15, 1),
+				span$1(17, 12, 15),
+				span$1(18, -15, -4),
+				span$1(18, 13, 15),
+				span$1(19, -15, -9),
+				span$1(19, 13, 15),
+				span$1(20, -15, -12)
+			],
+			front: [
+				span$1(21, -15, -13),
+				span$1(22, -15, -13),
+				span$1(23, -15, -14),
+				span$1(24, -14, -14),
+				span$1(20, 13, 15),
+				span$1(21, 14, 15),
+				span$1(22, 14, 14)
+			],
+			coversEars: false,
+			texture: "smooth"
+		},
+		long_bangs: {
+			back: [
+				...sideFall(12, 30, 15, 0, 17, 0),
+				...sideFall(31, 42, 17, 0, 17, 0),
+				...sideFall(43, 47, 17, 0, 14, 0)
+			],
+			crown: [
+				...TALL_CAP,
+				cap(16, 15),
+				span$1(17, -15, -6),
+				span$1(17, -4, 3),
+				span$1(17, 5, 15),
+				span$1(18, -15, -11),
+				span$1(18, -3, -2),
+				span$1(18, 11, 15)
+			],
+			front: [
+				...sideFall(19, 34, 15, 12, 16, 12),
+				...sideFall(35, 42, 16, 12, 15, 13),
+				...fall(43, 15, 14)
+			],
+			coversEars: true
+		},
+		long_wavy: {
+			back: [
+				...sideFall(12, 30, 16, 0, 18, 0),
+				...sideFall(31, 43, 18, 0, 18, 0),
+				...sideFall(44, 47, 18, 0, 15, 0)
+			],
+			crown: [
+				...TALL_CAP,
+				span$1(16, -15, -6),
+				span$1(16, -1, 15),
+				span$1(17, -15, -9),
+				span$1(17, 4, 15),
+				span$1(18, -15, -12),
+				span$1(18, 9, 15),
+				span$1(19, -15, -13),
+				span$1(19, 12, 15)
+			],
+			front: Array.from({ length: 23 }, (_, i) => fall(20 + i, [
+				16,
+				17,
+				18,
+				18,
+				17,
+				16
+			][i % 6], i % 6 < 3 ? 12 : 13)).flat(),
+			coversEars: true
+		},
+		curly_long: {
+			back: [...sideFall(12, 40, 17, 0, 19, 0), ...sideFall(41, 46, 19, 0, 16, 0)],
+			crown: [
+				...dome(5, 15, 6, 17),
+				span$1(4, -5, -2),
+				span$1(4, 3, 6),
+				span$1(5, -9, -7),
+				span$1(5, 8, 10),
+				span$1(16, -17, -3),
+				span$1(16, 0, 4),
+				span$1(16, 7, 17),
+				span$1(17, -17, -6),
+				span$1(17, 9, 17),
+				span$1(18, -17, -10),
+				span$1(18, 11, 17)
+			],
+			front: Array.from({ length: 22 }, (_, i) => fall(19 + i, i % 4 < 2 ? 19 : 18, i % 5 === 0 ? 13 : 12)).flat(),
+			coversEars: true,
+			texture: "curly"
+		},
+		space_buns: {
+			back: [],
+			crown: [
+				...CAP,
+				...CENTRE_PART,
+				...[
+					2,
+					3,
+					4,
+					4,
+					4,
+					3,
+					2
+				].flatMap((hw, i) => [span$1(1 + i, -10 - hw, -10 + hw), span$1(1 + i, 10 - hw, 10 + hw)])
+			],
+			front: [
+				...fall(20, 15, 13),
+				...fall(21, 15, 14),
+				...fall(22, 15, 14),
+				...fall(23, 14, 14)
+			],
+			coversEars: false,
+			texture: "smooth"
+		},
+		side_braid: {
+			back: [],
+			crown: [...TALL_CAP, ...SIDE_PART],
+			front: [
+				span$1(20, -15, -13),
+				span$1(21, -15, -14),
+				span$1(22, -14, -14),
+				...Array.from({ length: 11 }, (_, i) => span$1(20 + i, 12, 16)),
+				...Array.from({ length: 6 }, (_, i) => span$1(31 + i, 11, 16)),
+				...Array.from({ length: 8 }, (_, i) => span$1(37 + i, 10, 15)),
+				span$1(45, 11, 14),
+				span$1(46, 11, 13),
+				span$1(47, 12, 13)
+			],
+			coversEars: false,
+			texture: "smooth",
+			fallTexture: "braid"
+		},
+		pompadour: {
+			back: [],
+			crown: [
+				cap(2, 5),
+				cap(3, 8),
+				cap(4, 10),
+				cap(5, 11),
+				cap(6, 12),
+				cap(7, 13),
+				cap(8, 13),
+				...block(9, 15, 14),
+				span$1(16, -14, -10),
+				span$1(16, 10, 14)
+			],
+			front: [
+				...fall(17, 14, 13),
+				...fall(18, 14, 13),
+				...fall(19, 14, 14),
+				...fall(20, 14, 14)
+			],
+			coversEars: false,
+			texture: "smooth"
+		}
+	};
+	function defOf(style) {
+		return HAIR[style] ?? HAIR.short;
+	}
+	function hairCoversEars(style) {
+		return defOf(style).coversEars;
+	}
+	function scaleRows(rows, hwMax) {
+		if (rows.length === 0 || hwMax === REF_HW) return rows;
+		const s = hwMax / REF_HW;
+		const out = [];
+		for (const r of rows) {
+			const a = Math.round(r.a * s);
+			const b = Math.round(r.b * s);
+			if (a <= b) out.push({
+				y: r.y,
+				a,
+				b
+			});
+		}
+		return out;
+	}
+	function hash2$2(x, y) {
+		let h = x * 374761393 + y * 668265263 | 0;
+		h = Math.imul(h ^ h >>> 13, 1274126177);
+		return ((h ^ h >>> 16) >>> 0) / 4294967296;
+	}
+	function paintMass(buf, rows, pal, texture, behind, g) {
+		if (rows.length === 0) return;
+		const set = /* @__PURE__ */ new Set();
+		const key = (x, y) => y << 7 | x & 127;
+		let extent = 1;
+		for (const r of rows) {
+			for (let dx = r.a; dx <= r.b; dx++) set.add(key(CX$3 + dx, r.y));
+			extent = Math.max(extent, Math.abs(r.a), Math.abs(r.b));
+		}
+		const inside = (x, y) => y >= 0 && set.has(key(x, y));
+		const ramp = behind ? [
+			pal.base,
+			pal.shadow,
+			blendColors(pal.shadow, pal.outline, .55),
+			pal.outline
+		] : [
+			pal.highlight,
+			pal.base,
+			pal.shadow,
+			pal.outline
+		];
+		for (const r of rows) for (let dx = r.a; dx <= r.b; dx++) {
+			const x = CX$3 + dx;
+			const y = r.y;
+			let depth = 0;
+			while (depth < 40 && inside(x, y - depth - 1)) depth++;
+			let below = 0;
+			while (below < 40 && inside(x, y + below + 1)) below++;
+			const tall = depth + below + 1;
+			const openRight = !inside(x + 1, y);
+			const openLeft = !inside(x - 1, y);
+			const openDown = below === 0;
+			const faceDown = openDown && g.inside(x, y + 1);
+			const faceSide = dx < 0 && openRight && g.inside(x + 1, y) || dx > 0 && openLeft && g.inside(x - 1, y);
+			let tone = 1;
+			if (texture === "curly") {
+				const c = hash2$2(x >> 1, y + (x >> 1) >> 1);
+				if (c < .3) tone = 2;
+				else if (c > .78 && dx < extent * .3) tone = 0;
+			} else if (texture === "coil") {
+				const c = hash2$2(x, y);
+				if (c < .34) tone = 2;
+				else if (c > .82 && dx < extent * .3 && !behind) tone = 0;
+			} else if (texture === "locs" || texture === "braid") {
+				const col = (x % 3 + 3) % 3;
+				if (depth >= 4 || tall < 8) {
+					if (col === 2) tone = 3;
+					else if (texture === "braid") tone = (y + col) % 2 === 0 ? 2 : 1;
+					else tone = y % 4 === col ? 2 : 1;
+					if (tone === 1 && col === 0 && dx < 0 && !behind && y % 4 === 2) tone = 0;
+				} else if (depth === 2 && dx >= -extent * .7 && dx <= extent * .2 && !behind) tone = 0;
+				else if (col === 2 && depth >= 1) tone = 2;
+			} else if (texture === "rows") {
+				const col = (x % 3 + 3) % 3;
+				tone = col === 0 ? 3 : (y + col) % 2 === 0 ? 2 : 1;
+			} else {
+				const strand = hash2$2(x, 7) < .3;
+				if (texture === "straight" && depth >= 6 && strand) tone = 2;
+				const wide = depth === 2 && dx >= -extent * .75 && dx <= extent * .3;
+				const narrow = depth === 3 && dx >= -extent * .5 && dx <= extent * (texture === "smooth" ? .2 : 0);
+				if (!behind && tall >= 6 && (wide || narrow)) tone = 0;
+			}
+			if (dx > extent * .55 && tone < 2) tone = tone === 0 ? 1 : 2;
+			if (faceDown || faceSide) tone = 2;
+			if (openRight && dx > 0 && !faceSide || openDown && !faceDown) tone = 3;
+			if (openLeft && dx < 0 && !faceSide && y > 12) tone = Math.max(tone, 2);
+			buf.setPixel(x, y, ramp[tone]);
+		}
+		if (!behind) for (const r of rows) for (let dx = r.a; dx <= r.b; dx++) {
+			const x = CX$3 + dx;
+			if (!inside(x, r.y + 1) && g.inside(x, r.y + 1) && g.inside(x, r.y + 2)) buf.setPixel(x, r.y + 1, "#200c08", .2);
+		}
+	}
+	function paintFilm(buf, rows, pal, alpha, g) {
+		for (const r of rows) for (let dx = r.a; dx <= r.b; dx++) {
+			const x = CX$3 + dx;
+			if (!g.inside(x, r.y)) continue;
+			const fade = !g.inside(x, r.y + 1) || !rows.some((o) => o.y === r.y + 1 && dx >= o.a && dx <= o.b);
+			buf.setPixel(x, r.y, pal.shadow, hash2$2(x, r.y) < .12 ? alpha * .55 : fade ? alpha * .6 : alpha);
+		}
+	}
+	/** Back-of-head mass (tails, long fall). Drawn before the face. */
+	function paintHairBack(buf, style, pal, g) {
+		const def = defOf(style);
+		paintMass(buf, scaleRows(def.back, g.hwMax), pal, def.fallTexture ?? def.texture ?? "straight", true, g);
+	}
+	/** Scalp film, then the sides, then the cap on top. */
+	function paintHairFront(buf, style, pal, hatCovers, g) {
+		const def = defOf(style);
+		const texture = def.texture ?? "straight";
+		const tuft = 11;
+		const underHat = (rows) => {
+			const out = [];
+			for (const r of rows) {
+				if (r.y < HAT_LINE) continue;
+				if (r.a <= -11) out.push(span$1(r.y, r.a, Math.min(r.b, -11)));
+				if (r.b >= tuft) out.push(span$1(r.y, Math.max(r.a, tuft), r.b));
+			}
+			return out;
+		};
+		if (def.film) paintFilm(buf, scaleRows(hatCovers ? underHat(def.film.rows) : def.film.rows, g.hwMax), pal, def.film.alpha, g);
+		const crown = hatCovers ? underHat(def.crown) : def.crown;
+		if (def.fallTexture) {
+			paintMass(buf, scaleRows(def.front, g.hwMax), pal, def.fallTexture, false, g);
+			paintMass(buf, scaleRows(crown, g.hwMax), pal, texture, false, g);
+		} else paintMass(buf, scaleRows([...def.front, ...crown], g.hwMax), pal, texture, false, g);
+	}
+	// src/portrait/layers/PortraitFacialHair.ts
+	var CX$2 = 32;
+	var span = (y, a, b) => ({
+		y,
+		a,
+		b
+	});
+	function hash2$1(x, y, seed) {
+		return (x * 374761393 + y * 668265263 + seed & 2147483647) / 2147483647;
+	}
+	/** Jaw half-width on row y; rows just under the chin keep the chin's width. */
+	function jawAt(g, y) {
+		if (y > g.headBottom) return Math.max(1, g.hw(g.headBottom) - (y - g.headBottom));
+		return g.hw(y);
+	}
+	function paintSolid(buf, rows, pal, g, seed) {
+		const set = /* @__PURE__ */ new Set();
+		const key = (x, y) => y << 7 | x & 127;
+		const clipped = [];
+		for (const r of rows) {
+			const j = jawAt(g, r.y);
+			const a = Math.max(r.a, -j);
+			const b = Math.min(r.b, j);
+			if (a > b) continue;
+			clipped.push(span(r.y, a, b));
+			for (let dx = a; dx <= b; dx++) set.add(key(CX$2 + dx, r.y));
+		}
+		const inside = (x, y) => set.has(key(x, y));
+		for (const r of clipped) for (let dx = r.a; dx <= r.b; dx++) {
+			const x = CX$2 + dx;
+			const h = hash2$1(x, r.y, seed);
+			let c = pal.base;
+			if (!inside(x, r.y + 1) || dx > 0 && !inside(x + 1, r.y)) c = pal.shadow;
+			else if (dx > jawAt(g, r.y) * .55) c = pal.shadow;
+			else if (h < .1 && inside(x, r.y - 1)) c = pal.shadow;
+			else if (!inside(x, r.y - 1) && dx < 0 && inside(x, r.y + 2)) c = pal.highlight;
+			buf.setPixel(x, r.y, c);
+		}
+	}
+	function paintFacialHair(buf, type, hair, skin, seed, g, anchors) {
+		const chin = g.headBottom;
+		const mouth = anchors.mouthY;
+		const nose = anchors.noseY;
+		const lipHw = anchors.mouthHw + 1;
+		const solid = (rows) => paintSolid(buf, rows, hair, g, seed);
+		const moustache = (reach) => [
+			span(nose + 1, -reach + 1, -1),
+			span(nose + 1, 1, reach - 1),
+			span(nose + 2, -reach, -1),
+			span(nose + 2, 1, reach),
+			span(nose + 3, -reach, -reach + 2),
+			span(nose + 3, reach - 2, reach)
+		];
+		const chinTuft = (hw) => {
+			const rows = [];
+			for (let y = mouth + 2; y <= chin + 1; y++) {
+				const fromEnd = chin + 1 - y;
+				rows.push(span(y, -Math.min(hw, fromEnd + 2), Math.min(hw, fromEnd + 2)));
+			}
+			return rows;
+		};
+		switch (type) {
+			case "stubble":
+				for (let y = nose + 1; y <= chin; y++) {
+					const j = jawAt(g, y);
+					for (let dx = -j; dx <= j; dx++) {
+						if (y >= mouth - 1 && y <= mouth + 1 && Math.abs(dx) <= lipHw) continue;
+						if (y < mouth - 1 && Math.abs(dx) < j - 3 && Math.abs(dx) > lipHw + 1) continue;
+						const h = hash2$1(CX$2 + dx, y, seed);
+						if (h > .6) continue;
+						buf.setPixel(CX$2 + dx, y, hair.shadow, h < .2 ? .42 : .26);
+					}
+				}
+				return;
+			case "goatee":
+				solid(chinTuft(4));
+				return;
+			case "mustache":
+				solid(moustache(6));
+				return;
+			case "full_beard": {
+				const rows = [];
+				for (let y = anchors.eyeY + 2; y <= chin + 2; y++) {
+					const j = jawAt(g, y);
+					if (y <= nose) rows.push(span(y, -j, -j + 2), span(y, j - 2, j));
+					else if (y >= mouth - 1 && y <= mouth + 1) rows.push(span(y, -j, -lipHw - 1), span(y, lipHw + 1, j));
+					else if (y < mouth - 1) {
+						const inner = Math.max(1, j - 3 - (y - nose) * 3);
+						rows.push(span(y, -j, -inner), span(y, inner, j));
+					} else rows.push(span(y, -j, j));
+				}
+				solid(rows);
+				return;
+			}
+			case "mutton_chops": {
+				const rows = [];
+				for (let y = anchors.eyeY + 1; y <= chin - 2; y++) {
+					const j = jawAt(g, y);
+					const thick = y > nose ? 4 : y > anchors.eyeY + 3 ? 3 : 2;
+					rows.push(span(y, -j, -j + thick - 1), span(y, j - thick + 1, j));
+				}
+				solid(rows);
+				return;
+			}
+			case "soul_patch":
+				solid([
+					span(mouth + 2, -1, 1),
+					span(mouth + 3, -1, 1),
+					span(mouth + 4, 0, 0)
+				]);
+				return;
+			case "van_dyke":
+				solid([...moustache(5), ...chinTuft(2)]);
+				return;
+			case "handlebar":
+				solid([
+					span(nose, -8, -7),
+					span(nose, 7, 8),
+					span(nose + 1, -8, -6),
+					span(nose + 1, 6, 8),
+					span(nose + 2, -7, -1),
+					span(nose + 2, 1, 7),
+					span(nose + 3, -6, -1),
+					span(nose + 3, 1, 6)
+				]);
+				return;
+			case "chinstrap": {
+				const rows = [];
+				for (let y = anchors.eyeY + 2; y <= chin + 1; y++) {
+					const j = jawAt(g, y);
+					if (y >= chin - 1) rows.push(span(y, -j, j));
+					else rows.push(span(y, -j, -j + 1), span(y, j - 1, j));
+				}
+				solid(rows);
+				return;
+			}
+			default: return;
+		}
+	}
+	// src/portrait/layers/PortraitHead.ts
+	var CX$1 = 32;
+	var JAWS = {
+		round: {
+			start: .56,
+			chin: .58,
+			pow: 2.2,
+			cut: 2
+		},
+		square: {
+			start: .62,
+			chin: .7,
+			pow: 2.3,
+			cut: 2
+		},
+		pointed: {
+			start: .44,
+			chin: .36,
+			pow: 1.5,
+			cut: 1
+		},
+		oval: {
+			start: .5,
+			chin: .46,
+			pow: 1.9,
+			cut: 2
+		}
+	};
+	/** Hair styles that leave the scalp showing: the skull is drawn a row taller. */
+	function showsScalp(hairStyle) {
+		return hairStyle === "bald" || hairStyle === "shaved" || hairStyle === "mohawk" || hairStyle === "buzz";
+	}
+	function headGeomOf(template, scalp) {
+		const headWidth = Math.floor(64 * template.widthRatio * .65);
+		const hwMax = Math.max(8, Math.floor(headWidth / 2));
+		const { faceTop, faceHeight } = portraitFaceBox(template.heightRatio);
+		const headBottom = faceTop + faceHeight;
+		const headTop = scalp ? 9 : 10;
+		const domeEnd = faceTop + 3;
+		const jaw = JAWS[template.jawCurve] ?? JAWS.oval;
+		const rows = [];
+		for (let y = headTop; y <= headBottom; y++) {
+			let f;
+			if (y < domeEnd) {
+				const u = (y - headTop) / (domeEnd - headTop);
+				f = .42 + .58 * Math.sqrt(1 - (1 - u) * (1 - u));
+			} else {
+				const t = (y - faceTop) / faceHeight;
+				if (t <= jaw.start) f = 1;
+				else {
+					const v = (t - jaw.start) / (1 - jaw.start);
+					f = 1 - (1 - jaw.chin) * Math.pow(v, jaw.pow);
+				}
+			}
+			let hw = Math.round(hwMax * f);
+			if (y === headBottom) hw = Math.max(2, hw - jaw.cut);
+			rows.push(hw);
+		}
+		const hw = (y) => y < headTop || y > headBottom ? -1 : rows[y - headTop];
+		return {
+			headTop,
+			faceTop,
+			faceHeight,
+			headBottom,
+			hwMax,
+			hw,
+			inside: (x, y) => Math.abs(x - CX$1) <= hw(y)
+		};
+	}
+	function faceAnchorsOf(template, placement) {
+		const { faceTop, faceHeight } = portraitFaceBox(template.heightRatio);
+		return {
+			eyeY: Math.floor(faceTop + faceHeight * placement.eyeY),
+			eyeDx: Math.floor(placement.eyeSpacing / 2),
+			noseY: Math.floor(faceTop + faceHeight * placement.noseY),
+			mouthY: Math.floor(faceTop + faceHeight * placement.mouthY),
+			mouthHw: Math.min(3, Math.max(1, Math.floor(placement.mouthWidth / 2)))
+		};
+	}
+	var TONES = [
+		"highlight",
+		"base",
+		"shadow",
+		"deep"
+	];
+	function skinTone(g, dx, y, lightX, scalp) {
+		const hw = g.hw(y);
+		const nx = hw > 0 ? dx / hw : 0;
+		const t = (y - g.faceTop) / g.faceHeight;
+		const dark = lightX <= 0 ? 1 : -1;
+		const strength = Math.min(1, Math.abs(lightX) / .5);
+		const s = nx * dark;
+		let tone = 1;
+		if (s > .92 - .14 * strength) tone = 2;
+		if (-s > .9 && t > .42) tone = 2;
+		if (y >= g.headBottom - 1) tone = tone === 2 ? 3 : 2;
+		if (tone !== 1) return tone;
+		const hx = -dark * g.hwMax * .3;
+		const hy = scalp ? g.headTop + 3 : g.faceTop + 3;
+		const ex = (dx - hx) / (g.hwMax * .42);
+		const ey = (y - hy) / (scalp ? 2.3 : 1.6);
+		if (ex * ex + ey * ey <= 1) return 0;
+		return 1;
+	}
+	function paintHead(buf, g, skin, scalp, lightX = -.5) {
+		for (let y = g.headTop; y <= g.headBottom; y++) {
+			const hw = g.hw(y);
+			for (let dx = -hw; dx <= hw; dx++) buf.setPixel(CX$1 + dx, y, skin[TONES[skinTone(g, dx, y, lightX, scalp)]]);
+		}
+		const lit = lightX <= 0 ? -1 : 1;
+		const mid = g.faceTop + g.faceHeight * .6;
+		for (let y = g.headTop - 1; y <= g.headBottom + 1; y++) for (let x = CX$1 - g.hwMax - 1; x <= CX$1 + g.hwMax + 1; x++) {
+			if (g.inside(x, y)) continue;
+			if (!(g.inside(x - 1, y) || g.inside(x + 1, y) || g.inside(x, y - 1) || g.inside(x, y + 1))) continue;
+			const soft = (x - CX$1) * lit > 0 && y < mid;
+			buf.setPixel(x, y, soft ? skin.deep : skin.outline);
+		}
+	}
+	/**
+	* Lines of an older face: a crease from each side of the nose toward the
+	* mouth, a fold under each eye, crow's feet and two short lines on the brow.
+	* All in the skin shadow tone, and clear of the eye beds and the mouth.
+	*/
+	function paintAgeLines(buf, g, a, skin) {
+		for (const side of [-1, 1]) {
+			const ex = CX$1 + side * a.eyeDx;
+			buf.fillRect(ex - 1, a.eyeY + 3, 3, 1, skin.shadow);
+			if (g.inside(ex + side * 4, a.eyeY + 1)) buf.setPixel(ex + side * 4, a.eyeY + 1, skin.shadow);
+			for (let i = 0; i < 3; i++) buf.setPixel(CX$1 + side * (3 + (i > 0 ? 1 : 0)), a.noseY + i, skin.shadow);
+		}
+		buf.fillRect(27, a.eyeY - 6, 4, 1, skin.shadow);
+		buf.fillRect(33, a.eyeY - 6, 5, 1, skin.shadow);
+	}
+	/** Freckles across the nose and cheeks, a mole on the cheek, or a beauty mark by the mouth. */
+	function paintSkinMark(buf, mark, g, a, skin, seed) {
+		if (mark === "freckles") {
+			const dot = blendColors(skin.shadow, "#a05a32", .45);
+			for (let y = a.eyeY + 3; y <= a.noseY; y++) for (let dx = -a.eyeDx - 3; dx <= a.eyeDx + 3; dx++) {
+				if (Math.abs(dx) < 2 || !g.inside(CX$1 + dx + (dx < 0 ? -1 : 1), y)) continue;
+				if ((dx * 374761393 + y * 668265263 + seed & 2147483647) / 2147483647 < .3) buf.setPixel(CX$1 + dx, y, dot);
+			}
+		} else if (mark === "mole") {
+			const side = seed % 2 ? 1 : -1;
+			buf.setPixel(CX$1 + side * (a.eyeDx + 1), a.noseY + 1, skin.outline);
+		} else if (mark === "beauty_mark") {
+			const side = seed % 2 ? -1 : 1;
+			buf.setPixel(CX$1 + side * (a.mouthHw + 2), a.mouthY - 1, skin.outline);
+		}
+	}
+	/** Ears hang from the eye line to the nose, just outside the cheeks. */
+	function paintEars(buf, g, skin, eyeY) {
+		const top = eyeY;
+		for (const side of [-1, 1]) {
+			const fill = side < 0 ? skin.base : skin.shadow;
+			const fold = side < 0 ? skin.shadow : skin.deep;
+			const x1 = CX$1 + side * (g.hw(top + 2) + 1);
+			const x2 = x1 + side;
+			const x3 = x2 + side;
+			for (let i = 0; i < 5; i++) {
+				const y = top + i;
+				buf.setPixel(x1, y, i === 1 || i === 2 ? fold : fill);
+				if (i < 4) buf.setPixel(x2, y, fill);
+				else buf.setPixel(x2, y, skin.outline);
+				if (i >= 1 && i <= 3) buf.setPixel(x3, y, skin.outline);
+			}
+			buf.setPixel(x1, top - 1, skin.outline);
+			buf.setPixel(x2, top - 1, skin.outline);
+			buf.setPixel(x1, top + 5, skin.outline);
+		}
+	}
+	/** Where an earring hangs: under the lobe of the ear on the image left. */
+	function earLobeOf(g, eyeY) {
+		return {
+			x: CX$1 - (g.hw(eyeY + 2) + 2),
+			y: eyeY + 5
+		};
+	}
+	/** Neck column with the chin's cast shadow falling down and to the right. */
+	function paintNeck(buf, g, skin) {
+		const top = g.headBottom - 3;
+		const bottom = 49;
+		for (let y = top; y <= bottom; y++) {
+			const t = (y - top) / (bottom - top);
+			const hw = Math.round(6 + 2 * t * t);
+			for (let dx = -hw; dx <= hw; dx++) {
+				const castEdge = g.headBottom + 2 + (dx + hw) / 4;
+				const cast = y <= castEdge;
+				const side = dx > hw - 4;
+				let c = skin.base;
+				if (cast && side) c = skin.deep;
+				else if (cast || side) c = skin.shadow;
+				if (Math.abs(dx) === hw) c = dx > 0 ? skin.outline : skin.deep;
+				buf.setPixel(CX$1 + dx, y, c);
+			}
+		}
+	}
+	function browColorOf(hair, skin) {
+		return darkenColor(blendColors(hair.shadow, skin.deep, .5), .18);
+	}
+	/** One 5px brow over the eye at (cx, eyeY). `inner` is +1 when the nose is to the right. */
+	function paintBrow(buf, cx, eyeY, inner, shape, color) {
+		const y = eyeY - 3;
+		for (let i = -2; i <= 2; i++) {
+			const k = i * inner;
+			let dy = 0;
+			if (shape === "raised") dy = -1;
+			else if (shape === "furrowed") dy = k >= 1 ? 1 : k <= -2 ? -1 : 0;
+			else if (shape === "sad") dy = k >= 1 ? -1 : k <= -2 ? 1 : 0;
+			buf.setPixel(cx + i, y + dy, color);
+		}
+	}
+	/** The nose is drawn by its shadows: the far side of the bridge and the underside. */
+	function paintNose(buf, type, noseY, skin) {
+		const cx = CX$1;
+		switch (type) {
+			case "small":
+				buf.fillRect(cx, noseY, 2, 1, skin.shadow);
+				buf.setPixel(cx, noseY - 1, skin.highlight);
+				break;
+			case "wide":
+				buf.fillRect(30, noseY, 5, 1, skin.shadow);
+				buf.setPixel(30, noseY, skin.deep);
+				buf.setPixel(34, noseY, skin.deep);
+				buf.setPixel(34, noseY - 1, skin.shadow);
+				buf.setPixel(cx, noseY - 1, skin.highlight);
+				break;
+			case "pointed":
+				buf.fillRect(33, noseY - 3, 1, 3, skin.shadow);
+				buf.fillRect(cx, noseY, 2, 1, skin.deep);
+				buf.setPixel(cx, noseY - 1, skin.highlight);
+				break;
+			case "flat":
+				buf.fillRect(30, noseY, 4, 1, skin.shadow);
+				buf.setPixel(34, noseY, skin.deep);
+				break;
+			default:
+				buf.fillRect(33, noseY - 2, 1, 2, skin.shadow);
+				buf.fillRect(31, noseY, 3, 1, skin.shadow);
+				buf.setPixel(33, noseY, skin.deep);
+				buf.setPixel(cx, noseY - 1, skin.highlight);
+		}
+	}
+	/** Closed mouth: a lip line, a tinted lower lip and the dip under it. */
+	function paintMouthClosed(buf, mouthY, hw, skin, gender, shape) {
+		const cx = CX$1;
+		const line = darkenColor(blendColors(skin.deep, "#6a2028", .4), .12);
+		const lip = blendColors(skin.base, "#c85060", gender === "female" ? .42 : .16);
+		if (shape === "neutral") buf.fillRect(cx - hw, mouthY, hw * 2 + 1, 1, line);
+		else {
+			const corner = shape === "smile" ? -1 : 1;
+			buf.setPixel(cx - hw, mouthY + corner, line);
+			buf.setPixel(cx + hw, mouthY + corner, line);
+			buf.fillRect(cx - hw + 1, mouthY, Math.max(1, hw * 2 - 1), 1, line);
+		}
+		if (hw >= 2) {
+			buf.fillRect(cx - hw + 1, mouthY + 1, hw * 2 - 1, 1, lip);
+			buf.fillRect(31, mouthY + 2, 3, 1, skin.shadow);
+		}
+	}
+	// src/portrait/layers/PortraitAccessories.ts
+	var CX = 32;
+	/** A 7x5 lens frame with cut corners around the eye at (ex, ey). */
+	function lensFrame(buf, ex, ey, frame, fill, fillAlpha = 1) {
+		if (fill) {
+			buf.fillRect(ex - 2, ey - 2, 5, 5, fill, fillAlpha);
+			buf.fillRect(ex - 3, ey - 1, 7, 3, fill, fillAlpha);
+		}
+		buf.fillRect(ex - 2, ey - 2, 5, 1, frame);
+		buf.fillRect(ex - 2, ey + 2, 5, 1, frame);
+		buf.fillRect(ex - 3, ey - 1, 1, 3, frame);
+		buf.fillRect(ex + 3, ey - 1, 1, 3, frame);
+	}
+	/** Bridge between the lenses and the arms out to the temples. */
+	function bridgeAndArms(buf, c, y, color) {
+		const { eyeDx } = c.anchors;
+		const edge = c.g.hw(y) + 1;
+		buf.fillRect(CX - eyeDx + 4, y, eyeDx * 2 - 7, 1, color);
+		buf.fillRect(CX - edge, y, edge - eyeDx - 3, 1, color);
+		buf.fillRect(CX + eyeDx + 4, y, edge - eyeDx - 3, 1, color);
+	}
+	function paintAccessory(buf, accessory, c) {
+		const { eyeY, eyeDx, noseY, mouthY } = c.anchors;
+		const exL = CX - eyeDx;
+		const exR = CX + eyeDx;
+		const hwEye = c.g.hw(eyeY);
+		switch (accessory) {
+			case "glasses": {
+				const frame = "#26262e";
+				for (const ex of [exL, exR]) {
+					lensFrame(buf, ex, eyeY, frame, "#c8e0f0", .14);
+					buf.setPixel(ex - 2, eyeY - 1, "#ffffff", .55);
+				}
+				bridgeAndArms(buf, c, eyeY - 1, frame);
+				break;
+			}
+			case "shades": {
+				const frame = "#0c0c12";
+				for (const ex of [exL, exR]) {
+					lensFrame(buf, ex, eyeY, frame, "#181820");
+					buf.setPixel(ex - 2, eyeY - 1, "#6a7890");
+					buf.setPixel(ex - 1, eyeY, "#3c4658");
+				}
+				bridgeAndArms(buf, c, eyeY - 1, frame);
+				break;
+			}
+			case "visor": {
+				const w = hwEye + 1;
+				buf.fillRect(CX - w, eyeY - 3, w * 2 + 1, 6, "#003344");
+				buf.fillRect(CX - w, eyeY - 3, w * 2 + 1, 1, "#00aacc");
+				buf.fillRect(CX - w, eyeY + 2, w * 2 + 1, 1, "#001c28");
+				for (let dx = -w + 1; dx <= w - 1; dx += 2) buf.setPixel(CX + dx, eyeY, "#004a5c");
+				buf.fillRect(CX - w + 2, eyeY - 2, 4, 1, "#40d8f0");
+				buf.setPixel(CX - w + 2, eyeY - 1, "#40d8f0");
+				break;
+			}
+			case "goggles": {
+				const w = hwEye + 1;
+				buf.fillRect(CX - w, eyeY - 1, w * 2 + 1, 2, "#2a2420");
+				for (const ex of [exL, exR]) {
+					lensFrame(buf, ex, eyeY, "#5a4630", "#40a0b0");
+					buf.fillRect(ex - 2, eyeY + 1, 5, 1, "#2c7c8c");
+					buf.setPixel(ex - 2, eyeY - 1, "#c0f0f8");
+					buf.setPixel(ex - 1, eyeY - 1, "#80d0e0");
+				}
+				buf.fillRect(CX - eyeDx + 4, eyeY, eyeDx * 2 - 7, 1, "#5a4630");
+				break;
+			}
+			case "eyepatch":
+			case "eyepatch_right": {
+				const ex = accessory === "eyepatch" ? exL : exR;
+				const w = c.g.hw(eyeY - 2) + 1;
+				buf.fillRect(CX - w, eyeY - 2, w * 2 + 1, 1, "#2a2a30");
+				buf.fillRect(ex - 2, eyeY - 2, 5, 5, "#16161a");
+				buf.fillRect(ex - 3, eyeY - 1, 7, 3, "#16161a");
+				buf.fillRect(ex - 2, eyeY - 2, 4, 1, "#34343c");
+				buf.setPixel(ex - 3, eyeY - 1, "#34343c");
+				break;
+			}
+			case "earring":
+				if (c.earsHidden) break;
+				buf.setPixel(c.lobe.x, c.lobe.y, "#e8c060");
+				buf.setPixel(c.lobe.x, c.lobe.y + 1, "#d8a840");
+				buf.setPixel(c.lobe.x, c.lobe.y + 2, "#a08030");
+				break;
+			case "scar": {
+				const left = c.scarSide === "left";
+				const x0 = CX + (left ? -(eyeDx + 3) : eyeDx + 3);
+				const cut = blendColors(c.skin.deep, "#a04848", .5);
+				for (let i = 0; i < 6; i++) {
+					const x = x0 + (left ? i : -i) * .5;
+					buf.setPixel(Math.round(x), eyeY + 2 + i, cut);
+				}
+				buf.setPixel(x0 + (left ? -1 : 1), eyeY + 3, c.skin.highlight);
+				break;
+			}
+			case "cybernetic": {
+				const x = CX + hwEye - 2;
+				buf.fillRect(x, eyeY - 4, 3, 8, "#5a5f68");
+				buf.fillRect(x, eyeY - 4, 1, 8, "#808892");
+				buf.fillRect(x + 2, eyeY - 4, 1, 8, "#3a3e46");
+				buf.setPixel(x + 1, eyeY - 2, "#00e0e0");
+				buf.setPixel(x + 1, eyeY + 1, "#00e0e0");
+				break;
+			}
+			case "mask": {
+				const metal = "#5a626c";
+				const dark = "#3a4048";
+				const light = "#7a828c";
+				const top = noseY - 1;
+				const bottom = c.g.headBottom;
+				for (let y = top; y <= bottom; y++) {
+					const hw = Math.min(7, Math.max(2, c.g.hw(y) - 1));
+					buf.fillRect(CX - hw, y, hw * 2 + 1, 1, y === top ? light : y === bottom ? dark : metal);
+					if (y > top) buf.setPixel(CX + hw, y, dark);
+				}
+				buf.fillRect(30, noseY + 2, 5, 4, dark);
+				buf.setPixel(31, noseY + 3, light);
+				buf.setPixel(33, noseY + 3, light);
+				const edge = c.g.hw(noseY) + 1;
+				buf.fillRect(CX - edge, noseY, edge - 7, 1, dark);
+				buf.fillRect(40, noseY, edge - 7, 1, dark);
+				break;
+			}
+			case "monocle": {
+				const gold = "#c8a040";
+				lensFrame(buf, exR, eyeY, gold, "#a0d0e8", .25);
+				buf.setPixel(exR - 2, eyeY - 1, "#ffffff", .6);
+				for (let i = 0; i < 7; i++) buf.setPixel(exR + 3 + (i > 3 ? 1 : 0), eyeY + 2 + i, i % 2 ? "#8a6820" : gold);
+				break;
+			}
+			case "cigar": {
+				const x0 = 34;
+				buf.fillRect(x0, mouthY, 9, 2, "#8a5830");
+				buf.fillRect(x0, mouthY + 1, 9, 1, "#5c3418");
+				buf.fillRect(40, mouthY, 1, 2, "#d8b048");
+				buf.fillRect(43, mouthY, 1, 2, "#f08030");
+				buf.setPixel(44, mouthY, "#f8d060");
+				buf.setPixel(45, mouthY - 2, "#9098a0", .7);
+				buf.setPixel(46, mouthY - 4, "#b0b8c0", .5);
+				buf.setPixel(45, mouthY - 6, "#c8d0d8", .35);
+				break;
+			}
+			case "necklace": {
+				const y = c.g.headBottom + 4;
+				const gold = "#d8b050";
+				const shade = "#8a6820";
+				for (let dx = -6; dx <= 6; dx++) {
+					const drop = Math.abs(dx) < 2 ? 3 : Math.abs(dx) < 4 ? 2 : Math.abs(dx) < 6 ? 1 : 0;
+					buf.setPixel(CX + dx, y + drop, Math.abs(dx) % 2 ? shade : gold);
+				}
+				buf.fillRect(31, y + 4, 3, 2, gold);
+				buf.setPixel(CX, y + 6, gold);
+				buf.setPixel(CX, y + 5, shade);
+				break;
+			}
+			case "nose_ring": {
+				const metal = "#d8b050";
+				buf.setPixel(33, noseY + 1, metal);
+				buf.setPixel(34, noseY + 1, "#8a6820");
+				buf.setPixel(34, noseY, metal);
+				break;
+			}
+		}
+	}
+	// src/portrait/layers/PortraitEyes.ts
+	var LID = "#20202a";
+	var EYE_SHAPES = [
+		"round",
+		"large",
+		"narrow",
+		"almond",
+		"small"
+	];
+	function eyeShapeOf(v) {
+		return EYE_SHAPES.includes(v ?? "") ? v : "round";
+	}
+	/** Rows the brow sits above the eye line: a tall eye pushes it up one. */
+	function browLiftOf(shape) {
+		return eyeShapeOf(shape) === "large" ? 1 : 0;
+	}
+	function clampi(v, lo, hi) {
+		return Math.max(lo, Math.min(hi, v));
+	}
+	/** The white, toned down a step so it does not glow against dark skin. */
+	function scleraOf(pal, shade) {
+		const s = pal.sclera ?? "#e8e0d8";
+		if (s === "#102020") return s;
+		return darkenColor(s, shade);
+	}
+	function gazeXOf(gazeX) {
+		return clampi(Math.round(gazeX), -1, 1);
+	}
+	/** Lid plus the whites. The iris is painted on top (its own layer when animated). */
+	function paintEyeSocket(buf, cx, cy, pal, shape = "round", inner = 1) {
+		const white = scleraOf(pal, .1);
+		const dim = scleraOf(pal, .28);
+		switch (eyeShapeOf(shape)) {
+			case "large":
+				buf.fillRect(cx - 2, cy - 2, 5, 1, LID);
+				buf.fillRect(cx - 2, cy - 1, 5, 2, white);
+				buf.fillRect(cx - 1, cy + 1, 3, 1, dim);
+				break;
+			case "narrow":
+				buf.fillRect(cx - 2, cy, 5, 1, LID);
+				buf.fillRect(cx - 2, cy + 1, 5, 1, white);
+				break;
+			case "almond":
+				buf.fillRect(cx - 2, cy, 5, 1, LID);
+				buf.setPixel(cx - 2 * inner, cy - 1, LID);
+				buf.fillRect(cx - 2, cy + 1, 5, 1, white);
+				buf.setPixel(cx + 2 * inner, cy + 1, LID);
+				break;
+			case "small":
+				buf.fillRect(cx - 1, cy - 1, 3, 1, LID);
+				buf.fillRect(cx - 1, cy, 3, 1, white);
+				break;
+			default:
+				buf.fillRect(cx - 2, cy - 1, 5, 1, LID);
+				buf.fillRect(cx - 2, cy, 5, 1, white);
+				buf.fillRect(cx - 1, cy + 1, 3, 1, dim);
+		}
+	}
+	/** Iris, pupil and catchlight, shifted one pixel either way for gaze. */
+	function paintEyeIris(buf, cx, cy, pal, gazeX, _gazeY, shape = "round", inner = 1) {
+		const gx = gazeXOf(gazeX);
+		const x0 = cx - 1 + gx;
+		const shade = darkenColor(pal.iris, .25);
+		switch (eyeShapeOf(shape)) {
+			case "large":
+				buf.fillRect(x0, cy - 1, 3, 3, pal.iris);
+				buf.fillRect(x0 + 1, cy - 1, 1, 2, pal.pupil);
+				buf.fillRect(x0, cy + 1, 3, 1, shade);
+				buf.setPixel(x0, cy - 1, pal.highlight);
+				break;
+			case "narrow":
+				buf.fillRect(x0, cy + 1, 3, 1, pal.iris);
+				buf.setPixel(x0 + 1, cy + 1, pal.pupil);
+				buf.setPixel(x0, cy + 1, pal.highlight);
+				break;
+			case "almond":
+				for (let i = 0; i < 3; i++) {
+					const x = x0 + i;
+					if (x === cx + 2 * inner) continue;
+					buf.setPixel(x, cy + 1, i === 1 ? pal.pupil : pal.iris);
+				}
+				if (x0 !== cx + 2 * inner) buf.setPixel(x0, cy + 1, pal.highlight);
+				break;
+			case "small":
+				buf.setPixel(cx + gx, cy, pal.pupil);
+				if (gx === 0) buf.setPixel(cx - 1, cy, pal.iris);
+				break;
+			default:
+				buf.fillRect(x0, cy, 3, 2, pal.iris);
+				buf.fillRect(x0 + 1, cy, 1, 2, pal.pupil);
+				buf.setPixel(x0 + 2, cy + 1, shade);
+				buf.setPixel(x0, cy, pal.highlight);
+		}
+	}
+	/** Static portrait: socket + iris in one pass. */
+	function paintEye(buf, cx, cy, pal, gazeX = 0, gazeY = 0, shape = "round", inner = 1) {
+		paintEyeSocket(buf, cx, cy, pal, shape, inner);
+		paintEyeIris(buf, cx, cy, pal, gazeX, gazeY, shape, inner);
+	}
+	/**
+	* Blink over the eye bed. Closed = skin with the lash line on the eye's
+	* bottom row. Half = the lid dropped one row over the top of the eye.
+	* down: the eye looks down (a script, a console): at half way the pupil shows
+	* under the lowered lid. An eye one row tall has no half way, so its lid closes.
+	*/
+	function paintEyeBlink(buf, cx, cy, pal, skin, blinkProgress, shape = "round", inner = 1, down = false) {
+		const s = eyeShapeOf(shape);
+		if (blinkProgress <= .35) {
+			paintEyeSocket(buf, cx, cy, pal, s, inner);
+			return;
+		}
+		const hw = s === "small" ? 1 : 2;
+		const bottom = s === "small" ? cy : cy + 1;
+		const lidRow = s === "large" ? cy - 2 : s === "narrow" || s === "almond" ? cy : cy - 1;
+		if (blinkProgress >= .85 || bottom - lidRow < 2) {
+			buf.fillRect(cx - 2, cy - 2, 5, 4, skin.base);
+			buf.fillRect(cx - hw, bottom, hw * 2 + 1, 1, LID);
+			return;
+		}
+		const half = lidRow + (s === "large" ? 2 : 1);
+		buf.fillRect(cx - 2, cy - 2, 5, half - (cy - 2), skin.base);
+		buf.fillRect(cx - hw, half, hw * 2 + 1, 1, LID);
+		buf.fillRect(cx - 1, half + 1, 3, bottom - half, scleraOf(pal, .28));
+		if (down) buf.setPixel(cx, bottom, pal.pupil);
+	}
+	// src/portrait/layers/PortraitBackgrounds.ts
+	/** The space scene names (SPACE_CONFIG); the active list is Object.keys(getAvatarConfig().scenes). */
+	var SCENE_BACKGROUNDS = Object.keys(SPACE_CONFIG.scenes);
+	/** Seed-stable scene pick used when no backgroundType is passed. */
+	function defaultBackgroundFor(seed, job) {
+		const cfg = getAvatarConfig();
+		const rng = new SeededRNG(seed ^ 1540483477 || 1);
+		const pool = job && Object.prototype.hasOwnProperty.call(cfg.jobs, job) && cfg.jobs[job].backgrounds || cfg.civilian.backgrounds;
+		return rng.pick(pool) ?? "nebula";
+	}
+	function paintPortraitBackground(buf, type, seed, solidColor, factionArchetype) {
+		switch (type) {
+			case "none": return;
+			case "solid":
+				fill(buf, solidColor || "#1a2030");
+				break;
+			case "gradient":
+				paintGradient(buf, solidColor);
+				break;
+			case "blur":
+				paintBlur(buf, seed);
+				break;
+			default: {
+				const scenes = getAvatarConfig().scenes;
+				const scene = Object.prototype.hasOwnProperty.call(scenes, type) ? scenes[type] : void 0;
+				if (scene) scene(buf, seed);
+				else paintBlur(buf, seed);
+				break;
+			}
+		}
+		if (factionArchetype && type !== "none" && type !== "solid") dressFactionBackdrop(buf, factionArchetype, seed);
+	}
+	// src/portrait/CharacterPortraitGenerator.ts
+	/**
+	* CharacterPortraitGenerator - Procedural pixel-art character portrait generation
+	*
+	* Generates deterministic character portraits using seeded RNG and canvas-based
+	* pixel-by-pixel rendering. Follows the same patterns as PlanetscapeGenerator
+	* and PlanetSphereGenerator.
+	*
+	* Features:
+	* - 64x64 native resolution with NEAREST filter upscaling
+	* - Seeded deterministic generation (same seed = same portrait)
+	* - Layer-based composition (background, body, face, hair, accessories)
+	* - Job-based styling (different accessories/clothing per NPC job)
+	*/
+	var CharacterPortraitGenerator = class CharacterPortraitGenerator {
+		constructor(seed) {
+			this.seed = seed;
+			this.rng = new SeededRNG(seed);
+		}
+		/**
+		* Generate the portrait as a canvas
+		*/
+		generateCanvas(params, expressionState) {
+			this.rng = new SeededRNG(this.seed);
+			const buf = new PixelBuffer(64, 64);
+			const derived = this.deriveAppearance(params);
+			this.renderBackground(buf, params);
+			this.renderBackHair(buf, derived);
+			this.renderNeck(buf, derived);
+			this.renderBody(buf, derived);
+			this.renderFace(buf, derived);
+			this.renderEars(buf, derived);
+			if (expressionState) this.renderFacialFeaturesWithExpression(buf, derived, expressionState);
+			else this.renderFacialFeatures(buf, derived);
+			this.renderFacialHair(buf, derived);
+			if (params.damage) paintPortraitDamage(buf, params.damage, damageGeomOf(derived));
+			this.renderFrontHair(buf, derived);
+			this.renderHeadwear(buf, derived);
+			this.renderAccessories(buf, derived);
+			return buf.toCanvas();
+		}
+		/**
+		* Render facial features with expression support
+		*/
+		renderFacialFeaturesWithExpression(buf, derived, expressionState) {
+			const placement = derived.featurePlacement;
+			const template = derived.faceTemplate;
+			const { faceTop, faceHeight } = portraitFaceBox(template.heightRatio);
+			const eyeY = Math.floor(faceTop + faceHeight * placement.eyeY);
+			this.renderEyes(buf, derived, eyeY, placement.eyeSpacing);
+			this.renderEyebrowsWithExpression(buf, derived, eyeY, placement.eyeSpacing, expressionState.eyebrows);
+			const noseY = Math.floor(faceTop + faceHeight * placement.noseY);
+			this.renderNose(buf, derived, noseY);
+			const mouthY = Math.floor(faceTop + faceHeight * placement.mouthY);
+			this.renderMouthWithExpression(buf, derived, mouthY, placement.mouthWidth, expressionState.mouth, expressionState.mouthOpenProgress);
+		}
+		/**
+		* Generate a random name based on seed and gender
+		*/
+		generateName(gender) {
+			const rng = new SeededRNG(this.seed + 12345);
+			const g = gender || (rng.chance(.5) ? "male" : "female");
+			const names = getAvatarConfig().names;
+			const firstNames = names ? g === "male" ? names.male : names.female : g === "male" ? PortraitTemplatesData.FIRST_NAMES_MALE : PortraitTemplatesData.FIRST_NAMES_FEMALE;
+			return `${rng.pick(firstNames) || "Unknown"} ${rng.pick(names ? names.last : PortraitTemplatesData.LAST_NAMES) || "Spacer"}`;
+		}
+		/**
+		* Get the derived appearance without rendering
+		*/
+		getAppearance(params) {
+			this.rng = new SeededRNG(this.seed);
+			return this.deriveAppearance(params);
+		}
+		/**
+		* a thin delegate to the canonical resolver. The whole
+		* appearance roll (verbatim RNG order) lives in `resolveIdentity`; this
+		* method only maps the resolved record into the render-facing
+		* DerivedAppearance (palette objects + face template lookup).
+		*/
+		deriveAppearance(params) {
+			const resolved = resolveIdentity(params.seed ?? this.seed, {
+				job: params.job,
+				gender: params.gender,
+				skinTone: params.skinTone,
+				hairColor: params.hairColor,
+				eyeColor: params.eyeColor,
+				faceShape: params.faceShape,
+				eyeShape: params.eyeShape,
+				age: params.age,
+				skinMark: params.skinMark,
+				noseType: params.noseType,
+				faceWidthJitter: params.faceWidthJitter,
+				faceHeightJitter: params.faceHeightJitter,
+				hairStyle: params.hairStyle,
+				facialHair: params.facialHair,
+				headwear: params.headwear,
+				clothing: params.clothing,
+				clothingColor: params.clothingColor,
+				accessories: params.accessories,
+				factionArchetype: params.factionArchetype
+			});
+			const jawCurve = resolved.detail.faceShape;
+			const faceTemplate = { ...PortraitTemplatesData.FACE_TEMPLATES[jawCurve] };
+			const featurePlacement = { ...PortraitTemplatesData.FEATURE_PLACEMENTS[jawCurve] };
+			faceTemplate.widthRatio += resolved.detail.faceWidthJitter;
+			faceTemplate.heightRatio += resolved.detail.faceHeightJitter;
+			const skinPalette = PortraitPalettesData.SKIN_PALETTES[resolved.skinTone] || PortraitPalettesData.SKIN_PALETTES.medium;
+			const hairPalette = PortraitPalettesData.HAIR_PALETTES[resolved.hairColor] || PortraitPalettesData.HAIR_PALETTES.brown;
+			const eyePalette = PortraitPalettesData.EYE_PALETTES[resolved.eyeColor] || PortraitPalettesData.EYE_PALETTES.brown;
+			const clothingPalette = PortraitPalettesData.CLOTHING_PALETTES[resolved.clothingColor] || PortraitPalettesData.CLOTHING_PALETTES.neutral;
+			return {
+				gender: resolved.gender,
+				faceTemplate,
+				featurePlacement,
+				faceShapeKey: jawCurve,
+				skinPalette,
+				hairPalette,
+				eyePalette,
+				clothingPalette,
+				skinToneKey: resolved.skinTone,
+				hairColorKey: resolved.hairColor,
+				eyeColorKey: resolved.eyeColor,
+				hairStyle: resolved.hairStyle,
+				facialHair: resolved.facialHair,
+				noseType: resolved.detail.noseType,
+				eyeShape: resolved.detail.eyeShape,
+				age: resolved.detail.age,
+				skinMark: resolved.detail.skinMark,
+				headwear: resolved.headwear,
+				clothing: resolved.clothing,
+				accessories: resolved.accessories,
+				hasEarring: resolved.accessories.includes("earring"),
+				hasScar: resolved.detail.hasScar,
+				scarSide: resolved.detail.scarSide,
+				factionArchetype: params.factionArchetype ?? resolved.factionArchetype
+			};
+		}
+		renderBackground(buf, params) {
+			paintPortraitBackground(buf, params.backgroundType ?? defaultBackgroundFor(this.seed, params.job), this.seed, params.backgroundColor, params.factionArchetype);
+		}
+		/**
+		* the garment bust is now the imperative
+		* `paintBust` painter (walker family idiom + gender builds), not JSON row
+		* templates. The generator only supplies the resolved palette/skin/gender.
+		*/
+		renderBody(buf, derived) {
+			paintBust(buf, {
+				clothing: derived.clothing,
+				clothingPalette: derived.clothingPalette,
+				skinPalette: derived.skinPalette,
+				gender: derived.gender,
+				factionArchetype: derived.factionArchetype
+			});
+		}
+		renderNeck(buf, derived) {
+			paintNeck(buf, this.headGeom(derived), derived.skinPalette);
+		}
+		renderFace(buf, derived) {
+			this.paintHead(buf, derived);
+		}
+		/** The scalp shows (bald, buzzed...) unless a covering hides the whole head of hair. */
+		scalp(derived) {
+			return showsScalp(derived.hairStyle) && !headwearHidesHair(derived.headwear);
+		}
+		/** Head geometry for this face: every painter fits to this silhouette. */
+		headGeom(derived) {
+			return headGeomOf(derived.faceTemplate, this.scalp(derived));
+		}
+		anchors(derived) {
+			return faceAnchorsOf(derived.faceTemplate, derived.featurePlacement);
+		}
+		/** Cel head fill + outline (shared by the static and animated paths). */
+		paintHead(buf, derived, lightX = DEFAULT_LIGHT_DIRECTION.x) {
+			const g = this.headGeom(derived);
+			paintHead(buf, g, derived.skinPalette, this.scalp(derived), lightX);
+			if (derived.age === "older") paintAgeLines(buf, g, this.anchors(derived), derived.skinPalette);
+			if (derived.skinMark !== "none") paintSkinMark(buf, derived.skinMark, g, this.anchors(derived), derived.skinPalette, this.seed);
+		}
+		renderEars(buf, derived) {
+			if (hairCoversEars(derived.hairStyle) && !headwearHidesHair(derived.headwear)) return;
+			paintEars(buf, this.headGeom(derived), derived.skinPalette, this.anchors(derived).eyeY);
+		}
+		renderFacialFeatures(buf, derived) {
+			const placement = derived.featurePlacement;
+			const template = derived.faceTemplate;
+			const { faceTop, faceHeight } = portraitFaceBox(template.heightRatio);
+			const eyeY = Math.floor(faceTop + faceHeight * placement.eyeY);
+			this.renderEyes(buf, derived, eyeY, placement.eyeSpacing);
+			this.renderEyebrows(buf, derived, eyeY, placement.eyeSpacing);
+			const noseY = Math.floor(faceTop + faceHeight * placement.noseY);
+			this.renderNose(buf, derived, noseY);
+			const mouthY = Math.floor(faceTop + faceHeight * placement.mouthY);
+			this.renderMouth(buf, derived, mouthY, placement.mouthWidth);
+		}
+		renderEyes(buf, derived, eyeY, spacing) {
+			const eyePalette = derived.eyePalette;
+			const halfSpacing = Math.floor(spacing / 2);
+			this.renderEye(buf, 32 - halfSpacing, eyeY, eyePalette, false, 0, 0, derived.eyeShape);
+			this.renderEye(buf, 32 + halfSpacing, eyeY, eyePalette, true, 0, 0, derived.eyeShape);
+		}
+		renderEye(buf, cx, cy, palette, isRight, irisOffsetX = 0, irisOffsetY = 0, shape = "round") {
+			paintEye(buf, cx, cy, palette, irisOffsetX, irisOffsetY, shape, isRight ? -1 : 1);
+		}
+		renderEyebrows(buf, derived, eyeY, spacing) {
+			this.renderEyebrowsWithExpression(buf, derived, eyeY, spacing, "neutral");
+		}
+		/** Brows in the hair colour, one 5px stroke each, bent by the expression. */
+		renderEyebrowsWithExpression(buf, derived, eyeY, spacing, expression) {
+			const color = browColorOf(derived.hairPalette, derived.skinPalette);
+			const half = Math.floor(spacing / 2);
+			const shape = expression === "one_raised" ? "neutral" : expression;
+			const browY = eyeY - browLiftOf(derived.eyeShape);
+			paintBrow(buf, 32 - half, browY, 1, expression === "one_raised" ? "raised" : shape, color);
+			paintBrow(buf, 32 + half, browY, -1, shape, color);
+		}
+		renderNose(buf, derived, noseY) {
+			paintNose(buf, derived.noseType, noseY, derived.skinPalette);
+		}
+		renderMouth(buf, derived, mouthY, width) {
+			paintMouthClosed(buf, mouthY, Math.min(3, Math.max(1, Math.floor(width / 2))), derived.skinPalette, derived.gender, "neutral");
+		}
+		/**
+		/**
+		* Render mouth with expression and breathing animation.
+		* Base shapes stay walker-chunky (short deep lines); open-mouth visemes
+		* still get a dark gap for speech without painting full doll lips.
+		*/
+		renderMouthWithExpression(buf, derived, mouthY, width, expression, openProgress) {
+			const palette = derived.skinPalette;
+			const halfWidth = Math.min(3, Math.max(1, Math.floor(width / 2)));
+			paintMouthClosed(buf, mouthY, halfWidth, palette, derived.gender, expression);
+			const teeth = "#ded6c4";
+			const teethShadow = "#b8b0a0";
+			const tongue = "#a04848";
+			const mouthDark = "#1a1a1a";
+			const mouthDeep = "#0d0d0d";
+			const cornerLift = expression === "smile" ? 1 : expression === "frown" ? -1 : 0;
+			if (openProgress > .65) {
+				buf.fillRect(32 - halfWidth - 1, mouthY - 1, halfWidth * 2 + 3, 5, palette.base);
+				buf.fillRect(32 - halfWidth + 1, mouthY, halfWidth * 2 - 1, 3, mouthDark);
+				buf.fillRect(32 - halfWidth + 2, mouthY + 1, halfWidth * 2 - 3, 1, mouthDeep);
+				for (let dx = -halfWidth + 2; dx <= halfWidth - 2; dx++) buf.setPixel(32 + dx, mouthY, dx % 2 === 0 ? teeth : teethShadow);
+				buf.fillRect(31, mouthY + 2, 3, 1, tongue);
+				for (let dx = -halfWidth; dx <= halfWidth; dx++) {
+					const isCorner = Math.abs(dx) >= halfWidth - 1;
+					buf.setPixel(32 + dx, mouthY - 1 + (isCorner ? -cornerLift : 0), palette.deep);
+				}
+				for (let dx = -halfWidth + 1; dx <= halfWidth - 1; dx++) buf.setPixel(32 + dx, mouthY + 3, palette.shadow);
+				return;
+			}
+			if (openProgress > .4) {
+				buf.fillRect(32 - halfWidth - 1, mouthY - 1, halfWidth * 2 + 3, 4, palette.base);
+				buf.fillRect(32 - halfWidth + 1, mouthY, halfWidth * 2 - 1, 2, mouthDark);
+				for (let dx = -halfWidth + 2; dx <= halfWidth - 2; dx++) buf.setPixel(32 + dx, mouthY, dx % 2 === 0 ? teeth : teethShadow);
+				for (let dx = -halfWidth; dx <= halfWidth; dx++) {
+					const isCorner = Math.abs(dx) >= halfWidth - 1;
+					buf.setPixel(32 + dx, mouthY - 1 + (isCorner ? -cornerLift : 0), palette.deep);
+				}
+				for (let dx = -halfWidth + 1; dx <= halfWidth - 1; dx++) buf.setPixel(32 + dx, mouthY + 2, palette.shadow);
+				return;
+			}
+			if (openProgress > .2) {
+				buf.fillRect(32 - halfWidth - 1, mouthY - 1, halfWidth * 2 + 3, 3, palette.base);
+				const gapHalf = Math.max(1, halfWidth - 2);
+				buf.fillRect(32 - gapHalf, mouthY, gapHalf * 2 + 1, 1, mouthDark);
+				buf.setPixel(32, mouthY, mouthDeep);
+				for (let dx = -halfWidth + 1; dx <= halfWidth - 1; dx++) buf.setPixel(32 + dx, mouthY - 1, palette.deep);
+				for (let dx = -halfWidth + 1; dx <= halfWidth - 1; dx++) buf.setPixel(32 + dx, mouthY + 1, palette.base);
+				return;
+			}
+			if (Math.abs(openProgress) > .03 && expression !== "smile") {
+				const openAmount = Math.abs(openProgress);
+				if (openAmount > .15) {
+					buf.fillRect(30, mouthY, 5, 2, mouthDark);
+					buf.fillRect(31, mouthY, 3, 1, mouthDeep);
+				} else if (openAmount > .08) {
+					buf.fillRect(30, mouthY, 4, 1, mouthDark);
+					buf.fillRect(31, mouthY, 2, 1, mouthDeep);
+				} else buf.fillRect(31, mouthY, 2, 1, mouthDark);
+			}
+		}
+		/**
+		* Render eye sockets layer (sclera/whites only) - moves with face
+		*/
+		renderEyeSockets(buf, derived) {
+			const placement = derived.featurePlacement;
+			const template = derived.faceTemplate;
+			const eyePalette = derived.eyePalette;
+			const { faceTop, faceHeight } = portraitFaceBox(template.heightRatio);
+			const eyeY = Math.floor(faceTop + faceHeight * placement.eyeY);
+			const halfSpacing = Math.floor(placement.eyeSpacing / 2);
+			this.renderEyeSocket(buf, 32 - halfSpacing, eyeY, eyePalette, false, derived.eyeShape);
+			this.renderEyeSocket(buf, 32 + halfSpacing, eyeY, eyePalette, true, derived.eyeShape);
+		}
+		/**
+		* Render a single eye socket — lid + muted bed. Iris lives on the iris layer.
+		*/
+		renderEyeSocket(buf, cx, cy, palette, isRight, shape = "round") {
+			paintEyeSocket(buf, cx, cy, palette, shape, isRight ? -1 : 1);
+		}
+		/**
+		* Render eye sockets with blink state (eyelids close based on blink progress)
+		* blinkProgress: 0 = fully open, 1 = fully closed
+		* rightProgress: when given, the lid of the eye on the right of the picture on
+		* its own (a wink). down: the eyes look down (the lid half way shows the pupil).
+		*/
+		renderEyeSocketsWithBlink(buf, derived, blinkProgress, rightProgress, down = false) {
+			const placement = derived.featurePlacement;
+			const template = derived.faceTemplate;
+			const eyePalette = derived.eyePalette;
+			const skinPalette = derived.skinPalette;
+			const { faceTop, faceHeight } = portraitFaceBox(template.heightRatio);
+			const eyeY = Math.floor(faceTop + faceHeight * placement.eyeY);
+			const halfSpacing = Math.floor(placement.eyeSpacing / 2);
+			this.renderEyeSocketWithBlink(buf, 32 - halfSpacing, eyeY, eyePalette, skinPalette, false, blinkProgress, derived.eyeShape, down);
+			this.renderEyeSocketWithBlink(buf, 32 + halfSpacing, eyeY, eyePalette, skinPalette, true, rightProgress ?? blinkProgress, derived.eyeShape, down);
+		}
+		/**
+		* Blink over the 5×3 eye bed. Closed = skin + crease (walker closed-eye).
+		*/
+		renderEyeSocketWithBlink(buf, cx, cy, eyePalette, skinPalette, isRight, blinkProgress, shape = "round", down = false) {
+			paintEyeBlink(buf, cx, cy, eyePalette, skinPalette, blinkProgress, shape, isRight ? -1 : 1, down);
+		}
+		/**
+		* Render eye iris layer (iris/pupil) - can move independently for gaze tracking
+		*/
+		renderEyeIris(buf, derived, gazeX, gazeY) {
+			const placement = derived.featurePlacement;
+			const template = derived.faceTemplate;
+			const eyePalette = derived.eyePalette;
+			const { faceTop, faceHeight } = portraitFaceBox(template.heightRatio);
+			const eyeY = Math.floor(faceTop + faceHeight * placement.eyeY);
+			const halfSpacing = Math.floor(placement.eyeSpacing / 2);
+			this.renderSingleEyeIris(buf, 32 - halfSpacing, eyeY, eyePalette, gazeX, gazeY, derived.eyeShape, 1);
+			this.renderSingleEyeIris(buf, 32 + halfSpacing, eyeY, eyePalette, gazeX, gazeY, derived.eyeShape, -1);
+		}
+		/**
+		* Single eye iris for the animated layer — 3×2 iris + pupil + catchlight
+		* on the muted bed drawn by the socket layer.
+		*/
+		renderSingleEyeIris(buf, cx, cy, palette, gazeX, gazeY, shape = "round", inner = 1) {
+			paintEyeIris(buf, cx, cy, palette, gazeX, gazeY, shape, inner);
+		}
+		/**
+		* Render facial features WITHOUT eyes (for animated portrait layers)
+		* Eyes are rendered in separate eyeSockets and eyeIris layers
+		*/
+		renderFeaturesWithoutEyes(buf, derived, expressionState) {
+			const placement = derived.featurePlacement;
+			const template = derived.faceTemplate;
+			const { faceTop, faceHeight } = portraitFaceBox(template.heightRatio);
+			const eyeY = Math.floor(faceTop + faceHeight * placement.eyeY);
+			if (expressionState) this.renderEyebrowsWithExpression(buf, derived, eyeY, placement.eyeSpacing, expressionState.eyebrows);
+			else this.renderEyebrows(buf, derived, eyeY, placement.eyeSpacing);
+			const noseY = Math.floor(faceTop + faceHeight * placement.noseY);
+			this.renderNose(buf, derived, noseY);
+			const mouthY = Math.floor(faceTop + faceHeight * placement.mouthY);
+			if (expressionState) this.renderMouthWithExpression(buf, derived, mouthY, placement.mouthWidth, expressionState.mouth, expressionState.mouthOpenProgress);
+			else this.renderMouth(buf, derived, mouthY, placement.mouthWidth);
+		}
+		renderBackHair(buf, derived) {
+			if (headwearHidesHair(derived.headwear)) return;
+			paintHairBack(buf, derived.hairStyle, derived.hairPalette, this.headGeom(derived));
+		}
+		renderFrontHair(buf, derived) {
+			if (headwearHidesHair(derived.headwear)) return;
+			paintHairFront(buf, derived.hairStyle, derived.hairPalette, headwearCoversHair(derived.headwear), this.headGeom(derived));
+		}
+		renderFacialHair(buf, derived) {
+			paintFacialHair(buf, derived.facialHair, derived.hairPalette, derived.skinPalette, this.seed, this.headGeom(derived), this.anchors(derived));
+		}
+		/**
+		* Fabric hats take the person's garment colorway; hard hats use fixed
+		* materials. The hat is fitted to the head so it can shade the brow.
+		*/
+		renderHeadwear(buf, derived) {
+			if (derived.headwear === "none") return;
+			paintHeadwear(buf, derived.headwear, derived.clothingPalette, this.headGeom(derived));
+		}
+		renderAccessories(buf, derived) {
+			const g = this.headGeom(derived);
+			const anchors = this.anchors(derived);
+			for (const accessory of derived.accessories) paintAccessory(buf, accessory, {
+				g,
+				anchors,
+				skin: derived.skinPalette,
+				scarSide: derived.scarSide,
+				earsHidden: hairCoversEars(derived.hairStyle),
+				lobe: earLobeOf(g, anchors.eyeY)
+			});
+		}
+		/**
+		* Generate an animated portrait with separate layers for parallax effect
+		*/
+		generateAnimatedPortrait(params) {
+			this.rng = new SeededRNG(this.seed);
+			const derived = this.deriveAppearance(params);
+			const layers = [];
+			const layerTypes = [
+				"background",
+				"backHair",
+				"body",
+				"face",
+				"eyeSockets",
+				"eyeIris",
+				"features",
+				"facialHair",
+				"damage",
+				"frontHair",
+				"headwear",
+				"accessories"
+			];
+			for (const layerType of layerTypes) {
+				const canvas = this.generateLayer(layerType, derived, params);
+				layers.push({
+					type: layerType,
+					canvas,
+					parallaxMultiplier: LAYER_PARALLAX_CONFIG[layerType],
+					depthOffset: layerTypes.indexOf(layerType) * .1,
+					offsetX: 0,
+					offsetY: 0
+				});
+			}
+			const compositeCanvas = document.createElement("canvas");
+			compositeCanvas.width = 64;
+			compositeCanvas.height = 64;
+			this.compositeLayersToCanvas(layers, compositeCanvas);
+			return {
+				layers,
+				lightDir: { ...DEFAULT_LIGHT_DIRECTION },
+				headRotation: {
+					yaw: 0,
+					pitch: 0
+				},
+				targetRotation: {
+					yaw: 0,
+					pitch: 0
+				},
+				eyeGaze: {
+					x: 0,
+					y: 0
+				},
+				targetEyeGaze: {
+					x: 0,
+					y: 0
+				},
+				blinkState: {
+					progress: 0,
+					isBlinking: false,
+					isOpening: false,
+					nextBlinkTime: 2e3 + Math.random() * 3e3,
+					closeDuration: 70,
+					openDuration: 110,
+					doubleBlinkPending: false
+				},
+				expressionState: {
+					eyebrows: "neutral",
+					mouth: "neutral",
+					mouthOpenProgress: 0,
+					expressionTimer: 3e3 + Math.random() * 5e3
+				},
+				gazeBehavior: {
+					mode: "follow_mouse",
+					modeTimer: 0,
+					nextModeCheckTimer: 5e3 + Math.random() * 5e3,
+					awayDirection: {
+						x: 0,
+						y: 0
+					},
+					saccadeTimer: 800 + Math.random() * 1500,
+					saccadeOffset: {
+						x: 0,
+						y: 0
+					}
+				},
+				talkState: {
+					isTalking: false,
+					targetOpen: 0,
+					currentOpen: 0,
+					nextVisemeTimer: 0,
+					energy: .8
+				},
+				flinchState: {
+					active: false,
+					time: 0,
+					duration: 0,
+					intensity: 0,
+					dirX: 0,
+					dirY: 0,
+					offsetX: 0,
+					offsetY: 0
+				},
+				idleMotion: {
+					time: 0,
+					phaseX: this.seed % 977 * .037,
+					phaseY: this.seed % 787 * .041,
+					breathPhase: this.seed % 613 * .029
+				},
+				derived,
+				compositeCanvas
+			};
+		}
+		/**
+		* Generate a single layer canvas
+		*/
+		generateLayer(layerType, derived, params) {
+			const buf = new PixelBuffer(64, 64);
+			switch (layerType) {
+				case "background":
+					this.renderBackground(buf, params);
+					break;
+				case "backHair":
+					this.renderBackHair(buf, derived);
+					break;
+				case "body":
+					this.renderNeck(buf, derived);
+					this.renderBody(buf, derived);
+					break;
+				case "face":
+					this.renderFaceWithLighting(buf, derived, DEFAULT_LIGHT_DIRECTION);
+					this.renderEars(buf, derived);
+					break;
+				case "eyeSockets":
+					this.renderEyeSockets(buf, derived);
+					break;
+				case "eyeIris":
+					this.renderEyeIris(buf, derived, 0, 0);
+					break;
+				case "features":
+					this.renderFeaturesWithoutEyes(buf, derived);
+					break;
+				case "facialHair":
+					this.renderFacialHair(buf, derived);
+					break;
+				case "damage":
+					if (params.damage) paintPortraitDamage(buf, params.damage, damageGeomOf(derived));
+					break;
+				case "frontHair":
+					this.renderFrontHair(buf, derived);
+					break;
+				case "headwear":
+					this.renderHeadwear(buf, derived);
+					break;
+				case "accessories": this.renderAccessories(buf, derived);
+			}
+			return buf.toCanvas();
+		}
+		/**
+		* Render face with 3D lighting based on normals
+		*/
+		renderFaceWithLighting(buf, derived, lightDir) {
+			this.paintHead(buf, derived, lightDir.x);
+		}
+		/**
+		* Composite all layers to the output canvas with current offsets
+		*/
+		compositeLayersToCanvas(layers, outputCanvas) {
+			const ctx = outputCanvas.getContext("2d");
+			ctx.clearRect(0, 0, 64, 64);
+			for (const layer of layers) ctx.drawImage(layer.canvas, Math.round(layer.offsetX), Math.round(layer.offsetY));
+		}
+		/**
+		* Update layer offsets based on head rotation
+		*/
+		updateLayerOffsets(portrait) {
+			this.applyLayerOffsets(portrait, 0);
+			this.compositeLayersToCanvas(portrait.layers, portrait.compositeCanvas);
+		}
+		/**
+		* Compute and store per-layer offsets from head rotation + flinch shake +
+		* breathing bob. Returns true if any rounded (visible) offset changed.
+		*/
+		applyLayerOffsets(portrait, breath) {
+			const { yaw, pitch } = portrait.headRotation;
+			const flinch = portrait.flinchState;
+			const maxOffset = 5;
+			const yawOffset = Math.sin(yaw) * maxOffset + flinch.offsetX;
+			const pitchOffset = Math.sin(pitch) * maxOffset * .6 + flinch.offsetY;
+			let changed = false;
+			for (const layer of portrait.layers) {
+				let ox = yawOffset * layer.parallaxMultiplier;
+				let oy = pitchOffset * layer.parallaxMultiplier;
+				if (layer.type === "body") oy += breath * .7;
+				else if (layer.type !== "background") oy += breath * .3;
+				if (Math.round(ox) !== Math.round(layer.offsetX) || Math.round(oy) !== Math.round(layer.offsetY)) changed = true;
+				layer.offsetX = ox;
+				layer.offsetY = oy;
+			}
+			return changed;
+		}
+		/**
+		* Adjust light direction based on head rotation
+		*/
+		adjustLightForHeadTurn(baseLight, headYaw, headPitch) {
+			const cosYaw = Math.cos(-headYaw);
+			const sinYaw = Math.sin(-headYaw);
+			const cosPitch = Math.cos(-headPitch);
+			const sinPitch = Math.sin(-headPitch);
+			const x1 = baseLight.x * cosYaw - baseLight.z * sinYaw;
+			const z1 = baseLight.x * sinYaw + baseLight.z * cosYaw;
+			return {
+				x: x1,
+				y: baseLight.y * cosPitch - z1 * sinPitch,
+				z: baseLight.y * sinPitch + z1 * cosPitch
+			};
+		}
+		/**
+		* Regenerate face layer with new lighting
+		*/
+		regenerateFaceLayer(portrait, lightDir) {
+			const faceLayer = portrait.layers.find((l) => l.type === "face");
+			if (!faceLayer) return;
+			const buf = new PixelBuffer(64, 64);
+			this.renderFaceWithLighting(buf, portrait.derived, lightDir);
+			this.renderEars(buf, portrait.derived);
+			const ctx = faceLayer.canvas.getContext("2d");
+			ctx.clearRect(0, 0, 64, 64);
+			ctx.drawImage(buf.toCanvas(), 0, 0);
+			portrait.lightDir = lightDir;
+		}
+		/**
+		* Regenerate eye iris layer with new gaze direction
+		*/
+		regenerateEyeIrisLayer(portrait) {
+			const eyeIrisLayer = portrait.layers.find((l) => l.type === "eyeIris");
+			if (!eyeIrisLayer) return;
+			const ctx = eyeIrisLayer.canvas.getContext("2d");
+			ctx.clearRect(0, 0, 64, 64);
+			if (this.easeBlink(portrait.blinkState.progress) > .35) return;
+			const buf = new PixelBuffer(64, 64);
+			this.renderEyeIris(buf, portrait.derived, portrait.eyeGaze.x, portrait.eyeGaze.y);
+			ctx.drawImage(buf.toCanvas(), 0, 0);
+		}
+		/**
+		* Update eye gaze with smooth interpolation
+		* Call this in the update loop with target gaze from mouse position
+		*/
+		updateEyeGaze(portrait, targetGazeX, targetGazeY, lerpSpeed = .15) {
+			portrait.targetEyeGaze.x = targetGazeX;
+			portrait.targetEyeGaze.y = targetGazeY;
+			const oldGazeX = portrait.eyeGaze.x;
+			const oldGazeY = portrait.eyeGaze.y;
+			portrait.eyeGaze.x += (targetGazeX - portrait.eyeGaze.x) * lerpSpeed;
+			portrait.eyeGaze.y += (targetGazeY - portrait.eyeGaze.y) * lerpSpeed;
+			const oldRoundedX = Math.round(oldGazeX);
+			const oldRoundedY = Math.round(oldGazeY);
+			const newRoundedX = Math.round(portrait.eyeGaze.x);
+			const newRoundedY = Math.round(portrait.eyeGaze.y);
+			if (oldRoundedX !== newRoundedX || oldRoundedY !== newRoundedY) {
+				this.regenerateEyeIrisLayer(portrait);
+				return true;
+			}
+			return false;
+		}
+		/**
+		* Calculate target eye gaze from mouse position relative to portrait
+		* Returns normalized gaze coordinates (-1 to 1)
+		*/
+		calculateEyeGazeFromMouse(mouseX, mouseY, portraitCenterX, portraitCenterY, maxDistance = 150) {
+			const dx = mouseX - portraitCenterX;
+			const dy = mouseY - portraitCenterY;
+			return {
+				x: Math.max(-1, Math.min(1, dx / maxDistance)),
+				y: Math.max(-1, Math.min(1, dy / maxDistance))
+			};
+		}
+		/**
+		* Update gaze behavior state for natural eye movement
+		* Returns the target gaze to use, or null if mouse tracking should be used
+		*/
+		updateGazeBehavior(portrait, mouseGaze, deltaMs) {
+			const behavior = portrait.gazeBehavior;
+			behavior.saccadeTimer -= deltaMs;
+			if (behavior.saccadeTimer <= 0) {
+				behavior.saccadeOffset = {
+					x: (Math.random() - .5) * .35,
+					y: (Math.random() - .5) * .25
+				};
+				behavior.saccadeTimer = 500 + Math.random() * 1800;
+			}
+			if (behavior.mode !== "follow_mouse") {
+				behavior.modeTimer -= deltaMs;
+				if (behavior.modeTimer <= 0) {
+					behavior.mode = "follow_mouse";
+					behavior.nextModeCheckTimer = 5e3 + Math.random() * 5e3;
+				}
+			}
+			if (behavior.mode === "follow_mouse") {
+				behavior.nextModeCheckTimer -= deltaMs;
+				if (behavior.nextModeCheckTimer <= 0) {
+					const roll = Math.random();
+					if (roll < .5) {
+						behavior.mode = "look_straight";
+						behavior.modeTimer = 4e3 + Math.random() * 2e3;
+					} else if (roll < .75) {
+						behavior.mode = "look_away";
+						behavior.modeTimer = 300 + Math.random() * 500;
+						behavior.awayDirection = {
+							x: -Math.sign(mouseGaze.x || .5) * (.5 + Math.random() * .5),
+							y: (Math.random() - .5) * .6
+						};
+					} else behavior.nextModeCheckTimer = 3e3 + Math.random() * 4e3;
+				}
+			}
+			const sac = behavior.saccadeOffset;
+			switch (behavior.mode) {
+				case "look_straight": return {
+					x: sac.x,
+					y: sac.y
+				};
+				case "look_away": return {
+					x: behavior.awayDirection.x + sac.x * .5,
+					y: behavior.awayDirection.y + sac.y * .5
+				};
+				default: return null;
+			}
+		}
+		/**
+		* Regenerate eye sockets layer with current blink state
+		*/
+		regenerateEyeSocketsLayer(portrait) {
+			const eyeSocketsLayer = portrait.layers.find((l) => l.type === "eyeSockets");
+			if (!eyeSocketsLayer) return;
+			const buf = new PixelBuffer(64, 64);
+			this.renderEyeSocketsWithBlink(buf, portrait.derived, this.easeBlink(portrait.blinkState.progress));
+			const ctx = eyeSocketsLayer.canvas.getContext("2d");
+			ctx.clearRect(0, 0, 64, 64);
+			ctx.drawImage(buf.toCanvas(), 0, 0);
+		}
+		/**
+		* Trigger a blink animation
+		*/
+		triggerBlink(portrait) {
+			if (portrait.blinkState.isBlinking) return;
+			const blinkState = portrait.blinkState;
+			blinkState.isBlinking = true;
+			blinkState.isOpening = false;
+			blinkState.progress = 0;
+			blinkState.closeDuration = 55 + Math.random() * 35;
+			blinkState.openDuration = 90 + Math.random() * 60;
+			blinkState.doubleBlinkPending = !blinkState.doubleBlinkPending && Math.random() < .15;
+		}
+		/**
+		* Update blink animation state
+		* Call this in the update loop
+		*
+		* @param portrait The animated portrait
+		* @param deltaMs Time since last update in milliseconds
+		* @returns true if blink state changed and layers need re-render
+		*/
+		updateBlink(portrait, deltaMs) {
+			const blinkState = portrait.blinkState;
+			let needsRender = false;
+			if (blinkState.isBlinking) {
+				const prevProgress = blinkState.progress;
+				if (!blinkState.isOpening) {
+					blinkState.progress += deltaMs / blinkState.closeDuration;
+					if (blinkState.progress >= 1) {
+						blinkState.progress = 1;
+						blinkState.isOpening = true;
+					}
+				} else {
+					blinkState.progress -= deltaMs / blinkState.openDuration;
+					if (blinkState.progress <= 0) {
+						blinkState.progress = 0;
+						blinkState.isBlinking = false;
+						blinkState.isOpening = false;
+						if (blinkState.doubleBlinkPending) blinkState.nextBlinkTime = 120 + Math.random() * 120;
+						else blinkState.nextBlinkTime = 2e3 + Math.random() * 4e3;
+					}
+				}
+				const easedPrev = this.easeBlink(prevProgress);
+				const easedNew = this.easeBlink(blinkState.progress);
+				if (Math.floor(easedPrev * 3) !== Math.floor(easedNew * 3) || prevProgress === 0 && blinkState.progress > 0 || blinkState.progress === 0 && prevProgress > 0) {
+					this.regenerateEyeSocketsLayer(portrait);
+					this.regenerateEyeIrisLayer(portrait);
+					needsRender = true;
+				}
+			} else {
+				blinkState.nextBlinkTime -= deltaMs;
+				if (blinkState.nextBlinkTime <= 0) this.triggerBlink(portrait);
+			}
+			return needsRender;
+		}
+		/** Smoothstep easing for eyelid motion */
+		easeBlink(t) {
+			const c = Math.max(0, Math.min(1, t));
+			return c * c * (3 - 2 * c);
+		}
+		static {
+			this.EYEBROW_EXPRESSIONS = [
+				"neutral",
+				"raised",
+				"furrowed",
+				"sad",
+				"one_raised"
+			];
+		}
+		static {
+			this.MOUTH_EXPRESSIONS = [
+				"neutral",
+				"smile",
+				"frown"
+			];
+		}
+		/**
+		* Regenerate features layer with current expression state
+		*/
+		regenerateFeaturesLayer(portrait) {
+			const featuresLayer = portrait.layers.find((l) => l.type === "features");
+			if (!featuresLayer) return;
+			const buf = new PixelBuffer(64, 64);
+			this.renderFeaturesWithoutEyes(buf, portrait.derived, portrait.expressionState);
+			const ctx = featuresLayer.canvas.getContext("2d");
+			ctx.clearRect(0, 0, 64, 64);
+			ctx.drawImage(buf.toCanvas(), 0, 0);
+		}
+		/**
+		* Manually set expression (for click/hover triggers)
+		*/
+		setExpression(portrait, eyebrows, mouth) {
+			const state = portrait.expressionState;
+			if (eyebrows !== void 0) state.eyebrows = eyebrows;
+			if (mouth !== void 0) state.mouth = mouth;
+			state.expressionTimer = 2e3 + Math.random() * 2e3;
+			this.regenerateFeaturesLayer(portrait);
+		}
+		/**
+		* Set mouth open amount for speech animation sync.
+		* @param portrait The animated portrait
+		* @param amount Mouth open amount (0 = closed, 0.5 = partial, 1.0 = fully open)
+		* @param immediate When true (default) the mouth snaps and re-renders now;
+		*   when false it becomes a target that updateTalk() eases toward, which is
+		*   what animated portraits should use for smooth speech.
+		*/
+		setMouthOpenAmount(portrait, amount, immediate = true) {
+			const talk = portrait.talkState;
+			talk.targetOpen = Math.max(0, Math.min(1, amount));
+			if (immediate) {
+				talk.currentOpen = talk.targetOpen;
+				this.applyMouthOpen(portrait);
+			}
+		}
+		/**
+		* Push the smoothed talk openness into the rendered features layer.
+		* Returns true if the layer was regenerated.
+		*/
+		applyMouthOpen(portrait) {
+			const state = portrait.expressionState;
+			const newProgress = portrait.talkState.currentOpen * .8;
+			if (Math.abs(state.mouthOpenProgress - newProgress) > .05) {
+				state.mouthOpenProgress = newProgress;
+				this.regenerateFeaturesLayer(portrait);
+				return true;
+			}
+			return false;
+		}
+		/**
+		* Start procedural talking: the mouth cycles through syllable-like visemes
+		* until stopTalking() is called. Use this when there's no per-character
+		* text sync available.
+		* @param energy 0-1, how animated the talking is
+		*/
+		startTalking(portrait, energy = .8) {
+			const talk = portrait.talkState;
+			talk.isTalking = true;
+			talk.energy = Math.max(.2, Math.min(1, energy));
+			talk.nextVisemeTimer = 0;
+		}
+		/**
+		* Stop procedural talking; the mouth eases closed.
+		*/
+		stopTalking(portrait) {
+			const talk = portrait.talkState;
+			talk.isTalking = false;
+			talk.targetOpen = 0;
+		}
+		/**
+		* Update talking animation. Generates procedural visemes while isTalking,
+		* and always eases currentOpen toward targetOpen (so char-synced speech via
+		* setMouthOpenAmount(amount, false) is smoothed too).
+		* @returns true if the features layer changed and needs re-composite
+		*/
+		updateTalk(portrait, deltaMs) {
+			const talk = portrait.talkState;
+			if (talk.isTalking) {
+				talk.nextVisemeTimer -= deltaMs;
+				if (talk.nextVisemeTimer <= 0) {
+					const roll = Math.random();
+					if (roll < .15) {
+						talk.targetOpen = 0;
+						talk.nextVisemeTimer = 90 + Math.random() * 160;
+					} else if (roll < .5) {
+						talk.targetOpen = .3 + Math.random() * .3;
+						talk.nextVisemeTimer = 60 + Math.random() * 90;
+					} else {
+						talk.targetOpen = (.6 + Math.random() * .4) * talk.energy;
+						talk.nextVisemeTimer = 70 + Math.random() * 110;
+					}
+				}
+			}
+			const diff = talk.targetOpen - talk.currentOpen;
+			if (Math.abs(diff) > .001) {
+				const rate = diff > 0 ? .5 : .32;
+				talk.currentOpen += diff * Math.min(1, deltaMs / 16.7 * rate);
+				if (Math.abs(talk.targetOpen - talk.currentOpen) < .02) talk.currentOpen = talk.targetOpen;
+				return this.applyMouthOpen(portrait);
+			}
+			return false;
+		}
+		/**
+		* Trigger a hit-reaction flinch: eyes squeeze shut and the head recoils
+		* with a decaying shake. Safe to call repeatedly (restarts the flinch).
+		* @param intensity 0-1 hit strength
+		* @param dirX Optional impact direction; random if omitted
+		*/
+		triggerFlinch(portrait, intensity = 1, dirX, dirY) {
+			const flinch = portrait.flinchState;
+			flinch.active = true;
+			flinch.time = 0;
+			flinch.intensity = Math.max(.2, Math.min(1, intensity));
+			flinch.duration = 350 + flinch.intensity * 250;
+			if (dirX !== void 0 || dirY !== void 0) {
+				flinch.dirX = dirX ?? 0;
+				flinch.dirY = dirY ?? 0;
+			} else {
+				const angle = Math.random() * Math.PI * 2;
+				flinch.dirX = Math.cos(angle);
+				flinch.dirY = Math.sin(angle) * .5;
+			}
+			const blink = portrait.blinkState;
+			if (!blink.isBlinking) this.triggerBlink(portrait);
+			blink.isOpening = false;
+			blink.closeDuration = 40;
+			blink.openDuration = 200 + Math.random() * 150;
+			blink.doubleBlinkPending = false;
+		}
+		/**
+		* Update flinch shake. Damped oscillation: sharp recoil along the impact
+		* direction, wobbling back to rest.
+		* @returns true if the shake offset moved by a visible pixel
+		*/
+		updateFlinch(portrait, deltaMs) {
+			const flinch = portrait.flinchState;
+			if (!flinch.active) {
+				if (flinch.offsetX !== 0 || flinch.offsetY !== 0) {
+					flinch.offsetX = 0;
+					flinch.offsetY = 0;
+					return true;
+				}
+				return false;
+			}
+			flinch.time += deltaMs;
+			const t = flinch.time / flinch.duration;
+			if (t >= 1) {
+				flinch.active = false;
+				const wasOffset = Math.round(flinch.offsetX) !== 0 || Math.round(flinch.offsetY) !== 0;
+				flinch.offsetX = 0;
+				flinch.offsetY = 0;
+				return wasOffset;
+			}
+			const decay = Math.exp(-4.5 * t);
+			const wobble = Math.cos(t * Math.PI * 5);
+			const amp = 3.5 * flinch.intensity * decay * wobble;
+			const prevX = Math.round(flinch.offsetX);
+			const prevY = Math.round(flinch.offsetY);
+			flinch.offsetX = flinch.dirX * amp;
+			flinch.offsetY = flinch.dirY * amp + flinch.intensity * decay * .8;
+			return prevX !== Math.round(flinch.offsetX) || prevY !== Math.round(flinch.offsetY);
+		}
+		/**
+		* Update head rotation from gaze-following + idle sway + breathing, and
+		* push the resulting parallax offsets into the layers. Also relights the
+		* face when the head turns far enough (quantized so it's cheap).
+		* @param gaze Where the head should lean toward (usually current eye gaze)
+		* @returns true if any layer offset visibly changed
+		*/
+		updateHeadMotion(portrait, deltaMs, gaze) {
+			const idle = portrait.idleMotion;
+			idle.time += deltaMs;
+			const t = idle.time / 1e3;
+			const swayYaw = Math.sin(t * .31 + idle.phaseX) * .5 + Math.sin(t * .73 + idle.phaseX * 1.7) * .5;
+			const swayPitch = Math.sin(t * .27 + idle.phaseY) * .5 + Math.sin(t * .61 + idle.phaseY * 1.3) * .5;
+			const gx = gaze ? gaze.x : portrait.eyeGaze.x;
+			const gy = gaze ? gaze.y : portrait.eyeGaze.y;
+			const maxYaw = Math.PI / 10;
+			const maxPitch = Math.PI / 18;
+			portrait.targetRotation.yaw = gx * maxYaw * .7 + swayYaw * .06;
+			portrait.targetRotation.pitch = gy * maxPitch * .7 + swayPitch * .05;
+			const lerp = Math.min(1, deltaMs / 16.7 * .07);
+			portrait.headRotation.yaw += (portrait.targetRotation.yaw - portrait.headRotation.yaw) * lerp;
+			portrait.headRotation.pitch += (portrait.targetRotation.pitch - portrait.headRotation.pitch) * lerp;
+			const breath = Math.sin(t * 2.1 + idle.breathPhase);
+			let changed = this.applyLayerOffsets(portrait, breath);
+			const bucket = Math.round(portrait.headRotation.yaw / maxYaw * 2);
+			if (bucket !== idle.lightBucket) {
+				idle.lightBucket = bucket;
+				const lightDir = this.adjustLightForHeadTurn(DEFAULT_LIGHT_DIRECTION, portrait.headRotation.yaw, portrait.headRotation.pitch);
+				this.regenerateFaceLayer(portrait, lightDir);
+				changed = true;
+			}
+			return changed;
+		}
+		/**
+		* Master per-frame animation update: blink, natural gaze (behavior modes +
+		* saccades), talking, flinch shake, and idle head motion, followed by a
+		* single re-composite if anything changed.
+		* @param opts.mouseGaze Normalized gaze target from the mouse, or null when
+		*   there is no mouse tracking (eyes wander on their own)
+		* @returns true if the composite canvas changed (caller should redraw)
+		*/
+		updatePortraitAnimation(portrait, deltaMs, opts) {
+			const dt = Math.min(deltaMs, 100);
+			let needsComposite = false;
+			needsComposite = this.updateBlink(portrait, dt) || needsComposite;
+			const mouseGaze = opts?.mouseGaze ?? null;
+			const behaviorGaze = this.updateGazeBehavior(portrait, mouseGaze ?? {
+				x: 0,
+				y: 0
+			}, dt);
+			const sac = portrait.gazeBehavior.saccadeOffset;
+			const target = behaviorGaze ?? {
+				x: (mouseGaze?.x ?? 0) + sac.x * .5,
+				y: (mouseGaze?.y ?? 0) + sac.y * .5
+			};
+			needsComposite = this.updateEyeGaze(portrait, target.x, target.y) || needsComposite;
+			needsComposite = this.updateTalk(portrait, dt) || needsComposite;
+			needsComposite = this.updateFlinch(portrait, dt) || needsComposite;
+			needsComposite = this.updateHeadMotion(portrait, dt, target) || needsComposite;
+			if (needsComposite) this.compositeLayersToCanvas(portrait.layers, portrait.compositeCanvas);
+			return needsComposite;
+		}
+		/**
+		* Cycle to the next expression (for click interaction)
+		*/
+		cycleExpression(portrait) {
+			const state = portrait.expressionState;
+			const nextEyebrowIndex = (CharacterPortraitGenerator.EYEBROW_EXPRESSIONS.indexOf(state.eyebrows) + 1) % CharacterPortraitGenerator.EYEBROW_EXPRESSIONS.length;
+			state.eyebrows = CharacterPortraitGenerator.EYEBROW_EXPRESSIONS[nextEyebrowIndex];
+			const nextMouthIndex = (CharacterPortraitGenerator.MOUTH_EXPRESSIONS.indexOf(state.mouth) + 1) % CharacterPortraitGenerator.MOUTH_EXPRESSIONS.length;
+			state.mouth = CharacterPortraitGenerator.MOUTH_EXPRESSIONS[nextMouthIndex];
+			state.expressionTimer = 3e3 + Math.random() * 3e3;
+			this.regenerateFeaturesLayer(portrait);
+		}
+		/**
+		* Update expression animation state
+		* Call this in the update loop
+		*
+		* @param portrait The animated portrait
+		* @param deltaMs Time since last update in milliseconds
+		* @returns true if expression changed and layers need re-render
+		*/
+		updateExpression(portrait, deltaMs) {
+			const state = portrait.expressionState;
+			let needsRender = false;
+			const talk = portrait.talkState;
+			const talkActive = talk.isTalking || talk.currentOpen > .02 || talk.targetOpen > .02;
+			const prevOpenProgress = state.mouthOpenProgress;
+			if (!talkActive) state.mouthOpenProgress = .1 * Math.sin(Date.now() / 3e3 * Math.PI * 2);
+			const breathingChanged = prevOpenProgress > .05 !== state.mouthOpenProgress > .05;
+			state.expressionTimer -= deltaMs;
+			if (state.expressionTimer <= 0) {
+				const newEyebrows = CharacterPortraitGenerator.EYEBROW_EXPRESSIONS[Math.floor(Math.random() * CharacterPortraitGenerator.EYEBROW_EXPRESSIONS.length)];
+				const newMouth = CharacterPortraitGenerator.MOUTH_EXPRESSIONS[Math.floor(Math.random() * CharacterPortraitGenerator.MOUTH_EXPRESSIONS.length)];
+				if (newEyebrows !== state.eyebrows || newMouth !== state.mouth) {
+					state.eyebrows = newEyebrows;
+					state.mouth = newMouth;
+					needsRender = true;
+				}
+				state.expressionTimer = 3e3 + Math.random() * 5e3;
+			}
+			if (breathingChanged || needsRender) {
+				this.regenerateFeaturesLayer(portrait);
+				needsRender = true;
+			}
+			return needsRender;
+		}
+		/**
+		* 2D value noise (matches PlanetscapeGenerator implementation)
+		*/
+		valueNoise2D(x, y) {
+			const ix = Math.floor(x);
+			const iy = Math.floor(y);
+			const fx = x - ix;
+			const fy = y - iy;
+			const sx = fx * fx * (3 - 2 * fx);
+			const sy = fy * fy * (3 - 2 * fy);
+			const hash = (px, py) => {
+				return ((px * 374761393 + py * 668265263 + this.seed ^ this.seed >> 13) * 1274126177 >> 16 & 65535) / 65535;
+			};
+			const n00 = hash(ix, iy);
+			const n10 = hash(ix + 1, iy);
+			const n01 = hash(ix, iy + 1);
+			const n11 = hash(ix + 1, iy + 1);
+			const nx0 = n00 + (n10 - n00) * sx;
+			return nx0 + (n01 + (n11 - n01) * sx - nx0) * sy;
+		}
+	};
+	/**
+	* Generate a portrait canvas for a seed
+	*/
+	function generatePortraitCanvas(seed, params) {
+		return new CharacterPortraitGenerator(seed).generateCanvas({
+			seed,
+			...params
+		});
+	}
+	/**
+	* Generate a name for a seed
+	*/
+	function generatePortraitName(seed, gender) {
+		return new CharacterPortraitGenerator(seed).generateName(gender);
+	}
+	// src/portrait/AnimatedPortraitPlayer.ts
+	/**
+	* AnimatedPortraitPlayer: drives a living portrait on a canvas you own, with
+	* no framework. Blinks (with the odd double blink), eyes that wander, glance
+	* away and dart about, or follow the mouse, procedural talking or a mouth
+	* you open per character, expressions, a hit flinch with a glitch burst,
+	* idle head sway, breathing and relighting as the head turns.
+	*
+	* Ported from an earlier React PortraitCanvas and its shared ticker:
+	* one requestAnimationFrame drives every mounted player, and players that
+	* are offscreen or in a hidden tab skip their update.
+	*/
+	var subscribers = /* @__PURE__ */ new Set();
+	var rafId = 0;
+	var lastT = 0;
+	function loop(now) {
+		rafId = 0;
+		if (typeof document !== "undefined" && document.hidden) {
+			lastT = now;
+			if (subscribers.size > 0) rafId = requestAnimationFrame(loop);
+			return;
+		}
+		const delta = lastT > 0 ? Math.min(100, now - lastT) : 16;
+		lastT = now;
+		for (const fn of subscribers) try {
+			fn(delta);
+		} catch {}
+		if (subscribers.size > 0) rafId = requestAnimationFrame(loop);
+	}
+	function subscribe(fn) {
+		subscribers.add(fn);
+		if (!rafId) {
+			lastT = 0;
+			rafId = requestAnimationFrame(loop);
+		}
+		return () => {
+			subscribers.delete(fn);
+			if (subscribers.size === 0 && rafId) {
+				cancelAnimationFrame(rafId);
+				rafId = 0;
+				lastT = 0;
+			}
+		};
+	}
+	var AnimatedPortraitPlayer = class {
+		constructor(canvas, params, options = {}) {
+			this.mouse = null;
+			this.offscreen = false;
+			this.glitchEnvelope = 0;
+			this.glitchBands = [];
+			this.glitchLayoutTime = 0;
+			this.unsubscribe = null;
+			this.observer = null;
+			this.onMouseMove = (e) => {
+				this.mouse = {
+					x: e.clientX,
+					y: e.clientY
+				};
+			};
+			this.canvas = canvas;
+			this.opts = {
+				size: options.size ?? canvas.width,
+				mouseTracking: options.mouseTracking ?? true,
+				trackingBounds: options.trackingBounds ?? "viewport",
+				blink: options.blink ?? true,
+				glitch: options.glitch ?? 0
+			};
+			canvas.width = this.opts.size;
+			canvas.height = this.opts.size;
+			canvas.style.imageRendering = "pixelated";
+			this.generator = new CharacterPortraitGenerator(params.seed);
+			this.portrait = this.generator.generateAnimatedPortrait(params);
+			this.draw();
+			this.start();
+		}
+		/** Start animating (called by the constructor). */
+		start() {
+			if (this.unsubscribe) return;
+			this.unsubscribe = subscribe((dt) => this.tick(dt));
+			if (this.opts.mouseTracking) this.mouseTarget().addEventListener("mousemove", this.onMouseMove);
+			if (typeof IntersectionObserver !== "undefined") {
+				this.observer = new IntersectionObserver(([entry]) => {
+					this.offscreen = !entry?.isIntersecting;
+				});
+				this.observer.observe(this.canvas);
+			}
+		}
+		/** Stop animating and release listeners. The last frame stays on the canvas. */
+		destroy() {
+			this.unsubscribe?.();
+			this.unsubscribe = null;
+			this.mouseTarget().removeEventListener("mousemove", this.onMouseMove);
+			this.observer?.disconnect();
+			this.observer = null;
+		}
+		setExpression(eyebrows, mouth) {
+			this.generator.setExpression(this.portrait, eyebrows, mouth);
+			this.recomposite();
+		}
+		/** Procedural talking: the mouth cycles syllable-like shapes until stopped. energy 0-1. */
+		startTalking(energy = .8) {
+			this.generator.startTalking(this.portrait, energy);
+		}
+		stopTalking() {
+			this.generator.stopTalking(this.portrait);
+		}
+		/** Speech sync: open the mouth 0-1 per character; the player eases toward it. */
+		setMouthOpen(amount) {
+			this.generator.setMouthOpenAmount(this.portrait, amount, false);
+		}
+		/** Hit reaction: eyes squeeze, the head recoils, the picture glitches. intensity 0-1. */
+		flinch(intensity = 1) {
+			this.generator.triggerFlinch(this.portrait, intensity);
+			this.glitchEnvelope = 1;
+		}
+		blink() {
+			this.generator.triggerBlink(this.portrait);
+		}
+		setGlitch(level) {
+			this.opts.glitch = Math.max(0, Math.min(1, level));
+		}
+		setMouseTracking(on) {
+			if (on === this.opts.mouseTracking) return;
+			this.opts.mouseTracking = on;
+			if (on) this.mouseTarget().addEventListener("mousemove", this.onMouseMove);
+			else {
+				this.mouseTarget().removeEventListener("mousemove", this.onMouseMove);
+				this.mouse = null;
+			}
+		}
+		setBlink(on) {
+			this.opts.blink = on;
+		}
+		mouseTarget() {
+			return this.opts.trackingBounds === "viewport" ? window : this.canvas;
+		}
+		recomposite() {
+			this.generator.compositeLayersToCanvas(this.portrait.layers, this.portrait.compositeCanvas);
+			this.draw();
+		}
+		tick(deltaMs) {
+			if (this.offscreen) return;
+			const p = this.portrait;
+			let mouseGaze = null;
+			if (this.opts.mouseTracking && this.mouse) {
+				const r = this.canvas.getBoundingClientRect();
+				mouseGaze = this.generator.calculateEyeGazeFromMouse(this.mouse.x, this.mouse.y, r.left + r.width / 2, r.top + r.height / 2, this.opts.trackingBounds === "self" ? this.opts.size : 300);
+			}
+			if (!this.opts.blink) {
+				if (p.blinkState.isBlinking) {
+					p.blinkState.isBlinking = false;
+					p.blinkState.progress = 0;
+				}
+				p.blinkState.nextBlinkTime = Math.max(p.blinkState.nextBlinkTime, 500);
+			}
+			const dirty = this.generator.updatePortraitAnimation(p, deltaMs, { mouseGaze });
+			let glitchDirty = false;
+			if (this.glitchEnvelope > .01) {
+				this.glitchEnvelope *= Math.exp(-deltaMs / 180);
+				glitchDirty = true;
+			} else if (this.glitchEnvelope !== 0) {
+				this.glitchEnvelope = 0;
+				glitchDirty = true;
+			}
+			if (dirty || glitchDirty || this.opts.glitch > .05) this.draw();
+		}
+		/** Draw the composite, with displaced RGB-fringed bands while glitching. */
+		draw() {
+			const ctx = this.canvas.getContext("2d");
+			const frame = this.portrait.compositeCanvas;
+			if (!ctx || !frame) return;
+			const size = this.opts.size;
+			ctx.clearRect(0, 0, size, size);
+			ctx.imageSmoothingEnabled = false;
+			const scale = Math.min(size / frame.width, size / frame.height);
+			const w = frame.width * scale, h = frame.height * scale;
+			const x = (size - w) / 2, y = (size - h) / 2;
+			ctx.drawImage(frame, x, y, w, h);
+			const glitch = Math.max(this.glitchEnvelope, this.opts.glitch);
+			if (glitch < .05) return;
+			const now = performance.now();
+			if (now - this.glitchLayoutTime > 66) {
+				this.glitchLayoutTime = now;
+				const n = 2 + Math.floor(Math.random() * 3);
+				this.glitchBands = Array.from({ length: n }, () => ({
+					y: Math.random(),
+					h: .04 + Math.random() * .12,
+					dx: (Math.random() < .5 ? -1 : 1) * (1 + Math.floor(Math.random() * 3)),
+					tint: Math.random() < .4 ? Math.random() < .5 ? "rgba(255,60,60,0.85)" : "rgba(60,255,255,0.85)" : null
+				}));
+			}
+			for (const band of this.glitchBands) {
+				const sy = Math.floor(band.y * frame.height);
+				const sh = Math.max(1, Math.floor(band.h * frame.height));
+				if (sy + sh > frame.height) continue;
+				const dxPx = Math.round(band.dx * glitch) * scale;
+				if (dxPx === 0) continue;
+				const dy = y + sy * scale, dh = sh * scale;
+				ctx.drawImage(frame, 0, sy, frame.width, sh, x + dxPx, dy, w, dh);
+				if (band.tint) {
+					ctx.save();
+					ctx.globalCompositeOperation = "multiply";
+					ctx.globalAlpha = Math.min(.5, glitch * .5);
+					ctx.fillStyle = band.tint;
+					ctx.fillRect(x, dy, w, dh);
+					ctx.restore();
+				}
+			}
+		}
+	};
+	var F = (eyebrows, mouth) => ({
+		eyebrows,
+		mouth
+	});
+	var MOODS = {
+		dead: {
+			AGGRESSIVE: F("furrowed", "frown"),
+			CAUTIOUS: F("sad", "frown"),
+			COWARDLY: F("raised", "frown"),
+			RECKLESS: F("furrowed", "frown")
+		},
+		hit: {
+			AGGRESSIVE: F("furrowed", "frown"),
+			CAUTIOUS: F("raised", "frown"),
+			COWARDLY: F("sad", "frown"),
+			RECKLESS: F("furrowed", "neutral")
+		},
+		critical: {
+			AGGRESSIVE: F("furrowed", "frown"),
+			CAUTIOUS: F("raised", "frown"),
+			COWARDLY: F("sad", "frown"),
+			RECKLESS: F("neutral", "smile")
+		},
+		winning: {
+			AGGRESSIVE: F("one_raised", "smile"),
+			CAUTIOUS: F("neutral", "smile"),
+			COWARDLY: F("raised", "smile"),
+			RECKLESS: F("raised", "smile")
+		},
+		losing: {
+			AGGRESSIVE: F("furrowed", "frown"),
+			CAUTIOUS: F("sad", "frown"),
+			COWARDLY: F("sad", "frown"),
+			RECKLESS: F("furrowed", "neutral")
+		},
+		idle: {
+			AGGRESSIVE: F("neutral", "smile"),
+			CAUTIOUS: F("neutral", "neutral"),
+			COWARDLY: F("neutral", "neutral"),
+			RECKLESS: F("one_raised", "smile")
+		}
+	};
+	/** The face a character of this personality pulls in this situation. */
+	function expressionForMood(state, personality = "CAUTIOUS") {
+		if (state.isDead) return MOODS.dead[personality];
+		if (state.justHit) return MOODS.hit[personality];
+		if (state.health !== void 0 && state.health < .25) return MOODS.critical[personality];
+		if (state.isWinning) return MOODS.winning[personality];
+		if (state.isWinning === false) return MOODS.losing[personality];
+		return MOODS.idle[personality];
+	}
+	// src/portrait/LivingFace.ts
+	/**
+	* The living face: what a face is doing at a moment, and a portrait that shows it.
+	*
+	* Built for the pilots in Scrapship.io, where faces on the HUD and the news desk needed to feel alive.
+	* AnimatedPortraitPlayer animates with Math.random and frame deltas, so two pages never show the same
+	* blink and nothing can be tested. Here:
+	*
+	* - `lifeAt(seed, now, cue)` is a pure function of the seed and the clock: every page shows the same blink, a held
+	*   frame is the same frame every time, and node can test it. Whole pixels only.
+	* - `LivingFace` draws it: the bundle's layered portrait, repainting only the layer that changed and putting the
+	*   picture together again only when something moved, so a face at rest costs a few sums a frame. The head moves as
+	*   one piece (the layered portrait's own parallax slides hat, hair and face a pixel apart on a slow turn), and the
+	*   light stays put as it turns.
+	* - `LivingFacePool` keeps up to 16 alive at once for a page full of faces.
+	* - `mouthOpenFor` / `mouthAt`: lip sync by letter. `pointerLook`: eyes on the pointer, then back to their own life.
+	*/
+	var unit = (seed, n, salt) => {
+		let h = (seed ^ Math.imul(n + 1, 2654435761) ^ Math.imul(salt + 1, 2146121005)) >>> 0;
+		h = Math.imul(h ^ h >>> 16, 2246822507);
+		h = Math.imul(h ^ h >>> 13, 3266489909);
+		return ((h ^ h >>> 16) >>> 0) / 4294967296;
+	};
+	var BLINK_MS = 3400;
+	var GLANCE_MS = 2600;
+	var MOOD_MS = 6500;
+	var FLINCH_MS = 520;
+	var clampI = (v, a, b) => Math.max(a, Math.min(b, Math.round(v)));
+	/** One blink, ms after it starts: the lid shuts in 70, holds 40, opens in 120. */
+	function lidOf(dt) {
+		if (!(dt >= 0 && dt < 230)) return 0;
+		const p = dt < 70 ? dt / 70 : dt < 110 ? 1 : 1 - (dt - 110) / 120;
+		const e = p * p * (3 - 2 * p);
+		return e >= .85 ? 2 : e > .35 ? 1 : 0;
+	}
+	var maxLid = (a, b) => a > b ? a : b;
+	/** What the face of this seed is doing at `now` (ms), told `cue`. Pure: same arguments, same answer. */
+	function lifeAt(seed, now, cue = {}) {
+		seed = seed >>> 0;
+		const openOf = clampI((cue.open || 0) * 5, 0, 4);
+		if (cue.calm) {
+			const l = cue.shut ? 2 : 0;
+			return {
+				lid: l,
+				lidR: l,
+				down: false,
+				gx: 0,
+				hx: 0,
+				hy: 0,
+				by: 0,
+				open: openOf,
+				brows: cue.brows || "neutral",
+				mouth: cue.mouth || "neutral"
+			};
+		}
+		const t = Math.max(0, +now || 0) + unit(seed, 0, 9) * 6e4, sec = t / 1e3;
+		const bn = Math.floor(t / BLINK_MS), bd = t - bn * BLINK_MS - (300 + unit(seed, bn, 1) * 2300);
+		let lid = maxLid(lidOf(bd), unit(seed, bn, 2) < .15 ? lidOf(bd - 310) : 0);
+		if (cue.blinkAt != null) lid = maxLid(lid, lidOf(now - cue.blinkAt));
+		let gx = 0, hx = 0, hy = 0, down = false;
+		if (cue.look) {
+			gx = clampI(cue.look.x, -1, 1);
+			down = cue.look.y > .5 && cue.look.lids !== false;
+			hx = clampI(cue.look.x * 1.4, -2, 2);
+			hy = cue.look.y > .5 ? 1 : 0;
+		} else {
+			const gn = Math.floor(t / GLANCE_MS), r = unit(seed, gn, 3), dur = 450 + unit(seed, gn, 5) * 700, gd = t - gn * GLANCE_MS - unit(seed, gn, 4) * 1200;
+			const side = r < (cue.talking ? .1 : .34), low = !side && !cue.talking && r < .42, dir = unit(seed, gn, 6) < .5 ? -1 : 1;
+			if (side && gd >= 0 && gd < dur) gx = dir;
+			if (side && gd >= 90 && gd < dur + 90) hx = dir;
+			if (low && gd >= 0 && gd < dur) {
+				down = true;
+				hy = gd >= 90 ? 1 : 0;
+			}
+		}
+		const p1 = unit(seed, 0, 11) * 6.283, p2 = unit(seed, 0, 12) * 6.283;
+		const sway = Math.sin(sec * .31 + p1) + Math.sin(sec * .73 + p1 * 1.7), nod = Math.sin(sec * .27 + p2) + Math.sin(sec * .61 + p2 * 1.3);
+		if (!cue.look) {
+			hx += sway > 1.45 ? 1 : sway < -1.45 ? -1 : 0;
+			if (nod > 1.5) hy += 1;
+		}
+		const by = cue.breath === false ? 0 : Math.sin(sec * 2.1 + unit(seed, 0, 13) * 6.283) > .55 ? 1 : 0;
+		let brows = cue.brows || null, mouth = cue.mouth || null;
+		if (!brows && !mouth && (cue.dmg ?? 0) > 0) {
+			brows = cue.dmg >= 3 ? "sad" : "furrowed";
+			mouth = cue.dmg >= 2 ? "frown" : "neutral";
+		}
+		if (!brows && !mouth && !cue.talking) {
+			const en = Math.floor(t / MOOD_MS), r = unit(seed, en, 7), ed = t - en * MOOD_MS - unit(seed, en, 8) * 3e3;
+			if (ed >= 0 && ed < 900 + unit(seed, en, 10) * 900) {
+				if (r < .18) brows = "raised";
+				else if (r < .3) {
+					brows = "one_raised";
+					mouth = "smile";
+				} else if (r < .4) mouth = "smile";
+			}
+		}
+		const fd = cue.hitAt != null ? now - cue.hitAt : -1;
+		if (fd >= 0 && fd < 520) {
+			const ft = fd / 520, decay = Math.exp(-4.5 * ft), amp = 3 * decay * Math.cos(ft * Math.PI * 5);
+			const a = unit(seed, Math.floor(cue.hitAt) | 0, 14) * 6.283;
+			hx += Math.round(Math.cos(a) * amp);
+			hy += Math.round(Math.sin(a) * .5 * amp + decay * .8);
+			if (fd < 170) lid = 2;
+			if (!cue.brows) brows = "furrowed";
+			if (!cue.mouth) mouth = "frown";
+		}
+		if (down && !lid) lid = 1;
+		if (cue.shut) {
+			lid = 2;
+			down = false;
+			gx = 0;
+		}
+		const lidR = cue.wink ? 2 : lid;
+		return {
+			lid,
+			lidR,
+			down: down && lid < 2,
+			gx: lid ? 0 : gx,
+			hx: clampI(hx, -3, 3),
+			hy: clampI(hy, -2, 2),
+			by,
+			open: openOf,
+			brows: brows || "neutral",
+			mouth: mouth || "neutral"
+		};
+	}
+	/**
+	* How open the mouth is for a letter. The portrait's five mouth openings are SHAPES, not sizes in order: 0 shut,
+	* 0.2 a round dark O (it looks widest), 0.4 a small gap, 0.6 the teeth, 0.8 teeth and tongue. So: wide on A, teeth
+	* on E and I, round on O and U, shut on M, B and P and between words, the small gap on any other letter or digit.
+	*/
+	var MOUTH_SHAPES = {
+		A: .8,
+		E: .6,
+		I: .6,
+		O: .2,
+		U: .2,
+		M: 0,
+		B: 0,
+		P: 0
+	};
+	function mouthOpenFor(ch) {
+		const c = (ch ?? "").toUpperCase();
+		if (!c) return 0;
+		const v = MOUTH_SHAPES[c];
+		return v != null ? v : /[A-Z0-9]/.test(c) ? .4 : 0;
+	}
+	/** The mouth while `line` is said, `shown` letters in (the letter being said is the last one shown). */
+	function mouthAt(line, shown) {
+		if (!line || shown <= 0) return 0;
+		return mouthOpenFor(line[Math.min(line.length, shown) - 1]);
+	}
+	/** A finger counts this long after it last moved, a mouse this long. */
+	var TOUCH_HOLD_MS = 2500;
+	var MOUSE_HOLD_MS = 2e4;
+	/**
+	* Where a face whose middle is at (cx, cy), `size` across, looks to meet the pointer: a cue's look, or null when
+	* there is no pointer to follow (none yet, or it went quiet), and the face goes back to its own life.
+	* lids: false keeps the eyes open as the head dips (controls usually sit under a face).
+	*/
+	function pointerLook(p, cx, cy, size, now, lids = false) {
+		if (!p || now - p.at > (p.touch ? 2500 : 2e4)) return null;
+		const c = (v) => Math.max(-1, Math.min(1, v / (size * .9)));
+		return {
+			x: c(p.x - cx),
+			y: c(p.y - cy),
+			lids
+		};
+	}
+	var LIDS = [
+		0,
+		.6,
+		1
+	];
+	var HEAD = {
+		face: 1,
+		eyeSockets: 1,
+		eyeIris: 1,
+		features: 1,
+		facialHair: 1,
+		damage: 1,
+		frontHair: 1,
+		headwear: 1,
+		accessories: 1
+	};
+	/** One face alive: `at(now, cue)` gives its 64x64 canvas at that moment. Needs a canvas (a page, or node-canvas). */
+	var LivingFace = class {
+		constructor(params, opts = {}) {
+			this.state = null;
+			this.used = 0;
+			this.composites = 0;
+			this.hitAt = null;
+			this.seed = params.seed >>> 0;
+			this.generator = new CharacterPortraitGenerator(params.seed);
+			this.portrait = this.generator.generateAnimatedPortrait(opts.bare ? {
+				...params,
+				backgroundType: "none"
+			} : params);
+		}
+		get canvas() {
+			return this.portrait.compositeCanvas;
+		}
+		layer(type) {
+			return this.portrait.layers.find((l) => l.type === type);
+		}
+		paint(type, fn) {
+			const l = this.layer(type);
+			if (!l) return;
+			const buf = new PixelBuffer(64, 64), c = l.canvas.getContext("2d");
+			c.clearRect(0, 0, 64, 64);
+			if (fn(buf) !== false) c.drawImage(buf.toCanvas(), 0, 0);
+		}
+		/**
+		* The face at `now` (ms), told `cue`. `hit: true` starts a flinch at this moment (and again while hits keep
+		* coming), for callers that only know "hit this frame"; `cue.hitAt` gives the moment yourself.
+		*/
+		at(now, cue = {}) {
+			this.used = now;
+			if (cue.hit && (this.hitAt == null || now - this.hitAt >= 520 || now < this.hitAt)) this.hitAt = now;
+			const s = lifeAt(this.seed, now, cue.hitAt == null && this.hitAt != null ? {
+				...cue,
+				hitAt: this.hitAt
+			} : cue);
+			const was = this.state, P = this.portrait, gen = this.generator;
+			let dirty = !was;
+			if (!was || s.lid !== was.lid || s.lidR !== was.lidR || s.down !== was.down || s.gx !== was.gx) {
+				this.paint("eyeSockets", (buf) => gen.renderEyeSocketsWithBlink(buf, P.derived, LIDS[s.lid], LIDS[s.lidR], s.down));
+				this.paint("eyeIris", (buf) => {
+					if (s.lid && s.lidR) return false;
+					gen.renderEyeIris(buf, P.derived, s.gx, 0);
+				});
+				if (!s.lid !== !s.lidR) this.layer("eyeIris").canvas.getContext("2d").clearRect(s.lid ? 0 : 32, 0, 32, 64);
+				dirty = true;
+			}
+			if (!was || s.brows !== was.brows || s.mouth !== was.mouth || s.open !== was.open) {
+				P.expressionState.eyebrows = s.brows;
+				P.expressionState.mouth = s.mouth;
+				P.expressionState.mouthOpenProgress = s.open / 5;
+				gen.regenerateFeaturesLayer(P);
+				dirty = true;
+			}
+			const turn = clampI(s.hx, -2, 2);
+			if (was ? turn !== clampI(was.hx, -2, 2) : turn !== 0) {
+				gen.regenerateFaceLayer(P, gen.adjustLightForHeadTurn(DEFAULT_LIGHT_DIRECTION, turn * Math.PI / 20, 0));
+				dirty = true;
+			}
+			if (!was || s.hx !== was.hx || s.hy !== was.hy || s.by !== was.by) {
+				for (const l of P.layers) if (HEAD[l.type]) {
+					l.offsetX = s.hx;
+					l.offsetY = s.hy;
+				} else if (l.type === "backHair") {
+					l.offsetX = Math.trunc(s.hx / 2);
+					l.offsetY = s.hy;
+				} else if (l.type === "body") {
+					l.offsetX = 0;
+					l.offsetY = s.by;
+				}
+				dirty = true;
+			}
+			if (dirty) {
+				gen.compositeLayersToCanvas(P.layers, P.compositeCanvas);
+				this.composites++;
+			}
+			this.state = s;
+			return P.compositeCanvas;
+		}
+	};
+	/**
+	* A page full of faces: up to `cap` alive at once (default 16). `face(key, params)` gives the living face for a key,
+	* making it if there is room; when every one was drawn in the last `idleMs` it gives null and the caller draws the
+	* still. Building a face costs a few ms, so a caller drawing many may also hold back to a few new ones per frame.
+	*/
+	var LivingFacePool = class {
+		constructor(cap = 16, idleMs = 400) {
+			this.cap = cap;
+			this.idleMs = idleMs;
+			this.lives = /* @__PURE__ */ new Map();
+		}
+		get size() {
+			return this.lives.size;
+		}
+		face(key, params, now, opts = {}) {
+			const k = key + (opts.bare ? "|bare" : "");
+			const had = this.lives.get(k);
+			if (had) {
+				had.used = now;
+				return had;
+			}
+			if (this.lives.size >= this.cap) {
+				let old = null;
+				for (const [kk, v] of this.lives) if (v.used < now - this.idleMs && (old == null || v.used < this.lives.get(old).used)) old = kk;
+				if (old == null) return null;
+				this.lives.delete(old);
+			}
+			const L = new LivingFace(typeof params === "function" ? params() : params, opts);
+			L.used = now;
+			this.lives.set(k, L);
+			return L;
+		}
+		clear() {
+			this.lives.clear();
+		}
+	};
+	// src/damage/damageLevel.ts
+	/**
+	* damageLevel — the ONE HP-fraction → battle-damage level (0–3) mapping,
+	* shared by every avatar renderer.
+	*
+	* The walker's baked blood/bruise/tear buckets and the portrait's face
+	* damage both read it, so they can never disagree. Bucketed so a frame
+	* set only re-renders a few times per fight.
+	*
+	* PURE — no DOM, no RNG. Mark vocabulary for both painters lives in
+	* `faceDamage.ts` (cheek cut → socket bruise → mottled black eye on ONE side).
+	*/
+	function damageLevelFor(hp, maxHp) {
+		if (!(maxHp > 0) || !Number.isFinite(hp)) return 0;
+		const f = hp / maxHp;
+		return f > .66 ? 0 : f > .4 ? 1 : f > .18 ? 2 : 3;
+	}
+	var PARTS = [
+		"head",
+		"torso",
+		"armL",
+		"armR",
+		"legL",
+		"legR"
+	];
+	var TEMPLATE$1 = [
+		".HHHH.",
+		"HHHHHH",
+		"HHHHHH",
+		"HHHHHH",
+		"HHHHHH",
+		".HHHH.",
+		"ATTTTB",
+		"ATTTTB",
+		"ATTTTB",
+		"ATTTTB",
+		"ATTTTB",
+		".LLRR.",
+		".LLRR.",
+		".LLRR.",
+		".LLRR.",
+		".LLRR."
+	];
+	var LETTERS$1 = {
+		H: "head",
+		T: "torso",
+		A: "armL",
+		B: "armR",
+		L: "legL",
+		R: "legR"
+	};
+	/** The part of each cell ('' where the template is empty). */
+	var PART_OF = TEMPLATE$1.flatMap((row) => row.split("").map((c) => LETTERS$1[c] ?? ""));
+	function cellAt(x, y) {
+		return x < 0 || y < 0 || x >= 6 || y >= 16 ? -1 : y * 6 + x;
+	}
+	function cellX(cell) {
+		return cell % 6;
+	}
+	function cellY(cell) {
+		return Math.floor(cell / 6);
+	}
+	function partOf(cell) {
+		return PART_OF[cell] ?? "";
+	}
+	/** A whole body. */
+	function fresh() {
+		const body = /* @__PURE__ */ new Uint8Array(96);
+		for (let cell = 0; cell < 96; cell++) body[cell] = PART_OF[cell] ? 1 : 0;
+		return body;
+	}
+	/** Every living cell. */
+	function living(body) {
+		const cells = [];
+		for (let cell = 0; cell < 96; cell++) if (body[cell]) cells.push(cell);
+		return cells;
+	}
+	/** Rows of a leg still standing, counted down from the hip (0 to LEG_ROWS). Half a row still stands. */
+	function legLength(body, leg) {
+		const x = leg === "legL" ? 1 : 3;
+		let rows = 0;
+		for (let y = 11; y < 16; y++) {
+			if (!body[cellAt(x, y)] && !body[cellAt(x + 1, y)]) break;
+			rows++;
+		}
+		return rows;
+	}
+	/** Rows the body has sunk because its legs are shorter: the longer leg carries it. */
+	function sink(body) {
+		return 5 - Math.max(legLength(body, "legL"), legLength(body, "legR"));
+	}
+	// src/doll/look.ts
+	/**
+	* The doll's colours, from the same identity and palettes the portrait and the walker use, and the colour of every
+	* cell for four facings. One pixel each: skin, hair, eyes, a hat or a covering, a beard, the clothes.
+	*/
+	var FACINGS = [
+		"front",
+		"back",
+		"left",
+		"right"
+	];
+	/** The walker's own pants and boots, so the doll and the walker dress alike. */
+	var PANTS = "#34343c";
+	var BOOTS = "#1e1e26";
+	var RAW = ["#a8101c", "#6e0c16"];
+	var LABCOAT = "#d8d8d0";
+	var BARE = /* @__PURE__ */ new Set(["bald", "shaved"]);
+	var SHORT = /* @__PURE__ */ new Set(["buzz"]);
+	var LONG = /* @__PURE__ */ new Set([
+		"long",
+		"long_wavy",
+		"curly_long",
+		"ponytail",
+		"side_braid",
+		"braids",
+		"locs",
+		"long_bangs",
+		"pigtails",
+		"mullet"
+	]);
+	var FULL_BEARD = /* @__PURE__ */ new Set([
+		"full_beard",
+		"mutton_chops",
+		"chinstrap"
+	]);
+	var CHIN = /* @__PURE__ */ new Set([
+		"goatee",
+		"van_dyke",
+		"soul_patch"
+	]);
+	var LIP = /* @__PURE__ */ new Set(["mustache", "handlebar"]);
+	var FRAMES = /* @__PURE__ */ new Set(["hijab", "hood"]);
+	/** The colour of a hat on the doll, as the walker paints it. */
+	function hatOf(headwear, cloth) {
+		switch (headwear) {
+			case "":
+			case "none": return null;
+			case "hardhat": return {
+				colour: "#d8c030",
+				kind: "crown"
+			};
+			case "helmet": return {
+				colour: "#6a7078",
+				kind: "crown"
+			};
+			case "cowboy": return {
+				colour: "#a87040",
+				kind: "crown"
+			};
+			case "beanie":
+			case "turban":
+			case "ushanka": return {
+				colour: cloth.secondary,
+				kind: "crown"
+			};
+			case "bandana":
+			case "headband": return {
+				colour: cloth.accent,
+				kind: "band"
+			};
+			case "goggles_up": return {
+				colour: "#403020",
+				kind: "band"
+			};
+			case "headset": return {
+				colour: "#303030",
+				kind: "ears"
+			};
+			default: return {
+				colour: cloth.primary,
+				kind: "crown"
+			};
+		}
+	}
+	/** The doll's colours for an identity (from resolveIdentity). */
+	function dollLook(id, options = {}) {
+		const skin = getSkinPalette(id.skinTone);
+		const hair = getHairPalette(id.hairColor);
+		const eye = getEyePalette(id.eyeColor);
+		const cloth = getClothingPalette(id.clothingColor);
+		const family = GARMENT_FAMILY[id.clothing] ?? "slim";
+		const labcoat = id.clothing === "labcoat";
+		const shirt = options.shirt ?? (labcoat ? LABCOAT : cloth.primary);
+		const sleeve = options.shirt ? darkenColor(options.shirt, .3) : id.clothing === "tank" ? skin.base : labcoat ? LABCOAT : cloth.secondary;
+		const legs = family === "suit" ? labcoat ? LABCOAT : options.shirt ?? cloth.primary : PANTS;
+		const frame = FRAMES.has(id.headwear) ? cloth.primary : "";
+		return {
+			skin: skin.base,
+			skinDark: skin.shadow,
+			hair: hair.base,
+			hairDark: hair.shadow,
+			eye: darkenColor(eye.iris, .6),
+			shirt,
+			shirtDark: darkenColor(shirt, .3),
+			sleeve,
+			pants: legs,
+			boots: BOOTS,
+			scalp: BARE.has(id.hairStyle) ? "none" : SHORT.has(id.hairStyle) ? "short" : "full",
+			long: LONG.has(id.hairStyle),
+			hat: frame ? {
+				colour: frame,
+				kind: "crown"
+			} : hatOf(id.headwear, cloth),
+			frame,
+			beard: FULL_BEARD.has(id.facialHair) ? "full" : CHIN.has(id.facialHair) ? "chin" : LIP.has(id.facialHair) ? "lip" : "",
+			hem: family === "drape",
+			raw: options.raw ?? RAW
+		};
+	}
+	/** Which columns of the head are its sides from this facing: the near cheek shows the face, the far side hair. */
+	function backSide(facing, x) {
+		return facing === "left" ? x === 5 : facing === "right" ? x === 0 : x === 0 || x === 5;
+	}
+	/** The colour of one cell of a whole body. */
+	function cellColour(look, cell, facing = "front", blink = false) {
+		const x = cellX(cell);
+		const y = cellY(cell);
+		const hair = look.scalp === "none" ? look.skin : look.hair;
+		if (y <= 5) {
+			const crown = look.hat?.kind === "crown" ? look.hat.colour : "";
+			if (y === 0) return crown || hair;
+			if (y === 1) return crown || (look.hat?.kind === "band" ? look.hat.colour : look.scalp === "full" ? look.hair : look.skin);
+			if (facing === "back") {
+				if (look.frame) return look.frame;
+				if (y === 5) return look.long ? look.hair : look.skinDark;
+				return look.scalp === "full" ? look.hair : look.scalp === "short" && y === 2 ? look.hair : look.skin;
+			}
+			if (backSide(facing, x) && y <= 4) {
+				if (look.frame) return look.frame;
+				if (y === 2 && look.hat?.kind === "ears") return look.hat.colour;
+				if (look.scalp === "full" && (y === 2 || look.long)) return look.hair;
+			}
+			if (y === 3 && !blink) {
+				if ((facing === "left" ? [0, 2] : facing === "right" ? [3, 5] : [1, 4]).includes(x)) return look.eye;
+			}
+			if (y === 4 && look.beard === "lip") {
+				if ((facing === "left" ? [1] : facing === "right" ? [4] : [2, 3]).includes(x)) return look.hair;
+			}
+			if (y === 5) {
+				if (look.beard === "full" && !(facing === "left" && x === 4) && !(facing === "right" && x === 1)) return look.hair;
+				if (look.beard === "chin") {
+					if ((facing === "left" ? [1, 2] : facing === "right" ? [3, 4] : [2, 3]).includes(x)) return look.hair;
+				}
+				return look.frame && (x === 1 || x === 4) ? look.frame : look.skinDark;
+			}
+			return look.skin;
+		}
+		if (y <= 10) {
+			if (x === 0 || x === 5) return y === 10 ? look.skin : look.sleeve;
+			if (y === 6 && facing === "back" && look.long && !look.frame) return look.hair;
+			if (y === 10) return look.pants === "#34343c" ? PANTS : look.shirtDark;
+			return x === 4 ? look.shirtDark : look.shirt;
+		}
+		if (y === 11 && look.hem) return x === 1 || x === 2 ? look.shirt : look.shirtDark;
+		return y >= 15 ? look.boots : look.pants;
+	}
+	/** True when a living cell borders a hole where the body used to be: it shows raw. */
+	function torn(cells, cell) {
+		const x = cellX(cell);
+		const y = cellY(cell);
+		for (const other of [
+			cellAt(x - 1, y),
+			cellAt(x + 1, y),
+			cellAt(x, y - 1),
+			cellAt(x, y + 1)
+		]) if (other >= 0 && PART_OF[other] && !cells[other]) return true;
+		return false;
+	}
+	/** The colour a cell shows now: its own, or raw where the body is torn next to it. */
+	function shownColour(cells, look, cell, facing = "front", blink = false) {
+		if (torn(cells, cell)) return (cell * 7 + cellY(cell)) % 3 === 0 ? look.raw[1] : look.raw[0];
+		return cellColour(look, cell, facing, blink);
+	}
+	/** Every cell of a whole body has a colour (for checks). */
+	function paintedCells(look, facing) {
+		const out = [];
+		for (let cell = 0; cell < 96; cell++) if (PART_OF[cell]) out.push(cellColour(look, cell, facing));
+		return out;
+	}
+	// src/doll/pose.ts
+	var REST = Object.freeze({
+		facing: "front",
+		x: 0,
+		y: 0,
+		upperY: 0,
+		legL: [0, 0],
+		legR: [0, 0],
+		armL: 0,
+		armR: 0,
+		armLX: 0,
+		armRX: 0,
+		blink: false,
+		flash: false
+	});
+	/** A fresh pose to change (REST is frozen). */
+	function restPose(facing = "front") {
+		return {
+			...REST,
+			facing,
+			legL: [0, 0],
+			legR: [0, 0]
+		};
+	}
+	/** One text per distinct frame, for caching drawn frames. */
+	function poseKey(pose) {
+		return [
+			pose.facing,
+			pose.x,
+			pose.y,
+			pose.upperY,
+			pose.legL.join("."),
+			pose.legR.join("."),
+			pose.armL,
+			pose.armR,
+			pose.armLX,
+			pose.armRX,
+			pose.blink ? "b" : "",
+			pose.flash ? "f" : ""
+		].join(",");
+	}
+	/** Which way a doll looks, from an angle (0 = right, clockwise on screen: PI/2 = down, towards the viewer). */
+	function facingOf(angle) {
+		const x = Math.cos(angle);
+		if (Math.abs(x) >= .5) return x < 0 ? "left" : "right";
+		return Math.sin(angle) > 0 ? "front" : "back";
+	}
+	/**
+	* A frame of the walk. `phase` 0 to 3 runs with the ground covered: feet down, left leg up, feet down, right leg up.
+	* A leg in the air is a pixel shorter and reaches a pixel the way the doll goes; the body dips as the feet land.
+	*/
+	function walkPose(pose, phase, dirX) {
+		const reach = dirX > .3 ? 1 : dirX < -.3 ? -1 : 0;
+		if (phase === 1) {
+			pose.legL = [reach, -1];
+			pose.armR = -1;
+		} else if (phase === 3) {
+			pose.legR = [reach, -1];
+			pose.armL = -1;
+		} else pose.upperY = 1;
+		return pose;
+	}
+	/**
+	* A doll with no legs. Still: both hands on the ground, holding the body up. Moving, in four phases with the ground
+	* covered: one hand reaches out and plants, the body is hauled after it and drops, then the other hand.
+	*/
+	function crawlPose(pose, phase, dirX, moving) {
+		pose.armL = 1;
+		pose.armR = 1;
+		if (!moving) return pose;
+		const reach = dirX > .3 ? 1 : dirX < -.3 ? -1 : 0;
+		if (phase === 0) {
+			pose.armLX = reach;
+			pose.armL = reach ? 1 : 2;
+		} else if (phase === 2) {
+			pose.armRX = reach;
+			pose.armR = reach ? 1 : 2;
+		} else {
+			pose.x += reach;
+			pose.upperY = 1;
+			pose.armL = 0;
+			pose.armR = 0;
+		}
+		return pose;
+	}
+	/** Cells walked for each quarter of a stride (four phases make one stride). */
+	var STRIDE_CELLS = 3.5;
+	/** A breath: in and out, the body a pixel lower for the first 35% of it. */
+	var BREATH_MS = 1700;
+	/** One blink in each slot of this length, at a time the seed picks. */
+	var BLINK_SLOT_MS = 3800;
+	/** A small seeded hash in 0..1. */
+	function noise(seed, n) {
+		let h = Math.imul((seed | 0) ^ 739982445, 695872825) ^ Math.imul(n | 0, 1759714724);
+		h = Math.imul(h ^ h >>> 15, 2246822507);
+		h = Math.imul(h ^ h >>> 13, 3266489909);
+		return ((h ^ h >>> 16) >>> 0) / 4294967296;
+	}
+	/** The walk or crawl phase (0 to 3) after walking this many cells. */
+	function phaseOf(walked) {
+		return Math.floor(Math.max(0, walked) / STRIDE_CELLS) % 4;
+	}
+	/** True while a seed's doll is blinking at this moment (seeded, the same on every screen). */
+	function blinkingAt(seed, now) {
+		const slot = Math.floor(now / BLINK_SLOT_MS);
+		const at = slot * BLINK_SLOT_MS + noise(seed, slot) * 3670;
+		return now >= at && now < at + 130;
+	}
+	/** What a doll is doing at a moment: a pure function of its seed, the clock and the cue. */
+	function dollPoseAt(seed, now, cue = {}) {
+		const pose = restPose(cue.facing ?? "front");
+		const phase = phaseOf(cue.walked ?? 0);
+		const dirX = cue.dirX ?? 0;
+		if (cue.crawl) crawlPose(pose, phase, dirX, !!cue.moving);
+		else if (cue.moving) walkPose(pose, phase, dirX);
+		else if (!cue.calm && (now + noise(seed, -1) * 1700) % 1700 < 595) pose.upperY = 1;
+		if (!cue.calm && blinkingAt(seed, now) || cue.blinkAt != null && now >= cue.blinkAt && now < cue.blinkAt + 130) pose.blink = true;
+		if (cue.shotAt != null && now >= cue.shotAt && now - cue.shotAt < 70) {
+			if (pose.facing === "right") pose.x -= 1;
+			else if (pose.facing === "left") pose.x += 1;
+		}
+		if (cue.hitAt != null && now >= cue.hitAt) {
+			if (now - cue.hitAt < 110) {
+				const angle = cue.hitAngle ?? 0;
+				pose.x += Math.round(Math.cos(angle));
+				pose.y += Math.round(Math.sin(angle));
+			}
+			pose.flash = now - cue.hitAt < 70;
+		}
+		pose.x = Math.max(-2, Math.min(2, pose.x));
+		pose.y = Math.max(-2, Math.min(2, pose.y));
+		return pose;
+	}
+	// src/doll/draw.ts
+	/**
+	* Drawing a doll: a list of coloured pixels on its frame (no canvas needed), or straight onto a canvas at any whole
+	* scale. The frame is the grid with MARGIN pixels of room on each side for the parts a pose shifts. The soles stay
+	* on the same row of the frame: a body that lost its legs sinks to them.
+	*/
+	var FRAME_WIDTH = 10;
+	var FRAME_HEIGHT = 20;
+	/** The row of the frame the soles stand on. */
+	var SOLES_ROW = 17;
+	/** Legs first, then the torso and the head, then the arms over them. */
+	var ORDER = [
+		"legL",
+		"legR",
+		"torso",
+		"head",
+		"armL",
+		"armR"
+	];
+	var WHOLE$1 = fresh();
+	/** Where each part is moved to in this pose. */
+	function offsetOf(part, pose, down) {
+		let dx = pose.x;
+		let dy = pose.y + down;
+		if (part === "legL") {
+			dx += pose.legL[0];
+			dy += pose.legL[1];
+		} else if (part === "legR") {
+			dx += pose.legR[0];
+			dy += pose.legR[1];
+		} else {
+			dy += pose.upperY + (part === "armL" ? pose.armL : part === "armR" ? pose.armR : 0);
+			dx += part === "armL" ? pose.armLX : part === "armR" ? pose.armRX : 0;
+		}
+		return [dx, dy];
+	}
+	/** The pixels of a doll in a pose, in drawing order, on its FRAME_WIDTH x FRAME_HEIGHT frame. */
+	function dollPixels(cells, look, pose = REST) {
+		const body = cells ?? WHOLE$1;
+		const down = sink(body);
+		const out = [];
+		for (const part of ORDER) {
+			const [dx, dy] = offsetOf(part, pose, down);
+			for (let cell = 0; cell < 96; cell++) {
+				if (!body[cell] || PART_OF[cell] !== part) continue;
+				out.push({
+					x: 2 + cellX(cell) + dx,
+					y: 2 + cellY(cell) + dy,
+					colour: pose.flash ? "#ffffff" : shownColour(body, look, cell, pose.facing, pose.blink),
+					cell,
+					part
+				});
+			}
+		}
+		return out;
+	}
+	/** Draw a doll onto a canvas with its frame's top left at x, y, each pixel `scale` canvas pixels. Clears nothing. */
+	function drawDoll(ctx, cells, look, pose = REST, x = 0, y = 0, scale = 1) {
+		const s = Math.max(1, Math.round(scale));
+		for (const p of dollPixels(cells, look, pose)) {
+			ctx.fillStyle = p.colour;
+			ctx.fillRect(x + p.x * s, y + p.y * s, s, s);
+		}
+	}
+	/** A doll on a canvas of its own (FRAME_WIDTH x FRAME_HEIGHT times scale). */
+	function dollCanvas(cells, look, pose = REST, scale = 1) {
+		const s = Math.max(1, Math.round(scale));
+		const canvas = document.createElement("canvas");
+		canvas.width = FRAME_WIDTH * s;
+		canvas.height = FRAME_HEIGHT * s;
+		drawDoll(canvas.getContext("2d"), cells, look, pose, 0, 0, s);
+		return canvas;
+	}
+	/**
+	* Where the hands are on the frame in this pose (for something held: see held.ts), and whether the item goes behind
+	* the body (the doll faces away).
+	*/
+	function gripOf(cells, pose = REST) {
+		return {
+			x: 5 + pose.x,
+			y: 10 + sink(cells ?? WHOLE$1) + pose.y + pose.upperY,
+			behind: pose.facing === "back"
+		};
+	}
+	var M = 2;
+	var TEMPLATE = [
+		"HHH",
+		"HHH",
+		"ATB",
+		"ATB",
+		"ATB",
+		"LTR",
+		"L.R",
+		"L.R"
+	];
+	var LETTERS = {
+		H: "head",
+		T: "torso",
+		A: "armL",
+		B: "armR",
+		L: "legL",
+		R: "legR"
+	};
+	var CELLS = [];
+	TEMPLATE.forEach((row, y) => row.split("").forEach((c, x) => {
+		if (LETTERS[c]) CELLS.push({
+			x,
+			y,
+			part: LETTERS[c]
+		});
+	}));
+	/** The colour of one pixel of the crowd doll standing. */
+	function crowdColour(look, x, y, facing = "front") {
+		const hair = look.scalp === "full" ? look.hair : look.skin;
+		if (y === 0) return look.hat && look.hat.kind !== "ears" ? look.hat.colour : hair;
+		if (y === 1) {
+			if (look.frame) return x === 1 && facing !== "back" ? look.skin : look.frame;
+			if (facing === "back") return look.scalp === "full" ? look.hair : look.skinDark;
+			const behind = facing === "left" ? x === 2 : facing === "right" ? x === 0 : false;
+			if (look.scalp === "full" && (behind || look.long && x !== 1)) return look.hair;
+			return look.skin;
+		}
+		if (y <= 4) {
+			if (x !== 1) return y === 4 ? look.skin : look.sleeve;
+			return y === 4 ? look.pants === "#34343c" ? PANTS : look.shirtDark : look.shirt;
+		}
+		if (y === 5 && look.hem) return look.shirt;
+		return y === 7 ? look.boots : look.pants;
+	}
+	/** Lying: the standing pixel x, y laid on the ground with the head the way it faces (left or right). */
+	function laid(x, y, headRight) {
+		return [M + (headRight ? 7 - y : y), 9 - (2 - x)];
+	}
+	/**
+	* The pixels of a crowd doll on its CROWD_FRAME x CROWD_FRAME frame. Standing it takes the pose's facing, steps
+	* (the legs; an arm swing jars at this size), flinch and kick; the breath and blink are left out too.
+	*/
+	function crowdPixels(look, pose = REST, options = {}) {
+		const out = [];
+		const flash = (c) => pose.flash ? "#ffffff" : c;
+		if (options.down || options.crawl) {
+			const headRight = pose.facing !== "left" && pose.facing !== "back";
+			for (const c of CELLS) {
+				const [x, y] = laid(c.x, c.y, headRight);
+				out.push({
+					x: x + pose.x,
+					y,
+					colour: flash(crowdColour(look, c.x, c.y, "front")),
+					part: c.part
+				});
+			}
+			if (options.crawl) {
+				const reach = (options.phase ?? 0) % 2 === 0;
+				const ahead = headRight ? 10 + (reach ? 1 : 0) : 1 - (reach ? 1 : 0);
+				out.push({
+					x: ahead + pose.x,
+					y: 9,
+					colour: flash(look.skin),
+					part: headRight ? "armR" : "armL"
+				});
+			}
+			return out;
+		}
+		const left = Math.floor(9 / 2);
+		for (const part of [
+			"legL",
+			"legR",
+			"torso",
+			"head",
+			"armL",
+			"armR"
+		]) {
+			let dx = pose.x + left;
+			let dy = pose.y + M;
+			if (part === "legL") {
+				dx += pose.legL[0];
+				dy += pose.legL[1];
+			} else if (part === "legR") {
+				dx += pose.legR[0];
+				dy += pose.legR[1];
+			}
+			for (const c of CELLS) {
+				if (c.part !== part) continue;
+				out.push({
+					x: c.x + dx,
+					y: c.y + dy,
+					colour: flash(crowdColour(look, c.x, c.y, pose.facing)),
+					part
+				});
+			}
+		}
+		return out;
+	}
+	/** Draw a crowd doll with its frame's top left at x, y, each pixel `scale` canvas pixels. Clears nothing. */
+	function drawCrowd(ctx, look, pose = REST, x = 0, y = 0, scale = 1, options = {}) {
+		const s = Math.max(1, Math.round(scale));
+		for (const p of crowdPixels(look, pose, options)) {
+			ctx.fillStyle = p.colour;
+			ctx.fillRect(x + p.x * s, y + p.y * s, s, s);
+		}
+	}
+	/** A crowd doll on a canvas of its own. */
+	function crowdCanvas(look, pose = REST, scale = 1, options = {}) {
+		const s = Math.max(1, Math.round(scale));
+		const canvas = document.createElement("canvas");
+		canvas.width = canvas.height = 12 * s;
+		drawCrowd(canvas.getContext("2d"), look, pose, 0, 0, s, options);
+		return canvas;
+	}
+	/** Where the crowd doll's hand is on its frame (for something held), and whether the item goes behind it. */
+	function crowdGripOf(pose = REST) {
+		return {
+			x: Math.floor(9 / 2) + (pose.facing === "right" ? 2 : pose.facing === "left" ? 0 : 1) + pose.x,
+			y: 5 + pose.y,
+			behind: pose.facing === "back"
+		};
+	}
+	// src/doll/index.ts
+	var doll_exports = /* @__PURE__ */ __exportAll({
+		ARM_SIZE: () => 5,
+		BLINK_MS: () => 130,
+		BLINK_SLOT_MS: () => BLINK_SLOT_MS,
+		BOOTS: () => BOOTS,
+		BREATH_MS: () => BREATH_MS,
+		CELLS: () => 96,
+		CROWD_FRAME: () => 12,
+		CROWD_GROUND: () => 9,
+		CROWD_HEIGHT: () => 8,
+		CROWD_WIDTH: () => 3,
+		FACINGS: () => FACINGS,
+		FLASH_MS: () => 70,
+		FLINCH_MS: () => 110,
+		FRAME_HEIGHT: () => FRAME_HEIGHT,
+		FRAME_WIDTH: () => FRAME_WIDTH,
+		GRIP_ROW: () => 8,
+		HEAD_ROWS: () => 6,
+		HEIGHT: () => 16,
+		LEGS_TOP: () => 11,
+		LEG_ROWS: () => 5,
+		MARGIN: () => 2,
+		PANTS: () => PANTS,
+		PARTS: () => PARTS,
+		PART_OF: () => PART_OF,
+		RAW: () => RAW,
+		RECOIL_MS: () => 70,
+		REST: () => REST,
+		SOLES_ROW: () => SOLES_ROW,
+		STRIDE_CELLS: () => STRIDE_CELLS,
+		TEMPLATE: () => TEMPLATE$1,
+		TORSO_BOTTOM: () => 10,
+		TORSO_TOP: () => 6,
+		WIDTH: () => 6,
+		blinkingAt: () => blinkingAt,
+		cellAt: () => cellAt,
+		cellColour: () => cellColour,
+		cellX: () => cellX,
+		cellY: () => cellY,
+		crawlPose: () => crawlPose,
+		crowdCanvas: () => crowdCanvas,
+		crowdColour: () => crowdColour,
+		crowdGripOf: () => crowdGripOf,
+		crowdPixels: () => crowdPixels,
+		dollCanvas: () => dollCanvas,
+		dollLook: () => dollLook,
+		dollPixels: () => dollPixels,
+		dollPoseAt: () => dollPoseAt,
+		drawCrowd: () => drawCrowd,
+		drawDoll: () => drawDoll,
+		facingOf: () => facingOf,
+		fresh: () => fresh,
+		gripOf: () => gripOf,
+		legLength: () => legLength,
+		living: () => living,
+		paintedCells: () => paintedCells,
+		partOf: () => partOf,
+		phaseOf: () => phaseOf,
+		poseKey: () => poseKey,
+		restPose: () => restPose,
+		shownColour: () => shownColour,
+		sink: () => sink,
+		torn: () => torn,
+		walkPose: () => walkPose
+	});
+	// src/doll/wounds.ts
+	/**
+	* A doll is its pixels: the optional body model that lets a doll be shot apart. A shot is traced through the grid and
+	* the first living cell it meets is the hit; cells that are hit are destroyed, and cells no longer joined to the
+	* torso fall off. Pure functions over the grid in grid.ts, with no engine.
+	*
+	* The numbers that decide a game (how hard each part takes a hit, when a limb counts as lost, what kills) are
+	* DEFAULT_RULES: pass your own to any function that takes `rules`.
+	*/
+	var DEFAULT_RULES = Object.freeze({
+		zones: Object.freeze({
+			head: 1.7,
+			torso: 1,
+			armL: .55,
+			armR: .55,
+			legL: .6,
+			legR: .6
+		}),
+		legLostAt: 3,
+		armLostAt: 1,
+		headlessUnder: 11,
+		cutRows: 2,
+		speed: Object.freeze([
+			1,
+			.65,
+			.35
+		])
+	});
+	/** Rules with some fields changed. */
+	function rulesWith(changes) {
+		return {
+			...DEFAULT_RULES,
+			...changes,
+			zones: {
+				...DEFAULT_RULES.zones,
+				...changes.zones
+			}
+		};
+	}
+	var LINKS = Array.from({ length: 96 }, () => []);
+	function link(a, b) {
+		if (a >= 0 && b >= 0 && PART_OF[a] && PART_OF[b]) {
+			LINKS[a].push(b);
+			LINKS[b].push(a);
+		}
+	}
+	for (let y = 0; y < 16; y++) for (let x = 0; x < 6; x++) {
+		const cell = cellAt(x, y);
+		if (!PART_OF[cell]) continue;
+		const right = cellAt(x + 1, y);
+		const below = cellAt(x, y + 1);
+		if (right >= 0 && PART_OF[right] === PART_OF[cell]) link(cell, right);
+		if (below >= 0 && PART_OF[below] === PART_OF[cell]) link(cell, below);
+	}
+	for (let x = 1; x <= 4; x++) {
+		link(cellAt(x, 5), cellAt(x, 6));
+		link(cellAt(x, 10), cellAt(x, 11));
+	}
+	link(cellAt(0, 6), cellAt(1, 6));
+	link(cellAt(5, 6), cellAt(4, 6));
+	/** The cells a cell holds on to (and is held by). */
+	function linksOf(cell) {
+		return LINKS[cell] ?? [];
+	}
+	var WHOLE = fresh();
+	/** The body as a short text: '' when whole, else the lost cells as hex (4 cells a character, 24 characters). */
+	function encode(body) {
+		let text = "";
+		let any = false;
+		for (let i = 0; i < 96; i += 4) {
+			let nibble = 0;
+			for (let bit = 0; bit < 4; bit++) if (WHOLE[i + bit] && !body[i + bit]) nibble |= 1 << bit;
+			any = any || nibble > 0;
+			text += nibble.toString(16);
+		}
+		return any ? text : "";
+	}
+	/** A body from its text. Anything that is not such a text is a whole body. */
+	function decode(text) {
+		const body = fresh();
+		if (typeof text !== "string" || text.length !== 24) return body;
+		for (let i = 0; i < 96; i += 4) {
+			const nibble = parseInt(text[i / 4], 16);
+			if (!Number.isFinite(nibble)) continue;
+			for (let bit = 0; bit < 4; bit++) if (nibble & 1 << bit) body[i + bit] = 0;
+		}
+		return body;
+	}
+	function count(body, part) {
+		let total = 0;
+		for (let cell = 0; cell < 96; cell++) if (body[cell] && PART_OF[cell] === part) total++;
+		return total;
+	}
+	/** What a body can still do. */
+	function condition(body, rules = DEFAULT_RULES) {
+		const legs = (legLength(body, "legL") <= rules.legLostAt ? 1 : 0) + (legLength(body, "legR") <= rules.legLostAt ? 1 : 0);
+		const arms = (count(body, "armL") <= rules.armLostAt ? 1 : 0) + (count(body, "armR") <= rules.armLostAt ? 1 : 0);
+		const headless = count(body, "head") < rules.headlessUnder;
+		const gone = (y) => !body[cellAt(1, y)] && !body[cellAt(2, y)] && !body[cellAt(3, y)] && !body[cellAt(4, y)];
+		const need = Math.max(1, rules.cutRows);
+		let cut = false;
+		for (let y = 6; y + need - 1 <= 10 && !cut; y++) {
+			cut = true;
+			for (let k = 0; k < need; k++) cut = cut && gone(y + k);
+		}
+		return {
+			legs,
+			arms,
+			headless,
+			cut,
+			fatal: headless || cut,
+			stumps: legs + arms
+		};
+	}
+	/** How fast a body moves, as a share of full speed, with this many legs lost. */
+	function speedFactor(legs, rules = DEFAULT_RULES) {
+		return rules.speed[Math.max(0, Math.min(2, legs))];
+	}
+	/** How much of a hit a part takes. */
+	function zoneOf(part, rules = DEFAULT_RULES) {
+		return rules.zones[part];
+	}
+	/**
+	* The grid of a doll standing with its soles at solesY, centred on x, at `px` world pixels a cell.
+	* A body whose legs are shorter sinks (the longer leg carries it).
+	*/
+	function standAt(body, x, solesY, px = 1) {
+		return {
+			left: x - 6 * px / 2,
+			top: solesY - (16 - sink(body)) * px,
+			px
+		};
+	}
+	/** World position of the centre of a cell. */
+	function cellCentre(at, cell) {
+		return {
+			x: at.left + (cellX(cell) + .5) * at.px,
+			y: at.top + (cellY(cell) + .5) * at.px
+		};
+	}
+	/**
+	* The first living cell met by a shot flying from x0, y0 to x1, y1 (world pixels) past a doll placed at `at`.
+	* `half` is half the width of the shot in world pixels. Null when it touches nothing.
+	*/
+	function trace(body, at, x0, y0, x1, y1, half = 0) {
+		const { left, top, px } = at;
+		const right = left + 6 * px;
+		const bottom = top + 16 * px;
+		if (Math.max(x0, x1) < left - half || Math.min(x0, x1) > right + half || Math.max(y0, y1) < top - half || Math.min(y0, y1) > bottom + half) return null;
+		const length = Math.hypot(x1 - x0, y1 - y0);
+		const dx = length ? (x1 - x0) / length : 0;
+		const dy = length ? (y1 - y0) / length : 0;
+		const offsets = half > 0 ? [
+			0,
+			-half,
+			half
+		] : [0];
+		const stride = px / 2;
+		for (let step = 0; step <= length; step += stride) for (const offset of offsets) {
+			const sx = x0 + dx * step - dy * offset;
+			const sy = y0 + dy * step + dx * offset;
+			const cell = cellAt(Math.floor((sx - left) / px), Math.floor((sy - top) / px));
+			if (cell >= 0 && body[cell]) return {
+				cell,
+				part: PART_OF[cell],
+				at: step,
+				x: sx,
+				y: sy
+			};
+		}
+		return null;
+	}
+	/** The living cell nearest to a world point (a blast, a bite). -1 when nothing is left. */
+	function nearestCell(body, at, x, y) {
+		let best = -1;
+		let bestDistance = Infinity;
+		for (let cell = 0; cell < 96; cell++) {
+			if (!body[cell]) continue;
+			const c = cellCentre(at, cell);
+			const distance = Math.hypot(c.x - x, c.y - y);
+			if (distance < bestDistance) {
+				bestDistance = distance;
+				best = cell;
+			}
+		}
+		return best;
+	}
+	/**
+	* Destroy up to `amount` cells where a shot flying along dirX, dirY struck `cell`: the cell itself, then those
+	* nearest the shot's path, further in before to the side, within `reach` cells. Returns the cells destroyed.
+	* `random` jitters the order a little; pass a seeded one to repeat a wound.
+	*/
+	function carve(body, cell, dirX, dirY, amount, reach = 2.5, random = Math.random) {
+		if (cell < 0 || amount <= 0) return [];
+		const cx = cellX(cell);
+		const cy = cellY(cell);
+		const found = [];
+		for (let other = 0; other < 96; other++) {
+			if (!body[other]) continue;
+			const ox = cellX(other) - cx;
+			const oy = cellY(other) - cy;
+			if (Math.hypot(ox, oy) > reach) continue;
+			const along = ox * dirX + oy * dirY;
+			const aside = Math.abs(ox * -dirY + oy * dirX);
+			found.push({
+				cell: other,
+				score: other === cell ? -1 : aside * 1.6 + (along < 0 ? 1.5 - along : along * .4) + random() * .7
+			});
+		}
+		found.sort((a, b) => a.score - b.score);
+		const gone = found.slice(0, Math.max(1, Math.floor(amount))).map((item) => item.cell);
+		for (const item of gone) body[item] = 0;
+		return gone;
+	}
+	/** Remove every cell no longer joined to the torso (through living cells and joints). Returns them. */
+	function detach(body) {
+		const held = /* @__PURE__ */ new Uint8Array(96);
+		const queue = [];
+		for (let cell = 0; cell < 96; cell++) if (body[cell] && PART_OF[cell] === "torso") {
+			held[cell] = 1;
+			queue.push(cell);
+		}
+		while (queue.length) {
+			const cell = queue.pop();
+			for (const other of LINKS[cell]) if (body[other] && !held[other]) {
+				held[other] = 1;
+				queue.push(other);
+			}
+		}
+		const fallen = [];
+		for (let cell = 0; cell < 96; cell++) if (body[cell] && !held[cell]) {
+			body[cell] = 0;
+			fallen.push(cell);
+		}
+		return fallen;
+	}
+	/** Split cells into pieces: groups of cells that touch side to side or up and down. */
+	function pieces(cells) {
+		const left = new Set(cells);
+		const groups = [];
+		while (left.size) {
+			const start = left.values().next().value;
+			left.delete(start);
+			const group = [start];
+			for (let i = 0; i < group.length; i++) {
+				const x = cellX(group[i]);
+				const y = cellY(group[i]);
+				for (const other of [
+					cellAt(x - 1, y),
+					cellAt(x + 1, y),
+					cellAt(x, y - 1),
+					cellAt(x, y + 1)
+				]) if (left.has(other)) {
+					left.delete(other);
+					group.push(other);
+				}
+			}
+			groups.push(group);
+		}
+		return groups;
+	}
+	/** One shot, start to end: carve where it hit, then let go of what is no longer held. */
+	function shoot(body, hit, dirX, dirY, amount, reach = 2.5, random = Math.random) {
+		return {
+			gone: carve(body, hit, dirX, dirY, amount, reach, random),
+			fallen: detach(body)
+		};
+	}
+	// src/doll/pieces.ts
+	/** What fell off a doll, ready to draw (kept apart from wounds.ts so a server needs no colours). */
+	/**
+	* What fell off, ready to draw: `body` is the body after the shot, `fallen` what detach returned. Each piece keeps
+	* its colours, and is raw where it was torn from the rest. How the pieces fly and land is up to the game.
+	*/
+	function fallenPieces(body, fallen, look, facing = "front") {
+		const was = body.slice();
+		for (const cell of fallen) was[cell] = 1;
+		return pieces(fallen).map((group) => ({
+			cells: group,
+			pixels: group.map((cell) => ({
+				x: cellX(cell),
+				y: cellY(cell),
+				colour: shownColour(was, look, cell, facing)
+			}))
+		}));
+	}
+	// src/doll/hurt.ts
+	var hurt_exports = /* @__PURE__ */ __exportAll({
+		DEFAULT_RULES: () => DEFAULT_RULES,
+		carve: () => carve,
+		cellCentre: () => cellCentre,
+		condition: () => condition,
+		decode: () => decode,
+		detach: () => detach,
+		encode: () => encode,
+		fallenPieces: () => fallenPieces,
+		linksOf: () => linksOf,
+		nearestCell: () => nearestCell,
+		pieces: () => pieces,
+		rulesWith: () => rulesWith,
+		shoot: () => shoot,
+		speedFactor: () => speedFactor,
+		standAt: () => standAt,
+		trace: () => trace,
+		zoneOf: () => zoneOf
+	});
+	// src/doll/held.ts
+	var held_exports = /* @__PURE__ */ __exportAll({
+		BLASTER: () => BLASTER,
+		HELD_DIRECTIONS: () => 16,
+		TINY_BLASTER: () => TINY_BLASTER,
+		drawHeld: () => drawHeld,
+		heldDirection: () => heldDirection,
+		heldPixels: () => heldPixels,
+		heldProblems: () => heldProblems
+	});
+	/** A small blaster, the sample item (6 x 2). */
+	var BLASTER = {
+		pal: [
+			"#0b0d10",
+			"#59626f",
+			"#9aa5b3",
+			"#ff5a4f"
+		],
+		rows: [".11123", ".0...."],
+		gripX: 1,
+		gripY: 0
+	};
+	/** The blaster for the 3 x 8 crowd doll: two pixels. */
+	var TINY_BLASTER = {
+		pal: ["#59626f", "#ff5a4f"],
+		rows: ["01"],
+		gripX: 0,
+		gripY: 0
+	};
+	function paletteIndex(char) {
+		return char >= "a" ? char.charCodeAt(0) - 87 : Number(char);
+	}
+	/** Problems in a piece of art (uneven rows, a colour not in the palette, a grip outside it). Empty when sound. */
+	function heldProblems(art) {
+		const problems = [];
+		if (!art.rows.length) return ["no rows"];
+		const width = art.rows[0].length;
+		art.rows.forEach((row, y) => {
+			if (row.length !== width) problems.push(`row ${y} is ${row.length} wide, not ${width}`);
+			for (const char of row) {
+				if (char === ".") continue;
+				const index = paletteIndex(char);
+				if (!Number.isInteger(index) || index < 0 || index >= art.pal.length) problems.push(`row ${y} uses "${char}", which is not in the palette`);
+			}
+		});
+		if (art.gripX < 0 || art.gripX >= width || art.gripY < 0 || art.gripY >= art.rows.length) problems.push("the grip is outside the art");
+		return problems;
+	}
+	/** The drawn direction nearest to an angle (radians, 0 = right, clockwise on screen), 0 to directions - 1. */
+	function heldDirection(angle, directions = 16) {
+		const step = Math.PI * 2 / directions;
+		return (Math.round(angle / step) % directions + directions) % directions;
+	}
+	/**
+	* The art pointing in one of its directions, as pixels from the grip. Pointing left it is turned over so its top
+	* stays up. Where two pixels land on one, the part nearer the hand shows.
+	*/
+	function heldPixels(art, direction, directions = 16) {
+		const angle = direction * Math.PI * 2 / directions;
+		const cos = Math.cos(angle);
+		const sin = Math.sin(angle);
+		const upright = cos < -.01 ? -1 : 1;
+		const taken = /* @__PURE__ */ new Map();
+		for (let column = art.rows[0].length - 1; column >= 0; column--) art.rows.forEach((row, rowIndex) => {
+			const char = row[column];
+			if (char === ".") return;
+			const along = column - art.gripX;
+			const across = (rowIndex - art.gripY) * upright;
+			const x = Math.round(along * cos - across * sin);
+			const y = Math.round(along * sin + across * cos);
+			taken.set(`${x},${y}`, {
+				x,
+				y,
+				colour: art.pal[paletteIndex(char)]
+			});
+		});
+		return Array.from(taken.values());
+	}
+	/** Draw the art at a grip point on a canvas, each pixel `scale` canvas pixels. */
+	function drawHeld(ctx, art, direction, x, y, scale = 1, directions = 16) {
+		const s = Math.max(1, Math.round(scale));
+		for (const p of heldPixels(art, direction, directions)) {
+			ctx.fillStyle = p.colour;
+			ctx.fillRect(x + p.x * s, y + p.y * s, s, s);
+		}
+	}
+	// src/doll/font.ts
+	var font_exports = /* @__PURE__ */ __exportAll({
+		GLYPH_HEIGHT: () => 5,
+		GLYPH_WIDTH: () => 3,
+		glyph: () => glyph,
+		textCanvas: () => textCanvas,
+		textPixels: () => textPixels,
+		textWidth: () => textWidth
+	});
+	/**
+	* A 3 x 5 pixel font for name tags over dolls: text made of the same pixels as everything else.
+	* Capitals, digits and a little punctuation; lower case is drawn as capitals, anything else as a small box.
+	*/
+	var GLYPHS = {
+		A: [
+			"010",
+			"101",
+			"111",
+			"101",
+			"101"
+		],
+		B: [
+			"110",
+			"101",
+			"110",
+			"101",
+			"110"
+		],
+		C: [
+			"011",
+			"100",
+			"100",
+			"100",
+			"011"
+		],
+		D: [
+			"110",
+			"101",
+			"101",
+			"101",
+			"110"
+		],
+		E: [
+			"111",
+			"100",
+			"110",
+			"100",
+			"111"
+		],
+		F: [
+			"111",
+			"100",
+			"110",
+			"100",
+			"100"
+		],
+		G: [
+			"011",
+			"100",
+			"101",
+			"101",
+			"011"
+		],
+		H: [
+			"101",
+			"101",
+			"111",
+			"101",
+			"101"
+		],
+		I: [
+			"111",
+			"010",
+			"010",
+			"010",
+			"111"
+		],
+		J: [
+			"001",
+			"001",
+			"001",
+			"101",
+			"010"
+		],
+		K: [
+			"101",
+			"101",
+			"110",
+			"101",
+			"101"
+		],
+		L: [
+			"100",
+			"100",
+			"100",
+			"100",
+			"111"
+		],
+		M: [
+			"101",
+			"111",
+			"111",
+			"101",
+			"101"
+		],
+		N: [
+			"110",
+			"101",
+			"101",
+			"101",
+			"101"
+		],
+		O: [
+			"010",
+			"101",
+			"101",
+			"101",
+			"010"
+		],
+		P: [
+			"110",
+			"101",
+			"110",
+			"100",
+			"100"
+		],
+		Q: [
+			"010",
+			"101",
+			"101",
+			"111",
+			"011"
+		],
+		R: [
+			"110",
+			"101",
+			"110",
+			"101",
+			"101"
+		],
+		S: [
+			"011",
+			"100",
+			"010",
+			"001",
+			"110"
+		],
+		T: [
+			"111",
+			"010",
+			"010",
+			"010",
+			"010"
+		],
+		U: [
+			"101",
+			"101",
+			"101",
+			"101",
+			"111"
+		],
+		V: [
+			"101",
+			"101",
+			"101",
+			"101",
+			"010"
+		],
+		W: [
+			"101",
+			"101",
+			"111",
+			"111",
+			"101"
+		],
+		X: [
+			"101",
+			"101",
+			"010",
+			"101",
+			"101"
+		],
+		Y: [
+			"101",
+			"101",
+			"010",
+			"010",
+			"010"
+		],
+		Z: [
+			"111",
+			"001",
+			"010",
+			"100",
+			"111"
+		],
+		"0": [
+			"111",
+			"101",
+			"101",
+			"101",
+			"111"
+		],
+		"1": [
+			"010",
+			"110",
+			"010",
+			"010",
+			"111"
+		],
+		"2": [
+			"110",
+			"001",
+			"010",
+			"100",
+			"111"
+		],
+		"3": [
+			"110",
+			"001",
+			"010",
+			"001",
+			"110"
+		],
+		"4": [
+			"101",
+			"101",
+			"111",
+			"001",
+			"001"
+		],
+		"5": [
+			"111",
+			"100",
+			"110",
+			"001",
+			"110"
+		],
+		"6": [
+			"011",
+			"100",
+			"110",
+			"101",
+			"010"
+		],
+		"7": [
+			"111",
+			"001",
+			"010",
+			"010",
+			"010"
+		],
+		"8": [
+			"010",
+			"101",
+			"010",
+			"101",
+			"010"
+		],
+		"9": [
+			"010",
+			"101",
+			"011",
+			"001",
+			"110"
+		],
+		"-": [
+			"000",
+			"000",
+			"111",
+			"000",
+			"000"
+		],
+		_: [
+			"000",
+			"000",
+			"000",
+			"000",
+			"111"
+		],
+		".": [
+			"000",
+			"000",
+			"000",
+			"000",
+			"010"
+		],
+		"!": [
+			"010",
+			"010",
+			"010",
+			"000",
+			"010"
+		],
+		"?": [
+			"110",
+			"001",
+			"010",
+			"000",
+			"010"
+		],
+		"'": [
+			"010",
+			"010",
+			"000",
+			"000",
+			"000"
+		],
+		" ": [
+			"000",
+			"000",
+			"000",
+			"000",
+			"000"
+		]
+	};
+	var BOX = [
+		"111",
+		"101",
+		"101",
+		"101",
+		"111"
+	];
+	function glyph(char) {
+		return GLYPHS[char.toUpperCase()] ?? BOX;
+	}
+	/** Pixels across a line of text (one clear column between letters). */
+	function textWidth(text) {
+		return text.length ? text.length * 4 - 1 : 0;
+	}
+	/** The lit pixels of a line of text, from its top left corner. */
+	function textPixels(text) {
+		const pixels = [];
+		for (let i = 0; i < text.length; i++) {
+			const rows = glyph(text[i]);
+			for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) if (rows[y][x] === "1") pixels.push([i * 4 + x, y]);
+		}
+		return pixels;
+	}
+	/** A line of text on a canvas of its own, with a dark edge so it reads on anything, each pixel `scale` canvas pixels. */
+	function textCanvas(text, colour, edge = "#05070a", scale = 1) {
+		const s = Math.max(1, Math.round(scale));
+		const canvas = document.createElement("canvas");
+		canvas.width = (textWidth(text) + 2) * s;
+		canvas.height = 7 * s;
+		const ctx = canvas.getContext("2d");
+		const pixels = textPixels(text);
+		ctx.fillStyle = edge;
+		for (const [x, y] of pixels) ctx.fillRect(x * s, y * s, 3 * s, 3 * s);
+		ctx.fillStyle = colour;
+		for (const [x, y] of pixels) ctx.fillRect((x + 1) * s, (y + 1) * s, s, s);
+		return canvas;
+	}
+	exports.ALL_GARMENTS = ALL_GARMENTS;
+	exports.AnimatedPortraitPlayer = AnimatedPortraitPlayer;
+	exports.BLINK_MS = BLINK_MS;
+	exports.BUILTIN_BACKGROUNDS = BUILTIN_BACKGROUNDS;
+	exports.CIVILIAN_COLORWAYS = CIVILIAN_COLORWAYS;
+	exports.CIVILIAN_GARMENTS = CIVILIAN_GARMENTS;
+	exports.COLORWAYS = COLORWAYS;
+	exports.COLORWAY_KEYS = COLORWAY_KEYS;
+	exports.CREED_MARKS = CREED_MARKS;
+	exports.CharacterPortraitGenerator = CharacterPortraitGenerator;
+	exports.DEFAULT_ACCESSORY_POOL = DEFAULT_ACCESSORY_POOL;
+	exports.DEFAULT_HAT_POOL = DEFAULT_HAT_POOL;
+	exports.DEFAULT_LIGHT_DIRECTION = DEFAULT_LIGHT_DIRECTION;
+	exports.DRAWABLE_ACCESSORIES = DRAWABLE_ACCESSORIES;
+	exports.DRAWABLE_AGES = DRAWABLE_AGES;
+	exports.DRAWABLE_EYE_SHAPES = DRAWABLE_EYE_SHAPES;
+	exports.DRAWABLE_GARMENTS = DRAWABLE_GARMENTS;
+	exports.DRAWABLE_GENDERS = DRAWABLE_GENDERS;
+	exports.DRAWABLE_HEADWEAR = DRAWABLE_HEADWEAR;
+	exports.DRAWABLE_NOSES = DRAWABLE_NOSES;
+	exports.DRAWABLE_SKIN_MARKS = DRAWABLE_SKIN_MARKS;
+	Object.defineProperty(exports, "Doll", {
+		enumerable: true,
+		get: function() {
+			return doll_exports;
+		}
+	});
+	Object.defineProperty(exports, "DollWounds", {
+		enumerable: true,
+		get: function() {
+			return hurt_exports;
+		}
+	});
+	exports.EARRING_CHANCE = EARRING_CHANCE;
+	exports.EXTRA_SIGNATURES = EXTRA_SIGNATURES;
+	exports.EYEWEAR = EYEWEAR;
+	exports.EYE_COLOR_OPTIONS = EYE_COLOR_OPTIONS;
+	exports.EYE_COLOR_WEIGHTS = EYE_COLOR_WEIGHTS;
+	exports.FACE_DAMAGE = FACE_DAMAGE;
+	exports.FACE_LENGTHS = FACE_LENGTHS;
+	exports.FACE_SHAPE_KEYS = FACE_SHAPE_KEYS;
+	exports.FACE_WIDTHS = FACE_WIDTHS;
+	exports.FACTION_ARCHETYPES = FACTION_ARCHETYPES;
+	exports.FACTION_INK = FACTION_INK;
+	exports.FLINCH_MS = FLINCH_MS;
+	exports.GARMENT_FAMILY = GARMENT_FAMILY;
+	exports.GENDER_FACIAL_HAIR_POOLS = GENDER_FACIAL_HAIR_POOLS;
+	exports.GENDER_HAIR_POOLS = GENDER_HAIR_POOLS;
+	exports.GLANCE_MS = GLANCE_MS;
+	exports.HAIR_COLOR_OPTIONS = HAIR_COLOR_OPTIONS;
+	exports.HAIR_COLOR_WEIGHTS = HAIR_COLOR_WEIGHTS;
+	exports.HEADWEAR_CHANCE = HEADWEAR_CHANCE;
+	Object.defineProperty(exports, "HeldItem", {
+		enumerable: true,
+		get: function() {
+			return held_exports;
+		}
+	});
+	exports.JOB_APPEARANCE = JOB_APPEARANCE;
+	exports.LAYER_PARALLAX_CONFIG = LAYER_PARALLAX_CONFIG;
+	exports.LIGHTING_PRESETS = LIGHTING_PRESETS;
+	exports.LivingFace = LivingFace;
+	exports.LivingFacePool = LivingFacePool;
+	exports.MOOD_MS = MOOD_MS;
+	exports.MOUSE_HOLD_MS = MOUSE_HOLD_MS;
+	exports.MOUTH_SHAPES = MOUTH_SHAPES;
+	exports.NOSE_TYPES = NOSE_TYPES;
+	exports.NPC_JOBS = NPC_JOBS;
+	exports.PORTRAIT_SIZE = PORTRAIT_SIZE;
+	exports.PixelBuffer = PixelBuffer;
+	Object.defineProperty(exports, "PixelFont", {
+		enumerable: true,
+		get: function() {
+			return font_exports;
+		}
+	});
+	exports.PortraitPalettesData = PortraitPalettesData;
+	exports.PortraitStylesData = PortraitStylesData;
+	exports.PortraitTemplatesData = PortraitTemplatesData;
+	exports.SCAR_CHANCE = SCAR_CHANCE;
+	exports.SCENE_BACKGROUNDS = SCENE_BACKGROUNDS;
+	exports.SKIN_OPTIONS = SKIN_OPTIONS;
+	exports.SKIN_TONE_WEIGHTS = SKIN_TONE_WEIGHTS;
+	exports.SPACE_CONFIG = SPACE_CONFIG;
+	exports.SeededRNG = SeededRNG;
+	exports.TOUCH_HOLD_MS = TOUCH_HOLD_MS;
+	exports.applyGearVisual = applyGearVisual;
+	exports.attributeChoices = attributeChoices;
+	exports.blendColors = blendColors;
+	exports.checkAvatarConfig = checkAvatarConfig;
+	exports.colorwayLabel = colorwayLabel;
+	exports.damageLevelFor = damageLevelFor;
+	exports.darkenColor = darkenColor;
+	exports.defaultBackgroundFor = defaultBackgroundFor;
+	exports.drawableFaceShapes = drawableFaceShapes;
+	exports.drawableFacialHair = drawableFacialHair;
+	exports.drawableHairStyles = drawableHairStyles;
+	exports.dressBustCreed = dressBustCreed;
+	exports.dressFactionBackdrop = dressFactionBackdrop;
+	exports.dressIconCreed = dressIconCreed;
+	exports.expressionForMood = expressionForMood;
+	exports.extendAvatarConfig = extendAvatarConfig;
+	exports.extraOf = extraOf;
+	exports.eyewearOf = eyewearOf;
+	exports.faceDamageMarks = faceDamageMarks;
+	exports.factionColorwayKey = factionColorwayKey;
+	exports.factionFromColorway = factionFromColorway;
+	exports.factionFromSeed = factionFromSeed;
+	exports.factionJewel = factionJewel;
+	exports.factionLook = factionLook;
+	exports.factionMark = factionMark;
+	exports.factionNames = factionNames;
+	exports.factionNight = factionNight;
+	exports.fill = fill;
+	exports.generatePortraitCanvas = generatePortraitCanvas;
+	exports.generatePortraitName = generatePortraitName;
+	exports.getAccessoryPalette = getAccessoryPalette;
+	exports.getAvatarConfig = getAvatarConfig;
+	exports.getClothingPalette = getClothingPalette;
+	exports.getEyePalette = getEyePalette;
+	exports.getFaceTemplate = getFaceTemplate;
+	exports.getFacialHairStyle = getFacialHairStyle;
+	exports.getFeaturePlacement = getFeaturePlacement;
+	exports.getHairPalette = getHairPalette;
+	exports.getHairStyle = getHairStyle;
+	exports.getJobPortraitConfig = getJobPortraitConfig;
+	exports.getSkinPalette = getSkinPalette;
+	exports.hasFaceMark = hasFaceMark;
+	exports.hash2 = hash2;
+	exports.hex = hex;
+	exports.hexToRgb = hexToRgb;
+	exports.isFactionArchetype = isFactionArchetype;
+	exports.lengthName = lengthName;
+	exports.lidOf = lidOf;
+	exports.lifeAt = lifeAt;
+	exports.lightenColor = lightenColor;
+	exports.loadBundledData = loadBundledData;
+	exports.mouthAt = mouthAt;
+	exports.mouthOpenFor = mouthOpenFor;
+	exports.normalizeGarment = normalizeGarment;
+	exports.paintBlur = paintBlur;
+	exports.paintGradient = paintGradient;
+	exports.pointerLook = pointerLook;
+	exports.portraitParamsOf = portraitParamsOf;
+	exports.resetAvatarConfig = resetAvatarConfig;
+	exports.resolveIdentity = resolveIdentity;
+	exports.rgbToHex = rgbToHex;
+	exports.seedFromName = seedFromName;
+	exports.setAvatarConfig = setAvatarConfig;
+	exports.signatureFor = signatureFor;
+	exports.stars = stars;
+	exports.toStoredIdentity = toStoredIdentity;
+	exports.vignette = vignette;
+	exports.walkerAppearanceOf = walkerAppearanceOf;
+	exports.widthName = widthName;
+	exports.withAccessories = withAccessories;
+	return exports;
+})({});

@@ -87,6 +87,7 @@ Copy one file from [`bundle/`](bundle):
 
 - `avatar-face.iife.js`: a classic `<script src>`; it sets `window.AvatarGen`.
 - `avatar-face.js`: an ES module for `<script type="module">` or `import`.
+- `avatar-doll.js` / `avatar-doll.iife.js`: faces plus the small dolls (6x16 and 3x8), without the full-body walker.
 - `avatar-gen.js` / `avatar-gen.iife.js`: the same plus full bodies.
 
 Each file stands alone (no imports, data inlined, unminified so you can read and edit it in place).
@@ -154,7 +155,7 @@ There is also `AnimatedPortraitPlayer`, an older self-running player that owns a
 
 ## The doll
 
-A third size of the same identity: 6 pixels wide and 16 tall, one pixel for every cell of its body. It is in the full entry (`index.ts`, `avatar-gen.js`) as four namespaces, so it never clashes with the walker or the living face.
+A third size of the same identity: 6 pixels wide and 16 tall, one pixel for every cell of its body. It is in the full entry (`index.ts`, `avatar-gen.js`) and the doll entry (`doll-entry.ts`, `avatar-doll.js`: faces and dolls, no walker) as four namespaces, so it never clashes with the walker or the living face.
 
 ```ts
 import { resolveIdentity, Doll } from './avatar';
