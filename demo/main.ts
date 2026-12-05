@@ -5,11 +5,13 @@
 import {
   CharacterPortraitGenerator, generatePortraitName, LivingFace, mouthAt, pointerLook, AvatarWalkerGenerator, walkerAppearanceOf,
   SPACE_CONFIG, setAvatarConfig,
+  Doll,
   type AvatarConfig, type Gender, type EyebrowExpression, type MouthExpression, type LifeCue, type Pointer,
 } from '../src/index';
 import { VILLAGE_CONFIG } from '../examples/village';
 import { Studio, newSeed, themeOf, rowOf } from './studio';
 import { nameOf, type Field, type Key, type Tab } from './fields';
+import { DollBay, STAGE_W, STAGE_H, FLOOR } from './dollBay';
 
 const THEMES: Record<string, AvatarConfig> = { village: VILLAGE_CONFIG };
 const theme = themeOf(location.hash);
@@ -17,13 +19,16 @@ const config = (theme && THEMES[theme]) || SPACE_CONFIG;
 setAvatarConfig(config);
 
 const studio = new Studio(config, newSeed());
-let active = studio.loadHash(location.hash) ?? 'face';
+/** The Doll tab is the page's own (not a row of picks): the 6 x 16 doll of the same person. */
+const DOLL = 'doll';
+let active = studio.loadHash(location.hash) ?? (new URLSearchParams(location.hash.slice(1)).get('tab') === DOLL ? DOLL : 'face');
+const tabList = [...studio.tabs.map((t) => ({ id: t.id, label: t.label })), { id: DOLL, label: 'Doll' }];
 /** The open sub-tab (row) of each tab; a tab opens on its first row. */
 const rows = new Map<string, Key>();
 {
   const r = rowOf(location.hash);
-  const tab = studio.tabs.find((t) => t.id === active)!;
-  if (r && tab.fields.some((f) => f.key === r)) rows.set(active, r as Key);
+  const tab = studio.tabs.find((t) => t.id === active);
+  if (r && tab && tab.fields.some((f) => f.key === r)) rows.set(active, r as Key);
 }
 const rowIn = (t: Tab): Field => t.fields.find((f) => f.key === rows.get(t.id)) ?? t.fields[0]!;
 
@@ -97,6 +102,7 @@ function frame(now: number): void {
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.drawImage(pic, 0, 0, cv.width, cv.height);
   }
+  if (active === DOLL) drawBay(now);
   if (body.length) {
     const i = live.walk && woken ? Math.floor(now / 110) % body.length : 0;
     const w = $('walk') as HTMLCanvasElement;
@@ -119,6 +125,11 @@ function renderStage(): void {
   face = new LivingFace(studio.paramsOf());
   drawn = -1;
   body = new AvatarWalkerGenerator().generateStride(walkerAppearanceOf(id), Number(studio.picks.get('damage') ?? 0));
+  const name = generatePortraitName(studio.seed, id.gender as Gender);
+  if (!bay) bay = new DollBay(studio.seed, id, name.split(' ')[0]!);
+  else if (bay.seed !== studio.seed || bayLook !== JSON.stringify(id)) bay.setPerson(studio.seed, id, name.split(' ')[0]!);
+  bayLook = JSON.stringify(id);
+  if (active === DOLL && !document.getElementById('bay')) renderBay();
   delete ($('walk') as HTMLCanvasElement).dataset.f;
   cv.onclick = () => { wake(); live.hitAt = performance.now(); };
   renderLocks();
@@ -208,10 +219,139 @@ function buildName(): void {
   form.onsubmit = (e) => { e.preventDefault(); if (!input.value.trim()) return; studio.fromName(input.value); redraw(); };
 }
 
+// ---- The Doll tab: the same person as a 6 x 16 doll on a small stage. Shoot it apart, then reset. ----
+let bay: DollBay | null = null;
+let bayLook = '';
+let bayTurns = '';
+let bayFacing = '';
+const FACING_NAMES: Array<[Doll.Facing, string]> = [['front', 'Front'], ['back', 'Back'], ['left', 'Left'], ['right', 'Right']];
+
+function bayScale(): number { return tiny.matches ? 6 : phone.matches ? 8 : 12; }
+
+/** The stage spot (art pixels) under a page point. */
+function stageAt(cv: HTMLCanvasElement, x: number, y: number): { x: number; y: number } {
+  const r = cv.getBoundingClientRect();
+  return { x: ((x - r.left) / r.width) * STAGE_W, y: ((y - r.top) / r.height) * STAGE_H };
+}
+
+function renderBay(): void {
+  $('subnav').textContent = '';
+  const root = $('panel');
+  root.textContent = '';
+  root.setAttribute('aria-labelledby', 'tab-' + DOLL);
+  if (!bay) return;
+  const b = bay;
+  const wrap = el('div', 'bay');
+  const view = el('div', 'bay-view');
+  const cv = el('canvas', 'bay-stage');
+  cv.id = 'bay';
+  const s = bayScale();
+  cv.width = STAGE_W * s; cv.height = STAGE_H * s;
+  cv.setAttribute('role', 'img');
+  cv.setAttribute('aria-label', 'The doll: the same person, 6 by 16 pixels. Click it to make it flinch, or to shoot a pixel off in Shoot it mode.');
+  cv.onclick = (e) => {
+    wake();
+    const at = stageAt(cv, e.clientX, e.clientY), now = performance.now();
+    if (b.shooting) b.shootAt(at.x, at.y, now);
+    else if (b.cellAt(at.x, at.y, now) >= 0) b.flinch(now, at.x < STAGE_W / 2 ? 0 : Math.PI);
+    renderBayText();
+  };
+  const turns = el('div', 'bay-turns');
+  turns.id = 'bay-turns';
+  turns.setAttribute('role', 'img');
+  turns.setAttribute('aria-label', 'The doll from the front, the back, the left and the right');
+  view.append(cv, turns);
+
+  const controls = el('div', 'bay-controls');
+  const row = (label: string) => {
+    const r = el('div', 'live-row');
+    r.setAttribute('role', 'group');
+    r.setAttribute('aria-label', label);
+    r.append(el('span', 'live-label', label));
+    controls.append(r);
+    return r;
+  };
+  const btn = (r: HTMLElement, text: string, fn: () => void, toggle = false, id = '') => {
+    const x = el('button', toggle ? 'k-toggle' : 'k-btn small', text);
+    if (toggle) x.setAttribute('aria-pressed', 'false');
+    if (id) x.id = id;
+    x.onclick = () => { wake(); fn(); renderBayText(); };
+    r.append(x);
+    return x;
+  };
+  const turn = row('Facing');
+  btn(turn, 'Aim', () => { b.aim = !b.aim; }, true, 'bay-aim').title = 'Look and hold where the pointer is';
+  for (const [f, label] of FACING_NAMES) btn(turn, label, () => b.face(f), true, 'bay-' + f);
+  const move = row('Move');
+  btn(move, 'Walk', () => b.setWalking(!b.walking, performance.now()), true, 'bay-walk');
+  btn(move, 'Crawl', () => { b.takeLegs(); }, false, 'bay-crawl').title = 'Take the legs off: it crawls on its hands';
+  const act = row('Act');
+  btn(act, 'Blink', () => b.blink(performance.now()));
+  btn(act, 'Flinch', () => b.flinch(performance.now()));
+  btn(act, 'Fire', () => b.fire(performance.now()), false, 'bay-fire');
+  const hurt = row('Hurt');
+  btn(hurt, 'Shoot it', () => { b.shooting = !b.shooting; }, true, 'bay-shoot').title = 'Click a pixel of the doll to shoot it off';
+  btn(hurt, 'Reset', () => b.reset(), false, 'bay-reset');
+  const status = el('p', 'bay-status');
+  status.id = 'bay-status';
+  status.setAttribute('aria-live', 'polite');
+  const wounds = el('p', 'bay-wounds');
+  wounds.id = 'bay-wounds';
+  controls.append(status, wounds, el('p', 'bay-note', 'One identity, three sizes: the 64 x 64 portrait, the walker and this doll. Every pixel is a cell of the body: shoot one off and what is no longer held falls and stays where it lands.'));
+  wrap.append(view, controls);
+  root.append(wrap);
+  bayTurns = '';
+  bayFacing = '';
+  renderBayText();
+}
+
+/** The words and the lit buttons, after anything changes. */
+function renderBayText(): void {
+  if (!bay || !document.getElementById('bay')) return;
+  $('bay-status').textContent = bay.status();
+  $('bay-wounds').textContent = 'Wounds: ' + (bay.wounds || 'none (an empty string)');
+  const press = (id: string, on: boolean) => document.getElementById(id)?.setAttribute('aria-pressed', String(on));
+  press('bay-aim', bay.aim);
+  press('bay-walk', bay.walking);
+  press('bay-shoot', bay.shooting);
+  for (const [f] of FACING_NAMES) press('bay-' + f, !bay.aim && bay.facing === f);
+  ($('bay-crawl') as HTMLButtonElement).disabled = bay.crawling;
+  ($('bay-fire') as HTMLButtonElement).disabled = !bay.armed;
+  $('bay').classList.toggle('aiming', bay.shooting);
+}
+
+function drawBay(now: number): void {
+  const cv = document.getElementById('bay') as HTMLCanvasElement | null;
+  if (!bay || !cv) return;
+  bay.calm = !woken;
+  if (ptr) { const at = stageAt(cv, ptr.x, ptr.y); bay.pointAt(at.x, at.y); }
+  bay.step(now);
+  const s = cv.width / STAGE_W;
+  const ctx = cv.getContext('2d')!;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = '#1c232d';
+  ctx.fillRect(0, FLOOR * s, cv.width, cv.height - FLOOR * s);
+  for (const p of bay.stagePixels(now)) { ctx.fillStyle = p.colour; ctx.fillRect(p.x * s, p.y * s, s, s); }
+  if (bay.facing !== bayFacing) { bayFacing = bay.facing; renderBayText(); }
+
+  // The four facings, redrawn when the body or the person changes
+  const key = bay.wounds + '|' + bayLook;
+  if (key !== bayTurns) {
+    bayTurns = key;
+    const strip = $('bay-turns');
+    strip.textContent = '';
+    for (const [f] of FACING_NAMES) {
+      const c = Doll.dollCanvas(bay.body, bay.look, Doll.restPose(f), phone.matches ? 3 : 4);
+      c.title = f;
+      strip.append(c);
+    }
+  }
+}
+
 // ---- Tabs ----
 function buildTabs(): void {
   const bar = $('tabs');
-  for (const t of studio.tabs) {
+  for (const t of tabList) {
     const b = el('button', '', t.label);
     b.id = 'tab-' + t.id;
     b.setAttribute('role', 'tab');
@@ -222,15 +362,15 @@ function buildTabs(): void {
   bar.addEventListener('keydown', (e) => {
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
     if (!d) return;
-    const i = studio.tabs.findIndex((t) => t.id === active);
-    active = studio.tabs[(i + d + studio.tabs.length) % studio.tabs.length]!.id;
+    const i = tabList.findIndex((t) => t.id === active);
+    active = tabList[(i + d + tabList.length) % tabList.length]!.id;
     selectTab();
     $('tab-' + active).focus();
   });
 }
 
 function selectTab(): void {
-  for (const t of studio.tabs) {
+  for (const t of tabList) {
     const b = $('tab-' + t.id);
     b.setAttribute('aria-selected', String(t.id === active));
     b.tabIndex = t.id === active ? 0 : -1;
@@ -241,6 +381,7 @@ function selectTab(): void {
 }
 
 function renderPanel(): void {
+  if (active === DOLL) { renderBay(); return; }
   const tab = studio.tabs.find((t) => t.id === active)!;
   const f = rowIn(tab);
   renderSubnav(tab, f);
@@ -341,8 +482,8 @@ function redraw(): void {
 }
 
 function saveHash(): void {
-  const tab = studio.tabs.find((t) => t.id === active)!;
-  const row = tab.fields.length > 1 ? rowIn(tab).key : undefined;
+  const tab = studio.tabs.find((t) => t.id === active);
+  const row = tab && tab.fields.length > 1 ? rowIn(tab).key : undefined;
   history.replaceState(null, '', studio.toHash(active, theme && THEMES[theme] ? theme : undefined, row));
 }
 

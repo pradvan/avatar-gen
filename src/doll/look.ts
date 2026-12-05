@@ -1,0 +1,190 @@
+/**
+ * The doll's colours, from the same identity and palettes the portrait and the walker use, and the colour of every
+ * cell for four facings. One pixel each: skin, hair, eyes, a hat or a covering, a beard, the clothes.
+ */
+import { getSkinPalette, getHairPalette, getEyePalette, getClothingPalette, darkenColor } from '../portrait/PortraitPalettes';
+import { GARMENT_FAMILY } from '../config/drawable';
+import type { AvatarIdentity } from '../identity/AvatarIdentity';
+import { CELLS, PART_OF, cellAt, cellX, cellY } from './grid';
+
+export type Facing = 'front' | 'back' | 'left' | 'right';
+export const FACINGS: readonly Facing[] = ['front', 'back', 'left', 'right'];
+
+export interface DollLook {
+  skin: string;
+  skinDark: string;
+  hair: string;
+  hairDark: string;
+  eye: string;
+  shirt: string;
+  shirtDark: string;
+  sleeve: string;
+  pants: string;
+  boots: string;
+  /** Hair on the head: 'full', 'short' (one row), or 'none' (a bare scalp). */
+  scalp: 'full' | 'short' | 'none';
+  /** Hair that falls past the jaw (seen at the sides and down the back). */
+  long: boolean;
+  /** A hat over the top two rows ('crown'), a band on the second row ('band'), or nothing. */
+  hat: { colour: string; kind: 'crown' | 'band' | 'ears' } | null;
+  /** A hood or hijab: the head is framed in this colour (sides and back). '' for none. */
+  frame: string;
+  /** A beard on the chin row ('full' or 'chin'), a moustache on the mouth row ('lip'), or none. */
+  beard: 'full' | 'chin' | 'lip' | '';
+  /** A robe, poncho or apron: the hem hangs over the thighs. */
+  hem: boolean;
+  /** The colours of a torn edge. */
+  raw: [string, string];
+}
+
+export interface DollLookOptions {
+  /** What it fights or works in: a team colour over the identity's clothes. */
+  shirt?: string;
+  /** Torn edges (default blood). */
+  raw?: [string, string];
+}
+
+/** The walker's own pants and boots, so the doll and the walker dress alike. */
+export const PANTS = '#34343c';
+export const BOOTS = '#1e1e26';
+export const RAW: [string, string] = ['#a8101c', '#6e0c16'];
+const LABCOAT = '#d8d8d0';
+
+const BARE = new Set(['bald', 'shaved']);
+const SHORT = new Set(['buzz']);
+const LONG = new Set(['long', 'long_wavy', 'curly_long', 'ponytail', 'side_braid', 'braids', 'locs', 'long_bangs', 'pigtails', 'mullet']);
+const FULL_BEARD = new Set(['full_beard', 'mutton_chops', 'chinstrap']);
+const CHIN = new Set(['goatee', 'van_dyke', 'soul_patch']);
+const LIP = new Set(['mustache', 'handlebar']);
+const FRAMES = new Set(['hijab', 'hood']);
+
+/** The colour of a hat on the doll, as the walker paints it. */
+function hatOf(headwear: string, cloth: { primary: string; secondary: string; accent: string }): DollLook['hat'] {
+  switch (headwear) {
+    case '': case 'none': return null;
+    case 'hardhat': return { colour: '#d8c030', kind: 'crown' };
+    case 'helmet': return { colour: '#6a7078', kind: 'crown' };
+    case 'cowboy': return { colour: '#a87040', kind: 'crown' };
+    case 'beanie': case 'turban': case 'ushanka': return { colour: cloth.secondary, kind: 'crown' };
+    case 'bandana': case 'headband': return { colour: cloth.accent, kind: 'band' };
+    case 'goggles_up': return { colour: '#403020', kind: 'band' };
+    case 'headset': return { colour: '#303030', kind: 'ears' };
+    default: return { colour: cloth.primary, kind: 'crown' };
+  }
+}
+
+/** The fields of an identity the doll reads. */
+export type DollIdentity = Pick<AvatarIdentity, 'skinTone' | 'hairStyle' | 'hairColor' | 'eyeColor' | 'facialHair' | 'headwear' | 'clothing' | 'clothingColor'>;
+
+/** The doll's colours for an identity (from resolveIdentity). */
+export function dollLook(id: DollIdentity, options: DollLookOptions = {}): DollLook {
+  const skin = getSkinPalette(id.skinTone);
+  const hair = getHairPalette(id.hairColor);
+  const eye = getEyePalette(id.eyeColor);
+  const cloth = getClothingPalette(id.clothingColor);
+  const family = GARMENT_FAMILY[id.clothing] ?? 'slim';
+  const labcoat = id.clothing === 'labcoat';
+  const shirt = options.shirt ?? (labcoat ? LABCOAT : cloth.primary);
+  const sleeve = options.shirt ? darkenColor(options.shirt, 0.3) : id.clothing === 'tank' ? skin.base : labcoat ? LABCOAT : cloth.secondary;
+  const legs = family === 'suit' ? (labcoat ? LABCOAT : options.shirt ?? cloth.primary) : PANTS;
+  const frame = FRAMES.has(id.headwear) ? cloth.primary : '';
+  return {
+    skin: skin.base,
+    skinDark: skin.shadow,
+    hair: hair.base,
+    hairDark: hair.shadow,
+    eye: darkenColor(eye.iris, 0.6),
+    shirt,
+    shirtDark: darkenColor(shirt, 0.3),
+    sleeve,
+    pants: legs,
+    boots: BOOTS,
+    scalp: BARE.has(id.hairStyle) ? 'none' : SHORT.has(id.hairStyle) ? 'short' : 'full',
+    long: LONG.has(id.hairStyle),
+    hat: frame ? { colour: frame, kind: 'crown' } : hatOf(id.headwear, cloth),
+    frame,
+    beard: FULL_BEARD.has(id.facialHair) ? 'full' : CHIN.has(id.facialHair) ? 'chin' : LIP.has(id.facialHair) ? 'lip' : '',
+    hem: family === 'drape',
+    raw: options.raw ?? RAW,
+  };
+}
+
+/** Which columns of the head are its sides from this facing: the near cheek shows the face, the far side hair. */
+function backSide(facing: Facing, x: number): boolean {
+  return facing === 'left' ? x === 5 : facing === 'right' ? x === 0 : x === 0 || x === 5;
+}
+
+/** The colour of one cell of a whole body. */
+export function cellColour(look: DollLook, cell: number, facing: Facing = 'front', blink = false): string {
+  const x = cellX(cell);
+  const y = cellY(cell);
+  const hair = look.scalp === 'none' ? look.skin : look.hair;
+
+  if (y <= 5) {
+    // The head: what is on top, then the face (the back of the head from behind)
+    const crown = look.hat?.kind === 'crown' ? look.hat.colour : '';
+    if (y === 0) return crown || hair;
+    if (y === 1) return crown || (look.hat?.kind === 'band' ? look.hat.colour : look.scalp === 'full' ? look.hair : look.skin);
+    if (facing === 'back') {
+      if (look.frame) return look.frame;
+      if (y === 5) return look.long ? look.hair : look.skinDark;
+      return look.scalp === 'full' ? look.hair : look.scalp === 'short' && y === 2 ? look.hair : look.skin;
+    }
+    const side = backSide(facing, x);
+    if (side && y <= 4) {
+      if (look.frame) return look.frame;
+      if (y === 2 && look.hat?.kind === 'ears') return look.hat.colour;
+      if (look.scalp === 'full' && (y === 2 || look.long)) return look.hair;
+    }
+    if (y === 3 && !blink) {
+      const eyes = facing === 'left' ? [0, 2] : facing === 'right' ? [3, 5] : [1, 4];
+      if (eyes.includes(x)) return look.eye;
+    }
+    if (y === 4 && look.beard === 'lip') {
+      const lip = facing === 'left' ? [1] : facing === 'right' ? [4] : [2, 3];
+      if (lip.includes(x)) return look.hair;
+    }
+    if (y === 5) {
+      if (look.beard === 'full' && !(facing === 'left' && x === 4) && !(facing === 'right' && x === 1)) return look.hair;
+      if (look.beard === 'chin') {
+        const chin = facing === 'left' ? [1, 2] : facing === 'right' ? [3, 4] : [2, 3];
+        if (chin.includes(x)) return look.hair;
+      }
+      return look.frame && (x === 1 || x === 4) ? look.frame : look.skinDark;
+    }
+    return look.skin;
+  }
+
+  if (y <= 10) {
+    if (x === 0 || x === 5) return y === 10 ? look.skin : look.sleeve; // a sleeve, then a hand
+    if (y === 6 && facing === 'back' && look.long && !look.frame) return look.hair; // hair down the back
+    if (y === 10) return look.pants === PANTS ? PANTS : look.shirtDark; // the belt
+    return x === 4 ? look.shirtDark : look.shirt; // light from the upper left
+  }
+
+  if (y === 11 && look.hem) return x === 1 || x === 2 ? look.shirt : look.shirtDark; // a robe or apron over the thighs
+  return y >= 15 ? look.boots : look.pants;
+}
+
+/** True when a living cell borders a hole where the body used to be: it shows raw. */
+export function torn(cells: Uint8Array, cell: number): boolean {
+  const x = cellX(cell);
+  const y = cellY(cell);
+  for (const other of [cellAt(x - 1, y), cellAt(x + 1, y), cellAt(x, y - 1), cellAt(x, y + 1)]) {
+    if (other >= 0 && PART_OF[other] && !cells[other]) return true;
+  }
+  return false;
+}
+
+/** The colour a cell shows now: its own, or raw where the body is torn next to it. */
+export function shownColour(cells: Uint8Array, look: DollLook, cell: number, facing: Facing = 'front', blink = false): string {
+  if (torn(cells, cell)) return (cell * 7 + cellY(cell)) % 3 === 0 ? look.raw[1] : look.raw[0];
+  return cellColour(look, cell, facing, blink);
+}
+
+/** Every cell of a whole body has a colour (for checks). */
+export function paintedCells(look: DollLook, facing: Facing): string[] {
+  const out: string[] = [];
+  for (let cell = 0; cell < CELLS; cell++) if (PART_OF[cell]) out.push(cellColour(look, cell, facing));
+  return out;
+}

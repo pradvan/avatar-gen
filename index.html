@@ -34,6 +34,19 @@
     .field-head.locked h2 { color: var(--text-hi); }
     .field-head .all { margin-left: auto; }
 
+    /* The Doll tab: the stage at a whole scale with hard pixels, the four facings, the buttons and the words. */
+    .bay { display: flex; flex-wrap: wrap; gap: var(--s6); align-items: flex-start; }
+    .bay-view { display: grid; gap: var(--s3); justify-items: start; }
+    .bay-stage { background: var(--panel-sunk); box-shadow: 0 0 0 1px var(--line); cursor: pointer; touch-action: manipulation; }
+    .bay-stage.aiming { cursor: crosshair; }
+    .bay-turns { display: flex; gap: var(--s2); }
+    .bay-turns canvas { background: var(--panel-sunk); box-shadow: 0 0 0 1px var(--line); }
+    .bay-controls { display: grid; gap: var(--s2); min-width: 0; flex: 1 1 320px; max-width: 520px; }
+    .bay-status { margin: var(--s2) 0 0; color: var(--text-hi); letter-spacing: var(--track); text-transform: uppercase; }
+    .bay-wounds { margin: 0; color: var(--text-mid); font-size: var(--fs-label); overflow-wrap: anywhere; }
+    .bay-note { margin: 0; color: var(--text-dim); font-size: var(--fs-label); max-width: 46ch; }
+    @media (max-width: 899px) { .bay { gap: var(--s4); } .bay-controls .live-row { flex-wrap: wrap; padding-left: 60px; } .bay-controls .live-label { display: block; } }
+
     @media (max-width: 899px) {
       .studio { display: block; padding: 0 0 var(--s8); }
       .stage { top: 0; z-index: 8; flex-direction: row; justify-content: flex-start; gap: var(--s4); padding: var(--s3) var(--gut); text-align: left; background: var(--bg); box-shadow: 0 1px 0 var(--line); }

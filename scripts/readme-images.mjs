@@ -6,6 +6,7 @@
 //   docs/walk.png     the stride frame by frame
 //   docs/hair.png, docs/hats.png, docs/scenes.png, docs/skin.png   one face per value
 //   docs/worlds.png   the same seeds in the space config and the village example
+//   docs/doll.png     the 6 x 16 doll beside its portrait: four facings, a step, shot apart, crawling
 // usage: node scripts/readme-images.mjs [outDir=docs]
 // The studio screenshot (docs/studio.png) is taken from the running studio: see CONTRIBUTING.md.
 import { build } from 'vite';
@@ -155,4 +156,37 @@ save('skin.png', sheet(per(['pale', 'fair', 'light', 'olive', 'medium', 'tan', '
   space.forEach((c, i) => cells.push([i ? '' : 'space (the default)', c]));
   village.forEach((c, i) => cells.push([i ? '' : 'village (examples/village.ts)', c]));
   save('worlds.png', sheet(cells, 6, 112, 112, 6, 18));
+}
+
+// the doll beside its portrait
+{
+  const { Doll, DollWounds } = A, S = 6, FW = Doll.FRAME_WIDTH * S, FH = Doll.FRAME_HEIGHT * S;
+  const hurt = () => { const b = Doll.fresh(); DollWounds.shoot(b, Doll.cellAt(0, 6), 1, 0, 1, 2.5, () => 0); DollWounds.carve(b, Doll.cellAt(4, 2), -1, 0, 2, 2.5, () => 0); return b; };
+  const legless = () => { const b = Doll.fresh(); for (const c of Doll.living(b)) if (Doll.partOf(c).startsWith('leg')) b[c] = 0; return b; };
+  const poses = [
+    ['front', null, () => Doll.restPose('front')], ['back', null, () => Doll.restPose('back')],
+    ['left', null, () => Doll.restPose('left')], ['right', null, () => Doll.restPose('right')],
+    ['a step', null, () => Doll.walkPose(Doll.restPose('right'), 1, 1)], ['shot', hurt, () => Doll.restPose('front')],
+    ['crawling', legless, () => Doll.crawlPose(Doll.restPose('right'), 0, 1, true)],
+  ];
+  const cells = [];
+  for (const [seed, job] of [[808, ''], [101, 'pirate'], [303, 'patrol_guard'], [2024, 'miner']]) {
+    const id = A.resolveIdentity(seed, job ? { job } : {});
+    cells.push([seed === 808 ? 'portrait' : '', new A.CharacterPortraitGenerator(id.seed).generateCanvas(A.portraitParamsOf(id))]);
+    const look = Doll.dollLook(id);
+    for (const [label, body, pose] of poses) {
+      const cv = createCanvas(FW, FH);
+      Doll.drawDoll(cv.getContext('2d'), body ? body() : null, look, pose(), 0, 0, S);
+      cells.push([seed === 808 ? label : '', cv]);
+    }
+  }
+  // the portrait cell is square; the dolls are drawn into the same tall cell, the portrait at the top
+  const tall = cells.map(([label, img]) => {
+    if (img.width === FW) return [label, img];
+    const cv = createCanvas(FW, FH), ctx = cv.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, 0, (FH - FW) / 2, FW, FW);
+    return [label, cv];
+  });
+  save('doll.png', sheet(tall, poses.length + 1, FW, FH, 10, 18));
 }

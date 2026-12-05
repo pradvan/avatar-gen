@@ -1,0 +1,177 @@
+/**
+ * How a doll moves: each part shifted by whole pixels. walkPose and crawlPose set a frame of a walk or a crawl;
+ * dollPoseAt says what a doll is doing at a moment as a pure function of its seed and the clock (like lifeAt for
+ * the face), so every screen shows the same moment and it can be tested.
+ */
+import type { Facing } from './look';
+
+/** How each part is shifted in this frame (in pixels), and what the face is doing. */
+export interface Pose {
+  facing: Facing;
+  /** The whole body. */
+  x: number;
+  y: number;
+  /** Head, torso and arms together (a breath, the dip of a step). */
+  upperY: number;
+  legL: [number, number];
+  legR: [number, number];
+  /** Each arm up (-1) or down (1). */
+  armL: number;
+  armR: number;
+  /** An arm reaching sideways (a crawl). */
+  armLX: number;
+  armRX: number;
+  blink: boolean;
+  /** Drawn all white for a moment: hit. */
+  flash: boolean;
+}
+
+export const REST: Readonly<Pose> = Object.freeze({
+  facing: 'front', x: 0, y: 0, upperY: 0, legL: [0, 0], legR: [0, 0], armL: 0, armR: 0, armLX: 0, armRX: 0, blink: false, flash: false,
+}) as Readonly<Pose>;
+
+/** A fresh pose to change (REST is frozen). */
+export function restPose(facing: Facing = 'front'): Pose {
+  return { ...REST, facing, legL: [0, 0], legR: [0, 0] };
+}
+
+/** One text per distinct frame, for caching drawn frames. */
+export function poseKey(pose: Pose): string {
+  return [pose.facing, pose.x, pose.y, pose.upperY, pose.legL.join('.'), pose.legR.join('.'), pose.armL, pose.armR, pose.armLX, pose.armRX, pose.blink ? 'b' : '', pose.flash ? 'f' : ''].join(',');
+}
+
+/** Which way a doll looks, from an angle (0 = right, clockwise on screen: PI/2 = down, towards the viewer). */
+export function facingOf(angle: number): Facing {
+  const x = Math.cos(angle);
+  if (Math.abs(x) >= 0.5) return x < 0 ? 'left' : 'right';
+  return Math.sin(angle) > 0 ? 'front' : 'back';
+}
+
+/**
+ * A frame of the walk. `phase` 0 to 3 runs with the ground covered: feet down, left leg up, feet down, right leg up.
+ * A leg in the air is a pixel shorter and reaches a pixel the way the doll goes; the body dips as the feet land.
+ */
+export function walkPose(pose: Pose, phase: number, dirX: number): Pose {
+  const reach = dirX > 0.3 ? 1 : dirX < -0.3 ? -1 : 0;
+  if (phase === 1) {
+    pose.legL = [reach, -1];
+    pose.armR = -1;
+  } else if (phase === 3) {
+    pose.legR = [reach, -1];
+    pose.armL = -1;
+  } else {
+    pose.upperY = 1;
+  }
+  return pose;
+}
+
+/**
+ * A doll with no legs. Still: both hands on the ground, holding the body up. Moving, in four phases with the ground
+ * covered: one hand reaches out and plants, the body is hauled after it and drops, then the other hand.
+ */
+export function crawlPose(pose: Pose, phase: number, dirX: number, moving: boolean): Pose {
+  pose.armL = 1;
+  pose.armR = 1;
+  if (!moving) return pose;
+  const reach = dirX > 0.3 ? 1 : dirX < -0.3 ? -1 : 0;
+  if (phase === 0) {
+    pose.armLX = reach;
+    pose.armL = reach ? 1 : 2;
+  } else if (phase === 2) {
+    pose.armRX = reach;
+    pose.armR = reach ? 1 : 2;
+  } else {
+    // The haul: the body lurches the way it goes and sags
+    pose.x += reach;
+    pose.upperY = 1;
+    pose.armL = 0;
+    pose.armR = 0;
+  }
+  return pose;
+}
+
+/** Cells walked for each quarter of a stride (four phases make one stride). */
+export const STRIDE_CELLS = 3.5;
+/** A breath: in and out, the body a pixel lower for the first 35% of it. */
+export const BREATH_MS = 1700;
+/** One blink in each slot of this length, at a time the seed picks. */
+export const BLINK_SLOT_MS = 3800;
+export const BLINK_MS = 130;
+/** The kick of a shot pushes the body back a pixel; a hit jolts it a pixel the way the shot went. */
+export const RECOIL_MS = 70;
+export const FLINCH_MS = 110;
+export const FLASH_MS = 70;
+/** How far a pose may shift the whole body: the room around the grid on a doll's frame. */
+export const MARGIN = 2;
+
+/** What a game tells the clock. Everything is optional. */
+export interface DollCue {
+  facing?: Facing;
+  /** Is it moving now, which way across (for the reach of a step), and how far it has gone in cells. */
+  moving?: boolean;
+  dirX?: number;
+  walked?: number;
+  /** No legs: on the hands. */
+  crawl?: boolean;
+  /** When it last used what it holds (the kick), when it was last hit and from which angle. */
+  shotAt?: number | null;
+  hitAt?: number | null;
+  hitAngle?: number;
+  /** A blink on demand. */
+  blinkAt?: number | null;
+  /** Holds still: no breath and no blinks (a reduced-motion setting). A walk still walks. */
+  calm?: boolean;
+}
+
+/** A small seeded hash in 0..1. */
+function noise(seed: number, n: number): number {
+  let h = Math.imul((seed | 0) ^ 0x2c1b3c6d, 0x297a2d39) ^ Math.imul(n | 0, 0x68e31da4);
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+/** The walk or crawl phase (0 to 3) after walking this many cells. */
+export function phaseOf(walked: number): number {
+  return Math.floor(Math.max(0, walked) / STRIDE_CELLS) % 4;
+}
+
+/** True while a seed's doll is blinking at this moment (seeded, the same on every screen). */
+export function blinkingAt(seed: number, now: number): boolean {
+  const slot = Math.floor(now / BLINK_SLOT_MS);
+  const at = slot * BLINK_SLOT_MS + noise(seed, slot) * (BLINK_SLOT_MS - BLINK_MS);
+  return now >= at && now < at + BLINK_MS;
+}
+
+/** What a doll is doing at a moment: a pure function of its seed, the clock and the cue. */
+export function dollPoseAt(seed: number, now: number, cue: DollCue = {}): Pose {
+  const pose = restPose(cue.facing ?? 'front');
+  const phase = phaseOf(cue.walked ?? 0);
+  const dirX = cue.dirX ?? 0;
+  if (cue.crawl) {
+    crawlPose(pose, phase, dirX, !!cue.moving);
+  } else if (cue.moving) {
+    walkPose(pose, phase, dirX);
+  } else if (!cue.calm && (now + noise(seed, -1) * BREATH_MS) % BREATH_MS < BREATH_MS * 0.35) {
+    pose.upperY = 1; // a breath out
+  }
+
+  if ((!cue.calm && blinkingAt(seed, now)) || (cue.blinkAt != null && now >= cue.blinkAt && now < cue.blinkAt + BLINK_MS)) {
+    pose.blink = true;
+  }
+  if (cue.shotAt != null && now >= cue.shotAt && now - cue.shotAt < RECOIL_MS) {
+    if (pose.facing === 'right') pose.x -= 1;
+    else if (pose.facing === 'left') pose.x += 1;
+  }
+  if (cue.hitAt != null && now >= cue.hitAt) {
+    if (now - cue.hitAt < FLINCH_MS) {
+      const angle = cue.hitAngle ?? 0;
+      pose.x += Math.round(Math.cos(angle));
+      pose.y += Math.round(Math.sin(angle));
+    }
+    pose.flash = now - cue.hitAt < FLASH_MS;
+  }
+  pose.x = Math.max(-MARGIN, Math.min(MARGIN, pose.x));
+  pose.y = Math.max(-MARGIN, Math.min(MARGIN, pose.y));
+  return pose;
+}

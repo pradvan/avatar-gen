@@ -33,7 +33,7 @@ const browser = await chromium.launch({ executablePath: findChrome() });
 /** The value in use on every row of every tab: { 'hair.Style': 'buzz', ... }. */
 async function snapshot(page) {
   const out = {};
-  for (const id of await page.$$eval('#tabs [role="tab"]', (ts) => ts.map((t) => t.id))) {
+  for (const id of await page.$$eval('#tabs [role="tab"]', (ts) => ts.map((t) => t.id).filter((t) => t !== 'tab-doll'))) {
     await page.click('#' + id);
     const subs = await page.$$eval('#subnav [role="tab"]', (ts) => ts.map((t) => [t.id, t.textContent.trim()]));
     if (!subs.length) out[`${id.slice(4)}.${(await page.textContent('#subnav h2')).trim()}`] = await inUse(page);
@@ -185,6 +185,38 @@ try {
     }
 
     check(errors.length === 0, `${size}: no page errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
+    await page.close();
+  }
+
+  // ---- The Doll tab: the same person as a 6 x 16 doll; shoot it apart, crawl, reset ----
+  for (const [size, width, height] of [['desktop', 1440, 900], ['phone', 390, 844]]) {
+    const page = await browser.newPage({ viewport: { width, height } });
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(base + '#seed=808&tab=doll', { waitUntil: 'networkidle' });
+    check(await page.getAttribute('#tab-doll', 'aria-selected') === 'true', `${size}: #tab=doll opens the Doll tab`);
+    check(page.url().includes('tab=doll'), `${size}: the address keeps the Doll tab`);
+    const box = await page.locator('#bay').boundingBox();
+    check(box && box.width >= 180 && box.x >= 0 && box.x + box.width <= width, `${size}: the doll stage is on screen at a big scale (${box && box.width} px)`);
+    check(await page.locator('#bay-turns canvas').count() === 4, `${size}: the four facings show`);
+    check((await page.textContent('#bay-status')).trim() === 'Whole.', `${size}: the doll starts whole`);
+    // Shoot it: a click on the left shoulder (stage 12, 14 of 30 x 28) takes the arm
+    await page.locator('#bay').scrollIntoViewIfNeeded();
+    await page.click('#bay-shoot');
+    const b = await page.locator('#bay').boundingBox();
+    await page.mouse.click(b.x + (12.5 / 30) * b.width, b.y + (14.5 / 28) * b.height);
+    check(/arm lost/i.test(await page.textContent('#bay-status')), `${size}: shooting the shoulder takes the arm (${(await page.textContent('#bay-status')).trim()})`);
+    await page.click('#bay-crawl');
+    check(/crawling/i.test(await page.textContent('#bay-status')) && await page.locator('#bay-crawl').isDisabled(), `${size}: Crawl takes the legs`);
+    await page.click('#bay-reset');
+    check((await page.textContent('#bay-status')).trim() === 'Whole.', `${size}: Reset makes it whole`);
+    const sideways = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    check(!sideways, `${size}: the Doll tab has no sideways scroll`);
+    // A roll is a new person, whole
+    await page.click('#bay-crawl');
+    await page.click('#roll');
+    check((await page.textContent('#bay-status')).trim() === 'Whole.', `${size}: a roll brings a new person, whole`);
+    check(errors.length === 0, `${size}: Doll tab, no page errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
     await page.close();
   }
 

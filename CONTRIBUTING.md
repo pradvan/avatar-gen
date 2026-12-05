@@ -30,7 +30,7 @@ People save seeds, so a seed must keep giving the same face.
 
 ## Adding art
 
-- A **hair style**: add it to `src/data/hair-styles.json` and the pools in `space.ts` (append), then draw it on the body too (`src/body/AvatarWalkerGenerator.ts`: side, front, back, top and the compact poses).
+- A **hair style**: add it to `src/data/hair-styles.json` and the pools in `space.ts` (append), then draw it on the body too (`src/body/AvatarWalkerGenerator.ts`: side, front, back, top and the compact poses). If it is long or bare, add it to the sets at the top of `src/doll/look.ts` so the doll shows it.
 - A **hat or accessory**: a painter in `src/portrait/layers/`, its name in `src/config/drawable.ts`, then the pools.
 - A **backdrop**: a painter function in `src/portrait/layers/scenes.ts` (or your own config's `scenes`).
 

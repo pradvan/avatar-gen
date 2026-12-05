@@ -1,3 +1,14 @@
+// \0rolldown/runtime.js
+var __defProp = Object.defineProperty;
+var __exportAll = (all, no_symbols) => {
+	let target = {};
+	for (var name in all) __defProp(target, name, {
+		get: all[name],
+		enumerable: true
+	});
+	if (!no_symbols) __defProp(target, Symbol.toStringTag, { value: "Module" });
+	return target;
+};
 var face_templates_default = {
 	version: "1.0",
 	description: "Face shape templates and feature placement configurations for portraits",
@@ -4531,7 +4542,7 @@ var GTOP = 42;
 var BOTTOM = 63;
 var SHOULDER_HW = 20;
 var BOTTOM_HW = 24;
-var LABCOAT = {
+var LABCOAT$1 = {
 	primary: "#d8d8d0",
 	secondary: "#b8b8b0",
 	accent: "#e8e8e2",
@@ -4647,7 +4658,7 @@ function neckCut(y, shape) {
 }
 function paintBust(buf, opts) {
 	const family = GARMENT_FAMILY[opts.clothing] ?? "slim";
-	const cloth = normalize(opts.clothing === "labcoat" ? LABCOAT : opts.clothingPalette);
+	const cloth = normalize(opts.clothing === "labcoat" ? LABCOAT$1 : opts.clothingPalette);
 	const skin = opts.skinPalette;
 	const build = bustBuildOf(opts.gender);
 	const extraWide = family === "bulk" || opts.clothing === "vacsuit" ? 2 : 0;
@@ -9147,7 +9158,7 @@ var FALLBACK_CLOTHING_BASE = {
 	hunter_leather: "#6a4a2a",
 	neutral: "#585858"
 };
-var PANTS = "#34343c";
+var PANTS$1 = "#34343c";
 var PANTS_OUTLINE = "#16161c";
 var BOOT = "#1e1e26";
 function synthSkin(base) {
@@ -10996,7 +11007,7 @@ var AvatarWalkerGenerator = class AvatarWalkerGenerator {
 		const cloth = labcoat ? synthClothing("#d8d8d0") : colors.cloth;
 		const family = GARMENT_FAMILY[a.clothing] ?? "slim";
 		const suited = family === "suit";
-		const legColor = suited ? cloth.primary : PANTS;
+		const legColor = suited ? cloth.primary : PANTS$1;
 		const legOutline = suited ? cloth.outline : PANTS_OUTLINE;
 		const gy = 26;
 		const back = dir === "back";
@@ -11093,7 +11104,7 @@ var AvatarWalkerGenerator = class AvatarWalkerGenerator {
 		const cloth = labcoat ? synthClothing("#d8d8d0") : colors.cloth;
 		const family = GARMENT_FAMILY[a.clothing] ?? "slim";
 		const suited = family === "suit";
-		const legColor = suited ? cloth.primary : PANTS;
+		const legColor = suited ? cloth.primary : PANTS$1;
 		const legOutline = suited ? cloth.outline : PANTS_OUTLINE;
 		const bare = a.clothing === "tank";
 		const gy = 27;
@@ -11189,7 +11200,7 @@ var AvatarWalkerGenerator = class AvatarWalkerGenerator {
 		const cloth = labcoat ? synthClothing("#d8d8d0") : colors.cloth;
 		const family = GARMENT_FAMILY[a.clothing] ?? "slim";
 		const suited = family === "suit";
-		const legColor = suited ? cloth.primary : PANTS;
+		const legColor = suited ? cloth.primary : PANTS$1;
 		const legOutline = suited ? cloth.outline : PANTS_OUTLINE;
 		const bare = a.clothing === "tank";
 		const gy = 26;
@@ -11274,7 +11285,7 @@ var AvatarWalkerGenerator = class AvatarWalkerGenerator {
 		const build = buildOf(a.gender);
 		const suited = family === "suit";
 		const bareArms = a.clothing === "tank";
-		const legColor = suited ? labcoat ? "#d8d8d0" : cloth.primary : PANTS;
+		const legColor = suited ? labcoat ? "#d8d8d0" : cloth.primary : PANTS$1;
 		const legOutline = suited ? cloth.outline : PANTS_OUTLINE;
 		const armColor = bareArms ? skin.base : cloth.secondary;
 		const armOutline = bareArms ? skin.outline : cloth.outline;
@@ -11948,7 +11959,7 @@ var AvatarWalkerGenerator = class AvatarWalkerGenerator {
 		const family = GARMENT_FAMILY[a.clothing] ?? "slim";
 		const build = buildOf(a.gender);
 		const bareArms = a.clothing === "tank";
-		const legColor = family === "suit" ? labcoat ? "#d8d8d0" : cloth.primary : PANTS;
+		const legColor = family === "suit" ? labcoat ? "#d8d8d0" : cloth.primary : PANTS$1;
 		const armColor = bareArms ? skin.base : cloth.secondary;
 		const CX = 11;
 		const shoulderExtra = Math.max(0, build.shoulder) + (family === "bulk" ? 1 : 0);
@@ -12149,7 +12160,7 @@ var AvatarWalkerGenerator = class AvatarWalkerGenerator {
 		const suited = family === "suit";
 		const labcoat = a.clothing === "labcoat";
 		const torsoCloth = labcoat ? synthClothing("#d8d8d0") : cloth;
-		const legColor = suited ? labcoat ? "#d8d8d0" : cloth.primary : PANTS;
+		const legColor = suited ? labcoat ? "#d8d8d0" : cloth.primary : PANTS$1;
 		const legOutline = suited ? cloth.outline : PANTS_OUTLINE;
 		const bareArms = a.clothing === "tank";
 		const armColor = bareArms ? skin.base : torsoCloth.secondary;
@@ -12865,4 +12876,1275 @@ var AvatarWalkerGenerator = class AvatarWalkerGenerator {
 		}
 	}
 };
-export { ALL_GARMENTS, AnimatedPortraitPlayer, AvatarWalkerGenerator, BLINK_MS, BUILTIN_BACKGROUNDS, CIVILIAN_COLORWAYS, CIVILIAN_GARMENTS, COLORWAYS, COLORWAY_KEYS, CREED_MARKS, CharacterPortraitGenerator, DEFAULT_ACCESSORY_POOL, DEFAULT_HAT_POOL, DEFAULT_LIGHT_DIRECTION, DRAWABLE_ACCESSORIES, DRAWABLE_AGES, DRAWABLE_EYE_SHAPES, DRAWABLE_GARMENTS, DRAWABLE_GENDERS, DRAWABLE_HEADWEAR, DRAWABLE_NOSES, DRAWABLE_SKIN_MARKS, EARRING_CHANCE, EXTRA_SIGNATURES, EYEWEAR, EYE_COLOR_OPTIONS, EYE_COLOR_WEIGHTS, FACE_DAMAGE, FACE_LENGTHS, FACE_SHAPE_KEYS, FACE_WIDTHS, FACTION_ARCHETYPES, FACTION_INK, FLINCH_MS, GARMENT_FAMILY, GENDER_FACIAL_HAIR_POOLS, GENDER_HAIR_POOLS, GLANCE_MS, HAIR_COLOR_OPTIONS, HAIR_COLOR_WEIGHTS, HEADWEAR_CHANCE, JOB_APPEARANCE, LAYER_PARALLAX_CONFIG, LIGHTING_PRESETS, LivingFace, LivingFacePool, MOOD_MS, MOUSE_HOLD_MS, MOUTH_SHAPES, NOSE_TYPES, NPC_JOBS, PORTRAIT_SIZE, PixelBuffer, PortraitPalettesData, PortraitStylesData, PortraitTemplatesData, SCAR_CHANCE, SCENE_BACKGROUNDS, SKIN_OPTIONS, SKIN_TONE_WEIGHTS, SPACE_CONFIG, STRIDE_FRAMES, SeededRNG, TOUCH_HOLD_MS, applyGearVisual, attributeChoices, blendColors, checkAvatarConfig, colorwayLabel, damageLevelFor, darkenColor, defaultBackgroundFor, drawableFaceShapes, drawableFacialHair, drawableHairStyles, dressBustCreed, dressFactionBackdrop, dressIconCreed, dressWalkerCreed, expressionForMood, extendAvatarConfig, extraOf, eyewearOf, faceDamageMarks, factionColorwayKey, factionFromColorway, factionFromSeed, factionJewel, factionLook, factionMark, factionNames, factionNight, fill, flipWalkerKeepEarringLeft, generatePortraitCanvas, generatePortraitName, getAccessoryPalette, getAvatarConfig, getClothingPalette, getEyePalette, getFaceTemplate, getFacialHairStyle, getFeaturePlacement, getHairPalette, getHairStyle, getJobPortraitConfig, getSkinPalette, hasFaceMark, hash2, hex, hexToRgb, isFactionArchetype, lengthName, lidOf, lifeAt, lightenColor, loadBundledData, mouthAt, mouthOpenFor, normalizeGarment, paintBlur, paintGradient, pointerLook, portraitParamsOf, resetAvatarConfig, resolveIdentity, rgbToHex, seedFromName, setAvatarConfig, signatureFor, smoothWalkPoses, stars, toStoredIdentity, vignette, walkerAppearanceOf, walkerFrameHasEarring, widthName, withAccessories };
+var PARTS = [
+	"head",
+	"torso",
+	"armL",
+	"armR",
+	"legL",
+	"legR"
+];
+var TEMPLATE = [
+	".HHHH.",
+	"HHHHHH",
+	"HHHHHH",
+	"HHHHHH",
+	"HHHHHH",
+	".HHHH.",
+	"ATTTTB",
+	"ATTTTB",
+	"ATTTTB",
+	"ATTTTB",
+	"ATTTTB",
+	".LLRR.",
+	".LLRR.",
+	".LLRR.",
+	".LLRR.",
+	".LLRR."
+];
+var LETTERS = {
+	H: "head",
+	T: "torso",
+	A: "armL",
+	B: "armR",
+	L: "legL",
+	R: "legR"
+};
+/** The part of each cell ('' where the template is empty). */
+var PART_OF = TEMPLATE.flatMap((row) => row.split("").map((c) => LETTERS[c] ?? ""));
+function cellAt(x, y) {
+	return x < 0 || y < 0 || x >= 6 || y >= 16 ? -1 : y * 6 + x;
+}
+function cellX(cell) {
+	return cell % 6;
+}
+function cellY(cell) {
+	return Math.floor(cell / 6);
+}
+function partOf(cell) {
+	return PART_OF[cell] ?? "";
+}
+/** A whole body. */
+function fresh() {
+	const body = /* @__PURE__ */ new Uint8Array(96);
+	for (let cell = 0; cell < 96; cell++) body[cell] = PART_OF[cell] ? 1 : 0;
+	return body;
+}
+/** Every living cell. */
+function living(body) {
+	const cells = [];
+	for (let cell = 0; cell < 96; cell++) if (body[cell]) cells.push(cell);
+	return cells;
+}
+/** Rows of a leg still standing, counted down from the hip (0 to LEG_ROWS). Half a row still stands. */
+function legLength(body, leg) {
+	const x = leg === "legL" ? 1 : 3;
+	let rows = 0;
+	for (let y = 11; y < 16; y++) {
+		if (!body[cellAt(x, y)] && !body[cellAt(x + 1, y)]) break;
+		rows++;
+	}
+	return rows;
+}
+/** Rows the body has sunk because its legs are shorter: the longer leg carries it. */
+function sink(body) {
+	return 5 - Math.max(legLength(body, "legL"), legLength(body, "legR"));
+}
+// src/doll/look.ts
+/**
+* The doll's colours, from the same identity and palettes the portrait and the walker use, and the colour of every
+* cell for four facings. One pixel each: skin, hair, eyes, a hat or a covering, a beard, the clothes.
+*/
+var FACINGS = [
+	"front",
+	"back",
+	"left",
+	"right"
+];
+/** The walker's own pants and boots, so the doll and the walker dress alike. */
+var PANTS = "#34343c";
+var BOOTS = "#1e1e26";
+var RAW = ["#a8101c", "#6e0c16"];
+var LABCOAT = "#d8d8d0";
+var BARE = /* @__PURE__ */ new Set(["bald", "shaved"]);
+var SHORT = /* @__PURE__ */ new Set(["buzz"]);
+var LONG = /* @__PURE__ */ new Set([
+	"long",
+	"long_wavy",
+	"curly_long",
+	"ponytail",
+	"side_braid",
+	"braids",
+	"locs",
+	"long_bangs",
+	"pigtails",
+	"mullet"
+]);
+var FULL_BEARD = /* @__PURE__ */ new Set([
+	"full_beard",
+	"mutton_chops",
+	"chinstrap"
+]);
+var CHIN = /* @__PURE__ */ new Set([
+	"goatee",
+	"van_dyke",
+	"soul_patch"
+]);
+var LIP = /* @__PURE__ */ new Set(["mustache", "handlebar"]);
+var FRAMES = /* @__PURE__ */ new Set(["hijab", "hood"]);
+/** The colour of a hat on the doll, as the walker paints it. */
+function hatOf(headwear, cloth) {
+	switch (headwear) {
+		case "":
+		case "none": return null;
+		case "hardhat": return {
+			colour: "#d8c030",
+			kind: "crown"
+		};
+		case "helmet": return {
+			colour: "#6a7078",
+			kind: "crown"
+		};
+		case "cowboy": return {
+			colour: "#a87040",
+			kind: "crown"
+		};
+		case "beanie":
+		case "turban":
+		case "ushanka": return {
+			colour: cloth.secondary,
+			kind: "crown"
+		};
+		case "bandana":
+		case "headband": return {
+			colour: cloth.accent,
+			kind: "band"
+		};
+		case "goggles_up": return {
+			colour: "#403020",
+			kind: "band"
+		};
+		case "headset": return {
+			colour: "#303030",
+			kind: "ears"
+		};
+		default: return {
+			colour: cloth.primary,
+			kind: "crown"
+		};
+	}
+}
+/** The doll's colours for an identity (from resolveIdentity). */
+function dollLook(id, options = {}) {
+	const skin = getSkinPalette(id.skinTone);
+	const hair = getHairPalette(id.hairColor);
+	const eye = getEyePalette(id.eyeColor);
+	const cloth = getClothingPalette(id.clothingColor);
+	const family = GARMENT_FAMILY[id.clothing] ?? "slim";
+	const labcoat = id.clothing === "labcoat";
+	const shirt = options.shirt ?? (labcoat ? LABCOAT : cloth.primary);
+	const sleeve = options.shirt ? darkenColor(options.shirt, .3) : id.clothing === "tank" ? skin.base : labcoat ? LABCOAT : cloth.secondary;
+	const legs = family === "suit" ? labcoat ? LABCOAT : options.shirt ?? cloth.primary : PANTS;
+	const frame = FRAMES.has(id.headwear) ? cloth.primary : "";
+	return {
+		skin: skin.base,
+		skinDark: skin.shadow,
+		hair: hair.base,
+		hairDark: hair.shadow,
+		eye: darkenColor(eye.iris, .6),
+		shirt,
+		shirtDark: darkenColor(shirt, .3),
+		sleeve,
+		pants: legs,
+		boots: BOOTS,
+		scalp: BARE.has(id.hairStyle) ? "none" : SHORT.has(id.hairStyle) ? "short" : "full",
+		long: LONG.has(id.hairStyle),
+		hat: frame ? {
+			colour: frame,
+			kind: "crown"
+		} : hatOf(id.headwear, cloth),
+		frame,
+		beard: FULL_BEARD.has(id.facialHair) ? "full" : CHIN.has(id.facialHair) ? "chin" : LIP.has(id.facialHair) ? "lip" : "",
+		hem: family === "drape",
+		raw: options.raw ?? RAW
+	};
+}
+/** Which columns of the head are its sides from this facing: the near cheek shows the face, the far side hair. */
+function backSide(facing, x) {
+	return facing === "left" ? x === 5 : facing === "right" ? x === 0 : x === 0 || x === 5;
+}
+/** The colour of one cell of a whole body. */
+function cellColour(look, cell, facing = "front", blink = false) {
+	const x = cellX(cell);
+	const y = cellY(cell);
+	const hair = look.scalp === "none" ? look.skin : look.hair;
+	if (y <= 5) {
+		const crown = look.hat?.kind === "crown" ? look.hat.colour : "";
+		if (y === 0) return crown || hair;
+		if (y === 1) return crown || (look.hat?.kind === "band" ? look.hat.colour : look.scalp === "full" ? look.hair : look.skin);
+		if (facing === "back") {
+			if (look.frame) return look.frame;
+			if (y === 5) return look.long ? look.hair : look.skinDark;
+			return look.scalp === "full" ? look.hair : look.scalp === "short" && y === 2 ? look.hair : look.skin;
+		}
+		if (backSide(facing, x) && y <= 4) {
+			if (look.frame) return look.frame;
+			if (y === 2 && look.hat?.kind === "ears") return look.hat.colour;
+			if (look.scalp === "full" && (y === 2 || look.long)) return look.hair;
+		}
+		if (y === 3 && !blink) {
+			if ((facing === "left" ? [0, 2] : facing === "right" ? [3, 5] : [1, 4]).includes(x)) return look.eye;
+		}
+		if (y === 4 && look.beard === "lip") {
+			if ((facing === "left" ? [1] : facing === "right" ? [4] : [2, 3]).includes(x)) return look.hair;
+		}
+		if (y === 5) {
+			if (look.beard === "full" && !(facing === "left" && x === 4) && !(facing === "right" && x === 1)) return look.hair;
+			if (look.beard === "chin") {
+				if ((facing === "left" ? [1, 2] : facing === "right" ? [3, 4] : [2, 3]).includes(x)) return look.hair;
+			}
+			return look.frame && (x === 1 || x === 4) ? look.frame : look.skinDark;
+		}
+		return look.skin;
+	}
+	if (y <= 10) {
+		if (x === 0 || x === 5) return y === 10 ? look.skin : look.sleeve;
+		if (y === 6 && facing === "back" && look.long && !look.frame) return look.hair;
+		if (y === 10) return look.pants === "#34343c" ? PANTS : look.shirtDark;
+		return x === 4 ? look.shirtDark : look.shirt;
+	}
+	if (y === 11 && look.hem) return x === 1 || x === 2 ? look.shirt : look.shirtDark;
+	return y >= 15 ? look.boots : look.pants;
+}
+/** True when a living cell borders a hole where the body used to be: it shows raw. */
+function torn(cells, cell) {
+	const x = cellX(cell);
+	const y = cellY(cell);
+	for (const other of [
+		cellAt(x - 1, y),
+		cellAt(x + 1, y),
+		cellAt(x, y - 1),
+		cellAt(x, y + 1)
+	]) if (other >= 0 && PART_OF[other] && !cells[other]) return true;
+	return false;
+}
+/** The colour a cell shows now: its own, or raw where the body is torn next to it. */
+function shownColour(cells, look, cell, facing = "front", blink = false) {
+	if (torn(cells, cell)) return (cell * 7 + cellY(cell)) % 3 === 0 ? look.raw[1] : look.raw[0];
+	return cellColour(look, cell, facing, blink);
+}
+/** Every cell of a whole body has a colour (for checks). */
+function paintedCells(look, facing) {
+	const out = [];
+	for (let cell = 0; cell < 96; cell++) if (PART_OF[cell]) out.push(cellColour(look, cell, facing));
+	return out;
+}
+// src/doll/pose.ts
+var REST = Object.freeze({
+	facing: "front",
+	x: 0,
+	y: 0,
+	upperY: 0,
+	legL: [0, 0],
+	legR: [0, 0],
+	armL: 0,
+	armR: 0,
+	armLX: 0,
+	armRX: 0,
+	blink: false,
+	flash: false
+});
+/** A fresh pose to change (REST is frozen). */
+function restPose(facing = "front") {
+	return {
+		...REST,
+		facing,
+		legL: [0, 0],
+		legR: [0, 0]
+	};
+}
+/** One text per distinct frame, for caching drawn frames. */
+function poseKey(pose) {
+	return [
+		pose.facing,
+		pose.x,
+		pose.y,
+		pose.upperY,
+		pose.legL.join("."),
+		pose.legR.join("."),
+		pose.armL,
+		pose.armR,
+		pose.armLX,
+		pose.armRX,
+		pose.blink ? "b" : "",
+		pose.flash ? "f" : ""
+	].join(",");
+}
+/** Which way a doll looks, from an angle (0 = right, clockwise on screen: PI/2 = down, towards the viewer). */
+function facingOf(angle) {
+	const x = Math.cos(angle);
+	if (Math.abs(x) >= .5) return x < 0 ? "left" : "right";
+	return Math.sin(angle) > 0 ? "front" : "back";
+}
+/**
+* A frame of the walk. `phase` 0 to 3 runs with the ground covered: feet down, left leg up, feet down, right leg up.
+* A leg in the air is a pixel shorter and reaches a pixel the way the doll goes; the body dips as the feet land.
+*/
+function walkPose(pose, phase, dirX) {
+	const reach = dirX > .3 ? 1 : dirX < -.3 ? -1 : 0;
+	if (phase === 1) {
+		pose.legL = [reach, -1];
+		pose.armR = -1;
+	} else if (phase === 3) {
+		pose.legR = [reach, -1];
+		pose.armL = -1;
+	} else pose.upperY = 1;
+	return pose;
+}
+/**
+* A doll with no legs. Still: both hands on the ground, holding the body up. Moving, in four phases with the ground
+* covered: one hand reaches out and plants, the body is hauled after it and drops, then the other hand.
+*/
+function crawlPose(pose, phase, dirX, moving) {
+	pose.armL = 1;
+	pose.armR = 1;
+	if (!moving) return pose;
+	const reach = dirX > .3 ? 1 : dirX < -.3 ? -1 : 0;
+	if (phase === 0) {
+		pose.armLX = reach;
+		pose.armL = reach ? 1 : 2;
+	} else if (phase === 2) {
+		pose.armRX = reach;
+		pose.armR = reach ? 1 : 2;
+	} else {
+		pose.x += reach;
+		pose.upperY = 1;
+		pose.armL = 0;
+		pose.armR = 0;
+	}
+	return pose;
+}
+/** Cells walked for each quarter of a stride (four phases make one stride). */
+var STRIDE_CELLS = 3.5;
+/** A breath: in and out, the body a pixel lower for the first 35% of it. */
+var BREATH_MS = 1700;
+/** One blink in each slot of this length, at a time the seed picks. */
+var BLINK_SLOT_MS = 3800;
+/** A small seeded hash in 0..1. */
+function noise(seed, n) {
+	let h = Math.imul((seed | 0) ^ 739982445, 695872825) ^ Math.imul(n | 0, 1759714724);
+	h = Math.imul(h ^ h >>> 15, 2246822507);
+	h = Math.imul(h ^ h >>> 13, 3266489909);
+	return ((h ^ h >>> 16) >>> 0) / 4294967296;
+}
+/** The walk or crawl phase (0 to 3) after walking this many cells. */
+function phaseOf(walked) {
+	return Math.floor(Math.max(0, walked) / STRIDE_CELLS) % 4;
+}
+/** True while a seed's doll is blinking at this moment (seeded, the same on every screen). */
+function blinkingAt(seed, now) {
+	const slot = Math.floor(now / BLINK_SLOT_MS);
+	const at = slot * BLINK_SLOT_MS + noise(seed, slot) * 3670;
+	return now >= at && now < at + 130;
+}
+/** What a doll is doing at a moment: a pure function of its seed, the clock and the cue. */
+function dollPoseAt(seed, now, cue = {}) {
+	const pose = restPose(cue.facing ?? "front");
+	const phase = phaseOf(cue.walked ?? 0);
+	const dirX = cue.dirX ?? 0;
+	if (cue.crawl) crawlPose(pose, phase, dirX, !!cue.moving);
+	else if (cue.moving) walkPose(pose, phase, dirX);
+	else if (!cue.calm && (now + noise(seed, -1) * 1700) % 1700 < 595) pose.upperY = 1;
+	if (!cue.calm && blinkingAt(seed, now) || cue.blinkAt != null && now >= cue.blinkAt && now < cue.blinkAt + 130) pose.blink = true;
+	if (cue.shotAt != null && now >= cue.shotAt && now - cue.shotAt < 70) {
+		if (pose.facing === "right") pose.x -= 1;
+		else if (pose.facing === "left") pose.x += 1;
+	}
+	if (cue.hitAt != null && now >= cue.hitAt) {
+		if (now - cue.hitAt < 110) {
+			const angle = cue.hitAngle ?? 0;
+			pose.x += Math.round(Math.cos(angle));
+			pose.y += Math.round(Math.sin(angle));
+		}
+		pose.flash = now - cue.hitAt < 70;
+	}
+	pose.x = Math.max(-2, Math.min(2, pose.x));
+	pose.y = Math.max(-2, Math.min(2, pose.y));
+	return pose;
+}
+// src/doll/draw.ts
+/**
+* Drawing a doll: a list of coloured pixels on its frame (no canvas needed), or straight onto a canvas at any whole
+* scale. The frame is the grid with MARGIN pixels of room on each side for the parts a pose shifts. The soles stay
+* on the same row of the frame: a body that lost its legs sinks to them.
+*/
+var FRAME_WIDTH = 10;
+var FRAME_HEIGHT = 20;
+/** The row of the frame the soles stand on. */
+var SOLES_ROW = 17;
+/** Legs first, then the torso and the head, then the arms over them. */
+var ORDER = [
+	"legL",
+	"legR",
+	"torso",
+	"head",
+	"armL",
+	"armR"
+];
+var WHOLE$1 = fresh();
+/** Where each part is moved to in this pose. */
+function offsetOf(part, pose, down) {
+	let dx = pose.x;
+	let dy = pose.y + down;
+	if (part === "legL") {
+		dx += pose.legL[0];
+		dy += pose.legL[1];
+	} else if (part === "legR") {
+		dx += pose.legR[0];
+		dy += pose.legR[1];
+	} else {
+		dy += pose.upperY + (part === "armL" ? pose.armL : part === "armR" ? pose.armR : 0);
+		dx += part === "armL" ? pose.armLX : part === "armR" ? pose.armRX : 0;
+	}
+	return [dx, dy];
+}
+/** The pixels of a doll in a pose, in drawing order, on its FRAME_WIDTH x FRAME_HEIGHT frame. */
+function dollPixels(cells, look, pose = REST) {
+	const body = cells ?? WHOLE$1;
+	const down = sink(body);
+	const out = [];
+	for (const part of ORDER) {
+		const [dx, dy] = offsetOf(part, pose, down);
+		for (let cell = 0; cell < 96; cell++) {
+			if (!body[cell] || PART_OF[cell] !== part) continue;
+			out.push({
+				x: 2 + cellX(cell) + dx,
+				y: 2 + cellY(cell) + dy,
+				colour: pose.flash ? "#ffffff" : shownColour(body, look, cell, pose.facing, pose.blink),
+				cell,
+				part
+			});
+		}
+	}
+	return out;
+}
+/** Draw a doll onto a canvas with its frame's top left at x, y, each pixel `scale` canvas pixels. Clears nothing. */
+function drawDoll(ctx, cells, look, pose = REST, x = 0, y = 0, scale = 1) {
+	const s = Math.max(1, Math.round(scale));
+	for (const p of dollPixels(cells, look, pose)) {
+		ctx.fillStyle = p.colour;
+		ctx.fillRect(x + p.x * s, y + p.y * s, s, s);
+	}
+}
+/** A doll on a canvas of its own (FRAME_WIDTH x FRAME_HEIGHT times scale). */
+function dollCanvas(cells, look, pose = REST, scale = 1) {
+	const s = Math.max(1, Math.round(scale));
+	const canvas = document.createElement("canvas");
+	canvas.width = FRAME_WIDTH * s;
+	canvas.height = FRAME_HEIGHT * s;
+	drawDoll(canvas.getContext("2d"), cells, look, pose, 0, 0, s);
+	return canvas;
+}
+/**
+* Where the hands are on the frame in this pose (for something held: see held.ts), and whether the item goes behind
+* the body (the doll faces away).
+*/
+function gripOf(cells, pose = REST) {
+	return {
+		x: 5 + pose.x,
+		y: 10 + sink(cells ?? WHOLE$1) + pose.y + pose.upperY,
+		behind: pose.facing === "back"
+	};
+}
+// src/doll/index.ts
+var doll_exports = /* @__PURE__ */ __exportAll({
+	ARM_SIZE: () => 5,
+	BLINK_MS: () => 130,
+	BLINK_SLOT_MS: () => BLINK_SLOT_MS,
+	BOOTS: () => BOOTS,
+	BREATH_MS: () => BREATH_MS,
+	CELLS: () => 96,
+	FACINGS: () => FACINGS,
+	FLASH_MS: () => 70,
+	FLINCH_MS: () => 110,
+	FRAME_HEIGHT: () => FRAME_HEIGHT,
+	FRAME_WIDTH: () => FRAME_WIDTH,
+	GRIP_ROW: () => 8,
+	HEAD_ROWS: () => 6,
+	HEIGHT: () => 16,
+	LEGS_TOP: () => 11,
+	LEG_ROWS: () => 5,
+	MARGIN: () => 2,
+	PANTS: () => PANTS,
+	PARTS: () => PARTS,
+	PART_OF: () => PART_OF,
+	RAW: () => RAW,
+	RECOIL_MS: () => 70,
+	REST: () => REST,
+	SOLES_ROW: () => SOLES_ROW,
+	STRIDE_CELLS: () => STRIDE_CELLS,
+	TEMPLATE: () => TEMPLATE,
+	TORSO_BOTTOM: () => 10,
+	TORSO_TOP: () => 6,
+	WIDTH: () => 6,
+	blinkingAt: () => blinkingAt,
+	cellAt: () => cellAt,
+	cellColour: () => cellColour,
+	cellX: () => cellX,
+	cellY: () => cellY,
+	crawlPose: () => crawlPose,
+	dollCanvas: () => dollCanvas,
+	dollLook: () => dollLook,
+	dollPixels: () => dollPixels,
+	dollPoseAt: () => dollPoseAt,
+	drawDoll: () => drawDoll,
+	facingOf: () => facingOf,
+	fresh: () => fresh,
+	gripOf: () => gripOf,
+	legLength: () => legLength,
+	living: () => living,
+	paintedCells: () => paintedCells,
+	partOf: () => partOf,
+	phaseOf: () => phaseOf,
+	poseKey: () => poseKey,
+	restPose: () => restPose,
+	shownColour: () => shownColour,
+	sink: () => sink,
+	torn: () => torn,
+	walkPose: () => walkPose
+});
+// src/doll/wounds.ts
+/**
+* A doll is its pixels: the optional body model that lets a doll be shot apart. A shot is traced through the grid and
+* the first living cell it meets is the hit; cells that are hit are destroyed, and cells no longer joined to the
+* torso fall off. Pure functions over the grid in grid.ts, with no engine.
+*
+* The numbers that decide a game (how hard each part takes a hit, when a limb counts as lost, what kills) are
+* DEFAULT_RULES: pass your own to any function that takes `rules`.
+*/
+var wounds_exports = /* @__PURE__ */ __exportAll({
+	DEFAULT_RULES: () => DEFAULT_RULES,
+	carve: () => carve,
+	cellCentre: () => cellCentre,
+	condition: () => condition,
+	decode: () => decode,
+	detach: () => detach,
+	encode: () => encode,
+	fallenPieces: () => fallenPieces,
+	linksOf: () => linksOf,
+	nearestCell: () => nearestCell,
+	pieces: () => pieces,
+	rulesWith: () => rulesWith,
+	shoot: () => shoot,
+	speedFactor: () => speedFactor,
+	standAt: () => standAt,
+	trace: () => trace,
+	zoneOf: () => zoneOf
+});
+var DEFAULT_RULES = Object.freeze({
+	zones: Object.freeze({
+		head: 1.7,
+		torso: 1,
+		armL: .55,
+		armR: .55,
+		legL: .6,
+		legR: .6
+	}),
+	legLostAt: 3,
+	armLostAt: 1,
+	headlessUnder: 11,
+	cutRows: 2,
+	speed: Object.freeze([
+		1,
+		.65,
+		.35
+	])
+});
+/** Rules with some fields changed. */
+function rulesWith(changes) {
+	return {
+		...DEFAULT_RULES,
+		...changes,
+		zones: {
+			...DEFAULT_RULES.zones,
+			...changes.zones
+		}
+	};
+}
+var LINKS = Array.from({ length: 96 }, () => []);
+function link(a, b) {
+	if (a >= 0 && b >= 0 && PART_OF[a] && PART_OF[b]) {
+		LINKS[a].push(b);
+		LINKS[b].push(a);
+	}
+}
+for (let y = 0; y < 16; y++) for (let x = 0; x < 6; x++) {
+	const cell = cellAt(x, y);
+	if (!PART_OF[cell]) continue;
+	const right = cellAt(x + 1, y);
+	const below = cellAt(x, y + 1);
+	if (right >= 0 && PART_OF[right] === PART_OF[cell]) link(cell, right);
+	if (below >= 0 && PART_OF[below] === PART_OF[cell]) link(cell, below);
+}
+for (let x = 1; x <= 4; x++) {
+	link(cellAt(x, 5), cellAt(x, 6));
+	link(cellAt(x, 10), cellAt(x, 11));
+}
+link(cellAt(0, 6), cellAt(1, 6));
+link(cellAt(5, 6), cellAt(4, 6));
+/** The cells a cell holds on to (and is held by). */
+function linksOf(cell) {
+	return LINKS[cell] ?? [];
+}
+var WHOLE = fresh();
+/** The body as a short text: '' when whole, else the lost cells as hex (4 cells a character, 24 characters). */
+function encode(body) {
+	let text = "";
+	let any = false;
+	for (let i = 0; i < 96; i += 4) {
+		let nibble = 0;
+		for (let bit = 0; bit < 4; bit++) if (WHOLE[i + bit] && !body[i + bit]) nibble |= 1 << bit;
+		any = any || nibble > 0;
+		text += nibble.toString(16);
+	}
+	return any ? text : "";
+}
+/** A body from its text. Anything that is not such a text is a whole body. */
+function decode(text) {
+	const body = fresh();
+	if (typeof text !== "string" || text.length !== 24) return body;
+	for (let i = 0; i < 96; i += 4) {
+		const nibble = parseInt(text[i / 4], 16);
+		if (!Number.isFinite(nibble)) continue;
+		for (let bit = 0; bit < 4; bit++) if (nibble & 1 << bit) body[i + bit] = 0;
+	}
+	return body;
+}
+function count(body, part) {
+	let total = 0;
+	for (let cell = 0; cell < 96; cell++) if (body[cell] && PART_OF[cell] === part) total++;
+	return total;
+}
+/** What a body can still do. */
+function condition(body, rules = DEFAULT_RULES) {
+	const legs = (legLength(body, "legL") <= rules.legLostAt ? 1 : 0) + (legLength(body, "legR") <= rules.legLostAt ? 1 : 0);
+	const arms = (count(body, "armL") <= rules.armLostAt ? 1 : 0) + (count(body, "armR") <= rules.armLostAt ? 1 : 0);
+	const headless = count(body, "head") < rules.headlessUnder;
+	const gone = (y) => !body[cellAt(1, y)] && !body[cellAt(2, y)] && !body[cellAt(3, y)] && !body[cellAt(4, y)];
+	const need = Math.max(1, rules.cutRows);
+	let cut = false;
+	for (let y = 6; y + need - 1 <= 10 && !cut; y++) {
+		cut = true;
+		for (let k = 0; k < need; k++) cut = cut && gone(y + k);
+	}
+	return {
+		legs,
+		arms,
+		headless,
+		cut,
+		fatal: headless || cut,
+		stumps: legs + arms
+	};
+}
+/** How fast a body moves, as a share of full speed, with this many legs lost. */
+function speedFactor(legs, rules = DEFAULT_RULES) {
+	return rules.speed[Math.max(0, Math.min(2, legs))];
+}
+/** How much of a hit a part takes. */
+function zoneOf(part, rules = DEFAULT_RULES) {
+	return rules.zones[part];
+}
+/**
+* The grid of a doll standing with its soles at solesY, centred on x, at `px` world pixels a cell.
+* A body whose legs are shorter sinks (the longer leg carries it).
+*/
+function standAt(body, x, solesY, px = 1) {
+	return {
+		left: x - 6 * px / 2,
+		top: solesY - (16 - sink(body)) * px,
+		px
+	};
+}
+/** World position of the centre of a cell. */
+function cellCentre(at, cell) {
+	return {
+		x: at.left + (cellX(cell) + .5) * at.px,
+		y: at.top + (cellY(cell) + .5) * at.px
+	};
+}
+/**
+* The first living cell met by a shot flying from x0, y0 to x1, y1 (world pixels) past a doll placed at `at`.
+* `half` is half the width of the shot in world pixels. Null when it touches nothing.
+*/
+function trace(body, at, x0, y0, x1, y1, half = 0) {
+	const { left, top, px } = at;
+	const right = left + 6 * px;
+	const bottom = top + 16 * px;
+	if (Math.max(x0, x1) < left - half || Math.min(x0, x1) > right + half || Math.max(y0, y1) < top - half || Math.min(y0, y1) > bottom + half) return null;
+	const length = Math.hypot(x1 - x0, y1 - y0);
+	const dx = length ? (x1 - x0) / length : 0;
+	const dy = length ? (y1 - y0) / length : 0;
+	const offsets = half > 0 ? [
+		0,
+		-half,
+		half
+	] : [0];
+	const stride = px / 2;
+	for (let step = 0; step <= length; step += stride) for (const offset of offsets) {
+		const sx = x0 + dx * step - dy * offset;
+		const sy = y0 + dy * step + dx * offset;
+		const cell = cellAt(Math.floor((sx - left) / px), Math.floor((sy - top) / px));
+		if (cell >= 0 && body[cell]) return {
+			cell,
+			part: PART_OF[cell],
+			at: step,
+			x: sx,
+			y: sy
+		};
+	}
+	return null;
+}
+/** The living cell nearest to a world point (a blast, a bite). -1 when nothing is left. */
+function nearestCell(body, at, x, y) {
+	let best = -1;
+	let bestDistance = Infinity;
+	for (let cell = 0; cell < 96; cell++) {
+		if (!body[cell]) continue;
+		const c = cellCentre(at, cell);
+		const distance = Math.hypot(c.x - x, c.y - y);
+		if (distance < bestDistance) {
+			bestDistance = distance;
+			best = cell;
+		}
+	}
+	return best;
+}
+/**
+* Destroy up to `amount` cells where a shot flying along dirX, dirY struck `cell`: the cell itself, then those
+* nearest the shot's path, further in before to the side, within `reach` cells. Returns the cells destroyed.
+* `random` jitters the order a little; pass a seeded one to repeat a wound.
+*/
+function carve(body, cell, dirX, dirY, amount, reach = 2.5, random = Math.random) {
+	if (cell < 0 || amount <= 0) return [];
+	const cx = cellX(cell);
+	const cy = cellY(cell);
+	const found = [];
+	for (let other = 0; other < 96; other++) {
+		if (!body[other]) continue;
+		const ox = cellX(other) - cx;
+		const oy = cellY(other) - cy;
+		if (Math.hypot(ox, oy) > reach) continue;
+		const along = ox * dirX + oy * dirY;
+		const aside = Math.abs(ox * -dirY + oy * dirX);
+		found.push({
+			cell: other,
+			score: other === cell ? -1 : aside * 1.6 + (along < 0 ? 1.5 - along : along * .4) + random() * .7
+		});
+	}
+	found.sort((a, b) => a.score - b.score);
+	const gone = found.slice(0, Math.max(1, Math.floor(amount))).map((item) => item.cell);
+	for (const item of gone) body[item] = 0;
+	return gone;
+}
+/** Remove every cell no longer joined to the torso (through living cells and joints). Returns them. */
+function detach(body) {
+	const held = /* @__PURE__ */ new Uint8Array(96);
+	const queue = [];
+	for (let cell = 0; cell < 96; cell++) if (body[cell] && PART_OF[cell] === "torso") {
+		held[cell] = 1;
+		queue.push(cell);
+	}
+	while (queue.length) {
+		const cell = queue.pop();
+		for (const other of LINKS[cell]) if (body[other] && !held[other]) {
+			held[other] = 1;
+			queue.push(other);
+		}
+	}
+	const fallen = [];
+	for (let cell = 0; cell < 96; cell++) if (body[cell] && !held[cell]) {
+		body[cell] = 0;
+		fallen.push(cell);
+	}
+	return fallen;
+}
+/** Split cells into pieces: groups of cells that touch side to side or up and down. */
+function pieces(cells) {
+	const left = new Set(cells);
+	const groups = [];
+	while (left.size) {
+		const start = left.values().next().value;
+		left.delete(start);
+		const group = [start];
+		for (let i = 0; i < group.length; i++) {
+			const x = cellX(group[i]);
+			const y = cellY(group[i]);
+			for (const other of [
+				cellAt(x - 1, y),
+				cellAt(x + 1, y),
+				cellAt(x, y - 1),
+				cellAt(x, y + 1)
+			]) if (left.has(other)) {
+				left.delete(other);
+				group.push(other);
+			}
+		}
+		groups.push(group);
+	}
+	return groups;
+}
+/** One shot, start to end: carve where it hit, then let go of what is no longer held. */
+function shoot(body, hit, dirX, dirY, amount, reach = 2.5, random = Math.random) {
+	return {
+		gone: carve(body, hit, dirX, dirY, amount, reach, random),
+		fallen: detach(body)
+	};
+}
+/**
+* What fell off, ready to draw: `body` is the body after the shot, `fallen` what detach returned. Each piece keeps
+* its colours, and is raw where it was torn from the rest. How the pieces fly and land is up to the game.
+*/
+function fallenPieces(body, fallen, look, facing = "front") {
+	const was = body.slice();
+	for (const cell of fallen) was[cell] = 1;
+	return pieces(fallen).map((group) => ({
+		cells: group,
+		pixels: group.map((cell) => ({
+			x: cellX(cell),
+			y: cellY(cell),
+			colour: shownColour(was, look, cell, facing)
+		}))
+	}));
+}
+// src/doll/held.ts
+var held_exports = /* @__PURE__ */ __exportAll({
+	BLASTER: () => BLASTER,
+	HELD_DIRECTIONS: () => 16,
+	drawHeld: () => drawHeld,
+	heldDirection: () => heldDirection,
+	heldPixels: () => heldPixels,
+	heldProblems: () => heldProblems
+});
+/** A small blaster, the sample item (6 x 2). */
+var BLASTER = {
+	pal: [
+		"#0b0d10",
+		"#59626f",
+		"#9aa5b3",
+		"#ff5a4f"
+	],
+	rows: [".11123", ".0...."],
+	gripX: 1,
+	gripY: 0
+};
+function paletteIndex(char) {
+	return char >= "a" ? char.charCodeAt(0) - 87 : Number(char);
+}
+/** Problems in a piece of art (uneven rows, a colour not in the palette, a grip outside it). Empty when sound. */
+function heldProblems(art) {
+	const problems = [];
+	if (!art.rows.length) return ["no rows"];
+	const width = art.rows[0].length;
+	art.rows.forEach((row, y) => {
+		if (row.length !== width) problems.push(`row ${y} is ${row.length} wide, not ${width}`);
+		for (const char of row) {
+			if (char === ".") continue;
+			const index = paletteIndex(char);
+			if (!Number.isInteger(index) || index < 0 || index >= art.pal.length) problems.push(`row ${y} uses "${char}", which is not in the palette`);
+		}
+	});
+	if (art.gripX < 0 || art.gripX >= width || art.gripY < 0 || art.gripY >= art.rows.length) problems.push("the grip is outside the art");
+	return problems;
+}
+/** The drawn direction nearest to an angle (radians, 0 = right, clockwise on screen), 0 to directions - 1. */
+function heldDirection(angle, directions = 16) {
+	const step = Math.PI * 2 / directions;
+	return (Math.round(angle / step) % directions + directions) % directions;
+}
+/**
+* The art pointing in one of its directions, as pixels from the grip. Pointing left it is turned over so its top
+* stays up. Where two pixels land on one, the part nearer the hand shows.
+*/
+function heldPixels(art, direction, directions = 16) {
+	const angle = direction * Math.PI * 2 / directions;
+	const cos = Math.cos(angle);
+	const sin = Math.sin(angle);
+	const upright = cos < -.01 ? -1 : 1;
+	const taken = /* @__PURE__ */ new Map();
+	for (let column = art.rows[0].length - 1; column >= 0; column--) art.rows.forEach((row, rowIndex) => {
+		const char = row[column];
+		if (char === ".") return;
+		const along = column - art.gripX;
+		const across = (rowIndex - art.gripY) * upright;
+		const x = Math.round(along * cos - across * sin);
+		const y = Math.round(along * sin + across * cos);
+		taken.set(`${x},${y}`, {
+			x,
+			y,
+			colour: art.pal[paletteIndex(char)]
+		});
+	});
+	return Array.from(taken.values());
+}
+/** Draw the art at a grip point on a canvas, each pixel `scale` canvas pixels. */
+function drawHeld(ctx, art, direction, x, y, scale = 1, directions = 16) {
+	const s = Math.max(1, Math.round(scale));
+	for (const p of heldPixels(art, direction, directions)) {
+		ctx.fillStyle = p.colour;
+		ctx.fillRect(x + p.x * s, y + p.y * s, s, s);
+	}
+}
+// src/doll/font.ts
+var font_exports = /* @__PURE__ */ __exportAll({
+	GLYPH_HEIGHT: () => 5,
+	GLYPH_WIDTH: () => 3,
+	glyph: () => glyph,
+	textCanvas: () => textCanvas,
+	textPixels: () => textPixels,
+	textWidth: () => textWidth
+});
+/**
+* A 3 x 5 pixel font for name tags over dolls: text made of the same pixels as everything else.
+* Capitals, digits and a little punctuation; lower case is drawn as capitals, anything else as a small box.
+*/
+var GLYPHS = {
+	A: [
+		"010",
+		"101",
+		"111",
+		"101",
+		"101"
+	],
+	B: [
+		"110",
+		"101",
+		"110",
+		"101",
+		"110"
+	],
+	C: [
+		"011",
+		"100",
+		"100",
+		"100",
+		"011"
+	],
+	D: [
+		"110",
+		"101",
+		"101",
+		"101",
+		"110"
+	],
+	E: [
+		"111",
+		"100",
+		"110",
+		"100",
+		"111"
+	],
+	F: [
+		"111",
+		"100",
+		"110",
+		"100",
+		"100"
+	],
+	G: [
+		"011",
+		"100",
+		"101",
+		"101",
+		"011"
+	],
+	H: [
+		"101",
+		"101",
+		"111",
+		"101",
+		"101"
+	],
+	I: [
+		"111",
+		"010",
+		"010",
+		"010",
+		"111"
+	],
+	J: [
+		"001",
+		"001",
+		"001",
+		"101",
+		"010"
+	],
+	K: [
+		"101",
+		"101",
+		"110",
+		"101",
+		"101"
+	],
+	L: [
+		"100",
+		"100",
+		"100",
+		"100",
+		"111"
+	],
+	M: [
+		"101",
+		"111",
+		"111",
+		"101",
+		"101"
+	],
+	N: [
+		"110",
+		"101",
+		"101",
+		"101",
+		"101"
+	],
+	O: [
+		"010",
+		"101",
+		"101",
+		"101",
+		"010"
+	],
+	P: [
+		"110",
+		"101",
+		"110",
+		"100",
+		"100"
+	],
+	Q: [
+		"010",
+		"101",
+		"101",
+		"111",
+		"011"
+	],
+	R: [
+		"110",
+		"101",
+		"110",
+		"101",
+		"101"
+	],
+	S: [
+		"011",
+		"100",
+		"010",
+		"001",
+		"110"
+	],
+	T: [
+		"111",
+		"010",
+		"010",
+		"010",
+		"010"
+	],
+	U: [
+		"101",
+		"101",
+		"101",
+		"101",
+		"111"
+	],
+	V: [
+		"101",
+		"101",
+		"101",
+		"101",
+		"010"
+	],
+	W: [
+		"101",
+		"101",
+		"111",
+		"111",
+		"101"
+	],
+	X: [
+		"101",
+		"101",
+		"010",
+		"101",
+		"101"
+	],
+	Y: [
+		"101",
+		"101",
+		"010",
+		"010",
+		"010"
+	],
+	Z: [
+		"111",
+		"001",
+		"010",
+		"100",
+		"111"
+	],
+	"0": [
+		"111",
+		"101",
+		"101",
+		"101",
+		"111"
+	],
+	"1": [
+		"010",
+		"110",
+		"010",
+		"010",
+		"111"
+	],
+	"2": [
+		"110",
+		"001",
+		"010",
+		"100",
+		"111"
+	],
+	"3": [
+		"110",
+		"001",
+		"010",
+		"001",
+		"110"
+	],
+	"4": [
+		"101",
+		"101",
+		"111",
+		"001",
+		"001"
+	],
+	"5": [
+		"111",
+		"100",
+		"110",
+		"001",
+		"110"
+	],
+	"6": [
+		"011",
+		"100",
+		"110",
+		"101",
+		"010"
+	],
+	"7": [
+		"111",
+		"001",
+		"010",
+		"010",
+		"010"
+	],
+	"8": [
+		"010",
+		"101",
+		"010",
+		"101",
+		"010"
+	],
+	"9": [
+		"010",
+		"101",
+		"011",
+		"001",
+		"110"
+	],
+	"-": [
+		"000",
+		"000",
+		"111",
+		"000",
+		"000"
+	],
+	_: [
+		"000",
+		"000",
+		"000",
+		"000",
+		"111"
+	],
+	".": [
+		"000",
+		"000",
+		"000",
+		"000",
+		"010"
+	],
+	"!": [
+		"010",
+		"010",
+		"010",
+		"000",
+		"010"
+	],
+	"?": [
+		"110",
+		"001",
+		"010",
+		"000",
+		"010"
+	],
+	"'": [
+		"010",
+		"010",
+		"000",
+		"000",
+		"000"
+	],
+	" ": [
+		"000",
+		"000",
+		"000",
+		"000",
+		"000"
+	]
+};
+var BOX = [
+	"111",
+	"101",
+	"101",
+	"101",
+	"111"
+];
+function glyph(char) {
+	return GLYPHS[char.toUpperCase()] ?? BOX;
+}
+/** Pixels across a line of text (one clear column between letters). */
+function textWidth(text) {
+	return text.length ? text.length * 4 - 1 : 0;
+}
+/** The lit pixels of a line of text, from its top left corner. */
+function textPixels(text) {
+	const pixels = [];
+	for (let i = 0; i < text.length; i++) {
+		const rows = glyph(text[i]);
+		for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) if (rows[y][x] === "1") pixels.push([i * 4 + x, y]);
+	}
+	return pixels;
+}
+/** A line of text on a canvas of its own, with a dark edge so it reads on anything, each pixel `scale` canvas pixels. */
+function textCanvas(text, colour, edge = "#05070a", scale = 1) {
+	const s = Math.max(1, Math.round(scale));
+	const canvas = document.createElement("canvas");
+	canvas.width = (textWidth(text) + 2) * s;
+	canvas.height = 7 * s;
+	const ctx = canvas.getContext("2d");
+	const pixels = textPixels(text);
+	ctx.fillStyle = edge;
+	for (const [x, y] of pixels) ctx.fillRect(x * s, y * s, 3 * s, 3 * s);
+	ctx.fillStyle = colour;
+	for (const [x, y] of pixels) ctx.fillRect((x + 1) * s, (y + 1) * s, s, s);
+	return canvas;
+}
+export { ALL_GARMENTS, AnimatedPortraitPlayer, AvatarWalkerGenerator, BLINK_MS, BUILTIN_BACKGROUNDS, CIVILIAN_COLORWAYS, CIVILIAN_GARMENTS, COLORWAYS, COLORWAY_KEYS, CREED_MARKS, CharacterPortraitGenerator, DEFAULT_ACCESSORY_POOL, DEFAULT_HAT_POOL, DEFAULT_LIGHT_DIRECTION, DRAWABLE_ACCESSORIES, DRAWABLE_AGES, DRAWABLE_EYE_SHAPES, DRAWABLE_GARMENTS, DRAWABLE_GENDERS, DRAWABLE_HEADWEAR, DRAWABLE_NOSES, DRAWABLE_SKIN_MARKS, doll_exports as Doll, wounds_exports as DollWounds, EARRING_CHANCE, EXTRA_SIGNATURES, EYEWEAR, EYE_COLOR_OPTIONS, EYE_COLOR_WEIGHTS, FACE_DAMAGE, FACE_LENGTHS, FACE_SHAPE_KEYS, FACE_WIDTHS, FACTION_ARCHETYPES, FACTION_INK, FLINCH_MS, GARMENT_FAMILY, GENDER_FACIAL_HAIR_POOLS, GENDER_HAIR_POOLS, GLANCE_MS, HAIR_COLOR_OPTIONS, HAIR_COLOR_WEIGHTS, HEADWEAR_CHANCE, held_exports as HeldItem, JOB_APPEARANCE, LAYER_PARALLAX_CONFIG, LIGHTING_PRESETS, LivingFace, LivingFacePool, MOOD_MS, MOUSE_HOLD_MS, MOUTH_SHAPES, NOSE_TYPES, NPC_JOBS, PORTRAIT_SIZE, PixelBuffer, font_exports as PixelFont, PortraitPalettesData, PortraitStylesData, PortraitTemplatesData, SCAR_CHANCE, SCENE_BACKGROUNDS, SKIN_OPTIONS, SKIN_TONE_WEIGHTS, SPACE_CONFIG, STRIDE_FRAMES, SeededRNG, TOUCH_HOLD_MS, applyGearVisual, attributeChoices, blendColors, checkAvatarConfig, colorwayLabel, damageLevelFor, darkenColor, defaultBackgroundFor, drawableFaceShapes, drawableFacialHair, drawableHairStyles, dressBustCreed, dressFactionBackdrop, dressIconCreed, dressWalkerCreed, expressionForMood, extendAvatarConfig, extraOf, eyewearOf, faceDamageMarks, factionColorwayKey, factionFromColorway, factionFromSeed, factionJewel, factionLook, factionMark, factionNames, factionNight, fill, flipWalkerKeepEarringLeft, generatePortraitCanvas, generatePortraitName, getAccessoryPalette, getAvatarConfig, getClothingPalette, getEyePalette, getFaceTemplate, getFacialHairStyle, getFeaturePlacement, getHairPalette, getHairStyle, getJobPortraitConfig, getSkinPalette, hasFaceMark, hash2, hex, hexToRgb, isFactionArchetype, lengthName, lidOf, lifeAt, lightenColor, loadBundledData, mouthAt, mouthOpenFor, normalizeGarment, paintBlur, paintGradient, pointerLook, portraitParamsOf, resetAvatarConfig, resolveIdentity, rgbToHex, seedFromName, setAvatarConfig, signatureFor, smoothWalkPoses, stars, toStoredIdentity, vignette, walkerAppearanceOf, walkerFrameHasEarring, widthName, withAccessories };

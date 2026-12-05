@@ -70,4 +70,15 @@ describe('bundle/', () => {
     const frames = new full.AvatarWalkerGenerator().generateFrames(full.walkerAppearanceOf(full.resolveIdentity(9)));
     expect(frames.walk.length).toBe(4);
   });
+
+  it('the full file draws the doll the same as the source, and the face file carries none of it', async () => {
+    const full = await import(pathToFileURL(join(root, 'bundle/avatar-gen.js')).href);
+    const src = await import('../src/index');
+    const pixels = (m: typeof src) => JSON.stringify(m.Doll.dollPixels(null, m.Doll.dollLook(m.resolveIdentity(808)), m.Doll.dollPoseAt(808, 1234, { facing: 'left' })));
+    expect(pixels(full)).toBe(pixels(src));
+    expect(full.DollWounds.encode(full.Doll.fresh())).toBe('');
+    expect(full.HeldItem.heldPixels(full.HeldItem.BLASTER, 3).length).toBeGreaterThan(3);
+    expect(full.PixelFont.textWidth('HI')).toBe(7);
+    expect(read(join(root, 'bundle'), 'avatar-face.js')).not.toContain('dollPoseAt');
+  });
 });

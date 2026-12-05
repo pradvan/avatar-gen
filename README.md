@@ -20,6 +20,7 @@ I'm releasing it so other people can use it in their own projects, and so we can
 - **Deterministic.** The same seed and choices always give the same pixels, on every machine. Save a number, not an image.
 - **Portraits:** face shape, skin, five eye shapes, nose, mouth, age, freckles and marks, 29 hair styles, beards, hats and head coverings (hijab, turban, hood), glasses and other accessories, outfits and colours, job and faction looks, ten painted backdrops, damage marks (0 to 3) and expressions.
 - **Living faces:** blinks, glances, head drift, breathing, passing expressions, a flinch when hit, a wink, looking down, sleeping, lip sync from text, eyes that follow the pointer. A pure function of the seed and the clock, so it is testable and the same on every screen. Many faces can be alive at once.
+- **A tiny doll:** the same person in 6x16 pixels for crowded screens, with four facings, a walk, a crawl, blinks and breath, and an optional body model that lets it be shot apart pixel by pixel.
 - **Full body:** a 24x28 sprite from the same identity, with idle, a smooth eight frame walk, sitting, leaning, working, sleeping, cheering, combat moves, and front, side, back and top views.
 - **Make it your own:** every attribute (pools, weights, jobs, scenes, palettes, factions, names) lives in one config object. Ship the space look as it is, or swap in your own (a village example is included).
 - **No dependencies.** Plain `<canvas>`, TypeScript source, and single-file drop-ins for plain JavaScript.
@@ -61,6 +62,12 @@ Blink, wink, glance, lip sync, smile, worry and flinch. The same moment on every
 The same identity as a walking sprite, with a smooth eight frame stride and dozens of other poses.
 
 ![Six people walking](docs/walk.gif)
+
+### A doll in 6 x 16 pixels
+
+The same person again, small enough for a whole crowd on one screen: four facings, a step, shot apart, crawling.
+
+![The doll beside its portrait for four seeds: four facings, a step, shot apart, crawling](docs/doll.png)
 
 ### Your world, not ours
 
@@ -141,6 +148,34 @@ function frame(now) {
 
 There is also `AnimatedPortraitPlayer`, an older self-running player that owns a canvas and animates with chance (talking, blinking, mouse tracking, flinch with a glitch burst, `expressionForMood`). Use `LivingFace` when you want the same moment on every screen or want to test it.
 
+## The doll
+
+A third size of the same identity: 6 pixels wide and 16 tall, one pixel for every cell of its body. It is in the full entry (`index.ts`, `avatar-gen.js`) as four namespaces, so it never clashes with the walker or the living face.
+
+```ts
+import { resolveIdentity, Doll } from './avatar';
+
+const id = resolveIdentity(808);
+const look = Doll.dollLook(id);                        // its colours, from the same palettes as the portrait
+// or Doll.dollLook(id, { shirt: '#3a7bd5' }) to wear a team colour
+
+function frame(now) {
+  const pose = Doll.dollPoseAt(id.seed, now, {           // pure: the same moment on every screen
+    facing: 'right', moving: true, dirX: 1, walked,      // walked = cells covered; the step follows the ground
+    shotAt, hitAt, hitAngle, blinkAt, calm,              // a kick, a jolt and a white flash, a blink on demand
+  });
+  ctx.clearRect(0, 0, 80, 160);
+  Doll.drawDoll(ctx, body, look, pose, 0, 0, 8);         // or Doll.dollPixels(...) for a list of pixels, no canvas
+}
+```
+
+- **`Doll`**: the grid (`fresh()` is a whole body, `null` works too), `dollLook`, `cellColour`, `walkPose`, `crawlPose`, `facingOf`, `dollPoseAt`, `dollPixels`, `drawDoll`, `dollCanvas`, `gripOf` (where the hands are). The frame is 10x20: the grid with two pixels of room each side, the soles always on the same row.
+- **`DollWounds`** (optional): `standAt` places a doll in your world, `trace` finds the first pixel a shot meets, `carve` and `detach` (or `shoot` for both) take pixels and drop what is no longer held, `fallenPieces` gives what fell ready to draw, `condition` says what the body can still do, and `encode` / `decode` turn wounds into a 24-character string. Torn edges show raw. How hard each part is hit and when a limb or a life is lost are `DEFAULT_RULES`; pass your own with `rulesWith({ cutRows: 1 })`.
+- **`HeldItem`**: something held, drawn in 16 directions by placing every pixel on a whole pixel (never a turned picture), with a sample `BLASTER`.
+- **`PixelFont`**: a 3x5 font for name tags over dolls.
+
+In the studio, the **Doll** tab shows the doll beside the portrait: turn it, walk, crawl, blink, fire, and **Shoot it** to click pixels off.
+
 ## What you can set
 
 `resolveIdentity(seed, overrides)` takes any of: `job`, `gender`, `skinTone`, `hairStyle`, `hairColor`, `facialHair`, `eyeColor`, `eyeShape` (round, large, narrow, almond, small), `age` (adult, older), `skinMark` (none, freckles, mole, beauty_mark), `headwear`, `clothing`, `clothingColor`, `accessories`, `factionArchetype`, `faceShape`, `noseType`, `faceWidthJitter` (-0.05 to 0.05) and `faceHeightJitter` (-0.03 to 0.03) for the head's small stretch, and `hasScar`. Anything you leave out comes from the seed. Setting one field never changes another.
@@ -196,6 +231,7 @@ src/
   portrait/   CharacterPortraitGenerator, LivingFace, AnimatedPortraitPlayer, palettes, styles, types
     layers/   head, eyes, hair, facial hair, garments, headwear, accessories, damage, scenes, backgrounds
   body/       AvatarWalkerGenerator (full-body frames)
+  doll/       the 6x16 doll: grid, look, poses and clock, drawing; wounds, held items, the pixel font
   factions/   archetypes, faction colours, creed dressing
   damage/     damage levels and face marks
   core/       SeededRNG, PixelBuffer
@@ -223,9 +259,9 @@ npm run test:studio  # the studio in a real browser (Playwright; Chromium from S
 npm run build        # dist/ (JS and type declarations)
 ```
 
-Looking at art changes: `node scripts/sheet.mjs out.png` (a crew), `node scripts/catalog.mjs out.png hair` (one face per value: also `hat`, `garment`, `facial`, `accessory`, `face`, `eyes`, `marks`), `node scripts/body-sheet.mjs out.png hair` (bodies), `node scripts/live-sheet.mjs out.png` (living face states), `node scripts/walk-sheet.mjs out.png` (the walk). They read the bundle, so run `npm run bundle` first.
+Looking at art changes: `node scripts/sheet.mjs out.png` (a crew), `node scripts/catalog.mjs out.png hair` (one face per value: also `hat`, `garment`, `facial`, `accessory`, `face`, `eyes`, `marks`), `node scripts/body-sheet.mjs out.png hair` (bodies), `node scripts/live-sheet.mjs out.png` (living face states), `node scripts/walk-sheet.mjs out.png` (the walk), `node scripts/doll-sheet.mjs out.png` (dolls in every facing and pose). They read the bundle, so run `npm run bundle` first.
 
-The identity rolls and body sprites are pinned by pixel-hash goldens (`test/portraitSelfTest.ts`). If you change a roll pool or a painter on purpose, those tests fail: check the change on a sheet, then regenerate the goldens and say why in the pull request.
+The identity rolls, body sprites and dolls are pinned by pixel-hash goldens (`test/portraitSelfTest.ts`, `test/doll.test.ts`). If you change a roll pool or a painter on purpose, those tests fail: check the change on a sheet, then regenerate the goldens and say why in the pull request.
 
 ## Contributing
 
