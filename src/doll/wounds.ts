@@ -10,7 +10,6 @@ import {
   CELLS, HEIGHT, WIDTH, HEAD_ROWS, TORSO_TOP, TORSO_BOTTOM, LEGS_TOP, PART_OF,
   cellAt, cellX, cellY, fresh, legLength, sink, type Part,
 } from './grid';
-import { shownColour, type DollLook, type Facing } from './look';
 
 /** What decides a game. Change any of it; the defaults are what a fast shooter found fair. */
 export interface WoundRules {
@@ -282,21 +281,3 @@ export function shoot(body: Uint8Array, hit: number, dirX: number, dirY: number,
   return { gone, fallen: detach(body) };
 }
 
-/** A piece that fell off: its cells, and its pixels in grid coordinates, coloured as they were (raw where torn). */
-export interface FallenPiece {
-  cells: number[];
-  pixels: Array<{ x: number; y: number; colour: string }>;
-}
-
-/**
- * What fell off, ready to draw: `body` is the body after the shot, `fallen` what detach returned. Each piece keeps
- * its colours, and is raw where it was torn from the rest. How the pieces fly and land is up to the game.
- */
-export function fallenPieces(body: Uint8Array, fallen: number[], look: DollLook, facing: Facing = 'front'): FallenPiece[] {
-  const was = body.slice();
-  for (const cell of fallen) was[cell] = 1;
-  return pieces(fallen).map((group) => ({
-    cells: group,
-    pixels: group.map((cell) => ({ x: cellX(cell), y: cellY(cell), colour: shownColour(was, look, cell, facing) })),
-  }));
-}

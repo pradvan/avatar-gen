@@ -13564,25 +13564,6 @@ var doll_exports = /* @__PURE__ */ __exportAll({
 * The numbers that decide a game (how hard each part takes a hit, when a limb counts as lost, what kills) are
 * DEFAULT_RULES: pass your own to any function that takes `rules`.
 */
-var wounds_exports = /* @__PURE__ */ __exportAll({
-	DEFAULT_RULES: () => DEFAULT_RULES,
-	carve: () => carve,
-	cellCentre: () => cellCentre,
-	condition: () => condition,
-	decode: () => decode,
-	detach: () => detach,
-	encode: () => encode,
-	fallenPieces: () => fallenPieces,
-	linksOf: () => linksOf,
-	nearestCell: () => nearestCell,
-	pieces: () => pieces,
-	rulesWith: () => rulesWith,
-	shoot: () => shoot,
-	speedFactor: () => speedFactor,
-	standAt: () => standAt,
-	trace: () => trace,
-	zoneOf: () => zoneOf
-});
 var DEFAULT_RULES = Object.freeze({
 	zones: Object.freeze({
 		head: 1.7,
@@ -13842,6 +13823,8 @@ function shoot(body, hit, dirX, dirY, amount, reach = 2.5, random = Math.random)
 		fallen: detach(body)
 	};
 }
+// src/doll/pieces.ts
+/** What fell off a doll, ready to draw (kept apart from wounds.ts so a server needs no colours). */
 /**
 * What fell off, ready to draw: `body` is the body after the shot, `fallen` what detach returned. Each piece keeps
 * its colours, and is raw where it was torn from the rest. How the pieces fly and land is up to the game.
@@ -13858,6 +13841,26 @@ function fallenPieces(body, fallen, look, facing = "front") {
 		}))
 	}));
 }
+// src/doll/hurt.ts
+var hurt_exports = /* @__PURE__ */ __exportAll({
+	DEFAULT_RULES: () => DEFAULT_RULES,
+	carve: () => carve,
+	cellCentre: () => cellCentre,
+	condition: () => condition,
+	decode: () => decode,
+	detach: () => detach,
+	encode: () => encode,
+	fallenPieces: () => fallenPieces,
+	linksOf: () => linksOf,
+	nearestCell: () => nearestCell,
+	pieces: () => pieces,
+	rulesWith: () => rulesWith,
+	shoot: () => shoot,
+	speedFactor: () => speedFactor,
+	standAt: () => standAt,
+	trace: () => trace,
+	zoneOf: () => zoneOf
+});
 // src/doll/held.ts
 var held_exports = /* @__PURE__ */ __exportAll({
 	BLASTER: () => BLASTER,
@@ -14297,4 +14300,4 @@ function textCanvas(text, colour, edge = "#05070a", scale = 1) {
 	for (const [x, y] of pixels) ctx.fillRect((x + 1) * s, (y + 1) * s, s, s);
 	return canvas;
 }
-export { ALL_GARMENTS, AnimatedPortraitPlayer, AvatarWalkerGenerator, BLINK_MS, BUILTIN_BACKGROUNDS, CIVILIAN_COLORWAYS, CIVILIAN_GARMENTS, COLORWAYS, COLORWAY_KEYS, CREED_MARKS, CharacterPortraitGenerator, DEFAULT_ACCESSORY_POOL, DEFAULT_HAT_POOL, DEFAULT_LIGHT_DIRECTION, DRAWABLE_ACCESSORIES, DRAWABLE_AGES, DRAWABLE_EYE_SHAPES, DRAWABLE_GARMENTS, DRAWABLE_GENDERS, DRAWABLE_HEADWEAR, DRAWABLE_NOSES, DRAWABLE_SKIN_MARKS, doll_exports as Doll, wounds_exports as DollWounds, EARRING_CHANCE, EXTRA_SIGNATURES, EYEWEAR, EYE_COLOR_OPTIONS, EYE_COLOR_WEIGHTS, FACE_DAMAGE, FACE_LENGTHS, FACE_SHAPE_KEYS, FACE_WIDTHS, FACTION_ARCHETYPES, FACTION_INK, FLINCH_MS, GARMENT_FAMILY, GENDER_FACIAL_HAIR_POOLS, GENDER_HAIR_POOLS, GLANCE_MS, HAIR_COLOR_OPTIONS, HAIR_COLOR_WEIGHTS, HEADWEAR_CHANCE, held_exports as HeldItem, JOB_APPEARANCE, LAYER_PARALLAX_CONFIG, LIGHTING_PRESETS, LivingFace, LivingFacePool, MOOD_MS, MOUSE_HOLD_MS, MOUTH_SHAPES, NOSE_TYPES, NPC_JOBS, PORTRAIT_SIZE, PixelBuffer, font_exports as PixelFont, PortraitPalettesData, PortraitStylesData, PortraitTemplatesData, SCAR_CHANCE, SCENE_BACKGROUNDS, SKIN_OPTIONS, SKIN_TONE_WEIGHTS, SPACE_CONFIG, STRIDE_FRAMES, SeededRNG, TOUCH_HOLD_MS, applyGearVisual, attributeChoices, blendColors, checkAvatarConfig, colorwayLabel, damageLevelFor, darkenColor, defaultBackgroundFor, drawableFaceShapes, drawableFacialHair, drawableHairStyles, dressBustCreed, dressFactionBackdrop, dressIconCreed, dressWalkerCreed, expressionForMood, extendAvatarConfig, extraOf, eyewearOf, faceDamageMarks, factionColorwayKey, factionFromColorway, factionFromSeed, factionJewel, factionLook, factionMark, factionNames, factionNight, fill, flipWalkerKeepEarringLeft, generatePortraitCanvas, generatePortraitName, getAccessoryPalette, getAvatarConfig, getClothingPalette, getEyePalette, getFaceTemplate, getFacialHairStyle, getFeaturePlacement, getHairPalette, getHairStyle, getJobPortraitConfig, getSkinPalette, hasFaceMark, hash2, hex, hexToRgb, isFactionArchetype, lengthName, lidOf, lifeAt, lightenColor, loadBundledData, mouthAt, mouthOpenFor, normalizeGarment, paintBlur, paintGradient, pointerLook, portraitParamsOf, resetAvatarConfig, resolveIdentity, rgbToHex, seedFromName, setAvatarConfig, signatureFor, smoothWalkPoses, stars, toStoredIdentity, vignette, walkerAppearanceOf, walkerFrameHasEarring, widthName, withAccessories };
+export { ALL_GARMENTS, AnimatedPortraitPlayer, AvatarWalkerGenerator, BLINK_MS, BUILTIN_BACKGROUNDS, CIVILIAN_COLORWAYS, CIVILIAN_GARMENTS, COLORWAYS, COLORWAY_KEYS, CREED_MARKS, CharacterPortraitGenerator, DEFAULT_ACCESSORY_POOL, DEFAULT_HAT_POOL, DEFAULT_LIGHT_DIRECTION, DRAWABLE_ACCESSORIES, DRAWABLE_AGES, DRAWABLE_EYE_SHAPES, DRAWABLE_GARMENTS, DRAWABLE_GENDERS, DRAWABLE_HEADWEAR, DRAWABLE_NOSES, DRAWABLE_SKIN_MARKS, doll_exports as Doll, hurt_exports as DollWounds, EARRING_CHANCE, EXTRA_SIGNATURES, EYEWEAR, EYE_COLOR_OPTIONS, EYE_COLOR_WEIGHTS, FACE_DAMAGE, FACE_LENGTHS, FACE_SHAPE_KEYS, FACE_WIDTHS, FACTION_ARCHETYPES, FACTION_INK, FLINCH_MS, GARMENT_FAMILY, GENDER_FACIAL_HAIR_POOLS, GENDER_HAIR_POOLS, GLANCE_MS, HAIR_COLOR_OPTIONS, HAIR_COLOR_WEIGHTS, HEADWEAR_CHANCE, held_exports as HeldItem, JOB_APPEARANCE, LAYER_PARALLAX_CONFIG, LIGHTING_PRESETS, LivingFace, LivingFacePool, MOOD_MS, MOUSE_HOLD_MS, MOUTH_SHAPES, NOSE_TYPES, NPC_JOBS, PORTRAIT_SIZE, PixelBuffer, font_exports as PixelFont, PortraitPalettesData, PortraitStylesData, PortraitTemplatesData, SCAR_CHANCE, SCENE_BACKGROUNDS, SKIN_OPTIONS, SKIN_TONE_WEIGHTS, SPACE_CONFIG, STRIDE_FRAMES, SeededRNG, TOUCH_HOLD_MS, applyGearVisual, attributeChoices, blendColors, checkAvatarConfig, colorwayLabel, damageLevelFor, darkenColor, defaultBackgroundFor, drawableFaceShapes, drawableFacialHair, drawableHairStyles, dressBustCreed, dressFactionBackdrop, dressIconCreed, dressWalkerCreed, expressionForMood, extendAvatarConfig, extraOf, eyewearOf, faceDamageMarks, factionColorwayKey, factionFromColorway, factionFromSeed, factionJewel, factionLook, factionMark, factionNames, factionNight, fill, flipWalkerKeepEarringLeft, generatePortraitCanvas, generatePortraitName, getAccessoryPalette, getAvatarConfig, getClothingPalette, getEyePalette, getFaceTemplate, getFacialHairStyle, getFeaturePlacement, getHairPalette, getHairStyle, getJobPortraitConfig, getSkinPalette, hasFaceMark, hash2, hex, hexToRgb, isFactionArchetype, lengthName, lidOf, lifeAt, lightenColor, loadBundledData, mouthAt, mouthOpenFor, normalizeGarment, paintBlur, paintGradient, pointerLook, portraitParamsOf, resetAvatarConfig, resolveIdentity, rgbToHex, seedFromName, setAvatarConfig, signatureFor, smoothWalkPoses, stars, toStoredIdentity, vignette, walkerAppearanceOf, walkerFrameHasEarring, widthName, withAccessories };

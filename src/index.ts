@@ -8,6 +8,6 @@ export { dressWalkerCreed } from './factions/factionDress';
 export * from './body/AvatarWalkerGenerator';
 // the doll, 6 x 16 pixels: Doll (grid, look, poses, clock, drawing); optional DollWounds, HeldItem, PixelFont
 export * as Doll from './doll/index';
-export * as DollWounds from './doll/wounds';
+export * as DollWounds from './doll/hurt';
 export * as HeldItem from './doll/held';
 export * as PixelFont from './doll/font';

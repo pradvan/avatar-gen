@@ -523,3 +523,12 @@ describe('one shot, start to end', () => {
         expect(Wounds.trace(body, Wounds.standAt(body, 50, 100, 4), 0, 87.5, 100, 87.5)).toMatchObject({ part: 'legL', cell: cellAt(1, 12) });
     });
 });
+
+describe('a server can take the wound model alone', () => {
+    it('wounds.ts imports nothing but grid.ts, and grid.ts imports nothing', async () => {
+        const { readFileSync } = await import('node:fs');
+        const imports = (f: string) => [...readFileSync(new URL(`../src/doll/${f}`, import.meta.url), 'utf8').matchAll(/from '([^']+)'/g)].map((m) => m[1]);
+        expect(imports('wounds.ts')).toEqual(['./grid']);
+        expect(imports('grid.ts')).toEqual([]);
+    });
+});

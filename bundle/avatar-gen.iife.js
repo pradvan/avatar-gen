@@ -13566,25 +13566,6 @@ var AvatarGen = (function(exports) {
 	* The numbers that decide a game (how hard each part takes a hit, when a limb counts as lost, what kills) are
 	* DEFAULT_RULES: pass your own to any function that takes `rules`.
 	*/
-	var wounds_exports = /* @__PURE__ */ __exportAll({
-		DEFAULT_RULES: () => DEFAULT_RULES,
-		carve: () => carve,
-		cellCentre: () => cellCentre,
-		condition: () => condition,
-		decode: () => decode,
-		detach: () => detach,
-		encode: () => encode,
-		fallenPieces: () => fallenPieces,
-		linksOf: () => linksOf,
-		nearestCell: () => nearestCell,
-		pieces: () => pieces,
-		rulesWith: () => rulesWith,
-		shoot: () => shoot,
-		speedFactor: () => speedFactor,
-		standAt: () => standAt,
-		trace: () => trace,
-		zoneOf: () => zoneOf
-	});
 	var DEFAULT_RULES = Object.freeze({
 		zones: Object.freeze({
 			head: 1.7,
@@ -13844,6 +13825,8 @@ var AvatarGen = (function(exports) {
 			fallen: detach(body)
 		};
 	}
+	// src/doll/pieces.ts
+	/** What fell off a doll, ready to draw (kept apart from wounds.ts so a server needs no colours). */
 	/**
 	* What fell off, ready to draw: `body` is the body after the shot, `fallen` what detach returned. Each piece keeps
 	* its colours, and is raw where it was torn from the rest. How the pieces fly and land is up to the game.
@@ -13860,6 +13843,26 @@ var AvatarGen = (function(exports) {
 			}))
 		}));
 	}
+	// src/doll/hurt.ts
+	var hurt_exports = /* @__PURE__ */ __exportAll({
+		DEFAULT_RULES: () => DEFAULT_RULES,
+		carve: () => carve,
+		cellCentre: () => cellCentre,
+		condition: () => condition,
+		decode: () => decode,
+		detach: () => detach,
+		encode: () => encode,
+		fallenPieces: () => fallenPieces,
+		linksOf: () => linksOf,
+		nearestCell: () => nearestCell,
+		pieces: () => pieces,
+		rulesWith: () => rulesWith,
+		shoot: () => shoot,
+		speedFactor: () => speedFactor,
+		standAt: () => standAt,
+		trace: () => trace,
+		zoneOf: () => zoneOf
+	});
 	// src/doll/held.ts
 	var held_exports = /* @__PURE__ */ __exportAll({
 		BLASTER: () => BLASTER,
@@ -14330,7 +14333,7 @@ var AvatarGen = (function(exports) {
 	Object.defineProperty(exports, "DollWounds", {
 		enumerable: true,
 		get: function() {
-			return wounds_exports;
+			return hurt_exports;
 		}
 	});
 	exports.EARRING_CHANCE = EARRING_CHANCE;
