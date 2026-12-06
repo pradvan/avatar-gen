@@ -311,26 +311,26 @@ function dollHashes(): Record<string, string> {
 
 // Regenerate on purpose: DOLL_REGEN=1 npx vitest run test/doll.test.ts, then paste doll-golden.json here.
 const DOLL_GOLDEN: Record<string, string> = {
-  '808 front': '59f73d52',
+  '808 front': 'e5b817f6',
   '808 back': '7491092e',
-  '808 left': '73f53e52',
-  '808 right': '8736d212',
-  '808 walk1': '839f7d76',
-  '808 walk3': '2271e47c',
-  '808 blink': '58e59c82',
+  '808 left': 'dfa7ff91',
+  '808 right': '4c0739cd',
+  '808 walk1': '545c8f53',
+  '808 walk3': '16dc2d7d',
+  '808 blink': 'e5b817f6',
   '808 flash': 'fbd85156',
-  '808 hurt': '525716fa',
-  '808 crawl': 'f683499a',
-  '101 pirate front': '95c11424',
+  '808 hurt': 'd791a144',
+  '808 crawl': '74974c47',
+  '101 pirate front': '6d274c4b',
   '101 pirate back': '293c9244',
-  '101 pirate left': '4b047dbc',
-  '101 pirate right': '517cf244',
-  '101 pirate walk1': '35dc7a90',
-  '101 pirate walk3': 'fba14d82',
-  '101 pirate blink': 'c246c510',
+  '101 pirate left': '57117cbf',
+  '101 pirate right': '244d291f',
+  '101 pirate walk1': '85d3ae35',
+  '101 pirate walk3': '8bc7bdab',
+  '101 pirate blink': '94e532a4',
   '101 pirate flash': 'fbd85156',
-  '101 pirate hurt': '943168be',
-  '101 pirate crawl': '9c3af350',
+  '101 pirate hurt': '8b73833',
+  '101 pirate crawl': '270813fb',
   '4242 front': '443ad646',
   '4242 back': 'a377715d',
   '4242 left': 'e7ac86a2',
@@ -341,16 +341,16 @@ const DOLL_GOLDEN: Record<string, string> = {
   '4242 flash': 'fbd85156',
   '4242 hurt': '18810459',
   '4242 crawl': 'c8caee5c',
-  '303 patrol_guard front': '7787941e',
+  '303 patrol_guard front': 'f05db44e',
   '303 patrol_guard back': '9aa93fbe',
-  '303 patrol_guard left': '9749de00',
-  '303 patrol_guard right': '8b695e4c',
-  '303 patrol_guard walk1': '923df278',
-  '303 patrol_guard walk3': 'b66ca916',
-  '303 patrol_guard blink': '84a0c4a6',
+  '303 patrol_guard left': '7022b81',
+  '303 patrol_guard right': 'e94ff08d',
+  '303 patrol_guard walk1': '8218ea7f',
+  '303 patrol_guard walk3': '1e732895',
+  '303 patrol_guard blink': 'f05db44e',
   '303 patrol_guard flash': 'fbd85156',
-  '303 patrol_guard hurt': '9a860b79',
-  '303 patrol_guard crawl': '4af90fa2',
+  '303 patrol_guard hurt': 'f465c7c4',
+  '303 patrol_guard crawl': '8e5166b5',
   '77 miner front': 'bd33ed3e',
   '77 miner back': '686f25e9',
   '77 miner left': '39970d76',
@@ -368,5 +368,44 @@ describe('doll goldens', () => {
     const now = dollHashes();
     if (process.env.DOLL_REGEN) writeFileSync('doll-golden.json', JSON.stringify(now, null, 2));
     expect(now).toEqual(DOLL_GOLDEN);
+  });
+});
+
+describe('eyewear on the doll', () => {
+  const base = resolveIdentity(808);
+  const wearing = (acc: string[]) => Doll.dollLook({ ...base, accessories: acc });
+  const row3 = (look: ReturnType<typeof Doll.dollLook>, facing: Doll.Facing, blink = false) =>
+    [0, 1, 2, 3, 4, 5].map((x) => Doll.cellColour(look, Doll.cellAt(x, 3), facing, blink));
+
+  it('reads the eyewear from the accessories, and nothing else there counts', () => {
+    expect(wearing(['glasses', 'earring']).eyewear).toBe('glasses');
+    expect(wearing(['earring']).eyewear).toBe('');
+    expect(wearing([]).eyewear).toBe('');
+  });
+
+  it('glasses: lenses on the eyes and a rim between, from the front and the side', () => {
+    const look = wearing(['glasses']);
+    const front = row3(look, 'front');
+    expect([front[1], front[4]]).toEqual(['#8ab8c8', '#8ab8c8']);
+    expect([front[2], front[3]]).toEqual(['#20242c', '#20242c']);
+    expect([front[0], front[5]]).not.toContain('#8ab8c8');
+    const right = row3(look, 'right');
+    expect([right[3], right[4], right[5]]).toEqual(['#8ab8c8', '#20242c', '#8ab8c8']);
+  });
+
+  it('shades and a visor cover the eyes and the bridge; a monocle and a patch take one eye', () => {
+    expect(row3(wearing(['shades']), 'front').slice(1, 5)).toEqual(Array(4).fill('#101018'));
+    expect(row3(wearing(['visor']), 'left').slice(0, 3)).toEqual(Array(3).fill('#60c8d8'));
+    const mono = row3(wearing(['monocle']), 'front');
+    expect([mono[1], mono[4]]).toEqual([wearing(['monocle']).eye, '#8ab8c8']);
+    expect(row3(wearing(['eyepatch']), 'front')[1]).toBe('#0a0a0e');
+    expect(row3(wearing(['eyepatch_right']), 'front')[4]).toBe('#0a0a0e');
+    expect(Doll.cellColour(wearing(['eyepatch']), Doll.cellAt(1, 2), 'front')).toBe('#0a0a0e');
+  });
+
+  it('stays on through a blink, and does not show from behind', () => {
+    const look = wearing(['shades']);
+    expect(row3(look, 'front', true)).toEqual(row3(look, 'front'));
+    expect(row3(look, 'back')).toEqual(row3(Doll.dollLook({ ...base, accessories: [] }), 'back'));
   });
 });

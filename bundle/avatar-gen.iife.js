@@ -13054,6 +13054,7 @@ var AvatarGen = (function(exports) {
 			hair: hair.base,
 			hairDark: hair.shadow,
 			eye: darkenColor(eye.iris, .6),
+			eyewear: EYEWEAR.find((e) => id.accessories?.includes(e)) ?? "",
 			shirt,
 			shirtDark: darkenColor(shirt, .3),
 			sleeve,
@@ -13070,6 +13071,29 @@ var AvatarGen = (function(exports) {
 			hem: family === "drape",
 			raw: options.raw ?? RAW
 		};
+	}
+	/** Eyewear colours, as the walker paints them. */
+	var LENS = "#8ab8c8";
+	var RIM = "#20242c";
+	var SHADES = "#101018";
+	var VISOR = "#60c8d8";
+	var GOGGLE_RIM = "#3a3a30";
+	var PATCH = "#0a0a0e";
+	/** The eye row with eyewear on: the colour of column x, or '' to paint the face as usual. eyes = the two eye columns. */
+	function eyewearColour(kind, x, eyes) {
+		const [a, b] = [eyes[0], eyes[eyes.length - 1]];
+		const on = x === a || x === b;
+		const between = x > a && x < b;
+		switch (kind) {
+			case "glasses": return on ? LENS : between ? RIM : "";
+			case "goggles": return on ? LENS : between ? GOGGLE_RIM : "";
+			case "shades": return on || between ? SHADES : "";
+			case "visor": return on || between ? VISOR : "";
+			case "monocle": return x === b ? LENS : "";
+			case "eyepatch": return x === a ? PATCH : "";
+			case "eyepatch_right": return x === b ? PATCH : "";
+			default: return "";
+		}
 	}
 	/** Which columns of the head are its sides from this facing: the near cheek shows the face, the far side hair. */
 	function backSide(facing, x) {
@@ -13094,8 +13118,15 @@ var AvatarGen = (function(exports) {
 				if (y === 2 && look.hat?.kind === "ears") return look.hat.colour;
 				if (look.scalp === "full" && (y === 2 || look.long)) return look.hair;
 			}
-			if (y === 3 && !blink) {
-				if ((facing === "left" ? [0, 2] : facing === "right" ? [3, 5] : [1, 4]).includes(x)) return look.eye;
+			if (y === 2 && look.eyewear.startsWith("eyepatch")) {
+				const eyes = facing === "left" ? [0, 2] : facing === "right" ? [3, 5] : [1, 4];
+				if (eyewearColour(look.eyewear, x, eyes)) return PATCH;
+			}
+			if (y === 3) {
+				const eyes = facing === "left" ? [0, 2] : facing === "right" ? [3, 5] : [1, 4];
+				const worn = look.eyewear ? eyewearColour(look.eyewear, x, eyes) : "";
+				if (worn) return worn;
+				if (!blink && eyes.includes(x)) return look.eye;
 			}
 			if (y === 4 && look.beard === "lip") {
 				if ((facing === "left" ? [1] : facing === "right" ? [4] : [2, 3]).includes(x)) return look.hair;

@@ -161,7 +161,7 @@ A third size of the same identity: 6 pixels wide and 16 tall, one pixel for ever
 import { resolveIdentity, Doll } from './avatar';
 
 const id = resolveIdentity(808);
-const look = Doll.dollLook(id);                        // its colours, from the same palettes as the portrait
+const look = Doll.dollLook(id);                        // its colours, from the same palettes as the portrait (hat, beard and eyewear too)
 // or Doll.dollLook(id, { shirt: '#3a7bd5' }) to wear a team colour
 
 function frame(now) {

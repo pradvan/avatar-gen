@@ -2,6 +2,7 @@
  * The doll's colours, from the same identity and palettes the portrait and the walker use, and the colour of every
  * cell for four facings. One pixel each: skin, hair, eyes, a hat or a covering, a beard, the clothes.
  */
+import { EYEWEAR } from '../identity/slots';
 import { getSkinPalette, getHairPalette, getEyePalette, getClothingPalette, darkenColor } from '../portrait/PortraitPalettes';
 import { GARMENT_FAMILY } from '../config/drawable';
 import type { AvatarIdentity } from '../identity/AvatarIdentity';
@@ -16,6 +17,8 @@ export interface DollLook {
   hair: string;
   hairDark: string;
   eye: string;
+  /** What is on the eyes, from the identity's accessories ('' when nothing): glasses, shades, visor, goggles, monocle, eyepatch, eyepatch_right. */
+  eyewear: string;
   shirt: string;
   shirtDark: string;
   sleeve: string;
@@ -74,7 +77,7 @@ function hatOf(headwear: string, cloth: { primary: string; secondary: string; ac
 }
 
 /** The fields of an identity the doll reads. */
-export type DollIdentity = Pick<AvatarIdentity, 'skinTone' | 'hairStyle' | 'hairColor' | 'eyeColor' | 'facialHair' | 'headwear' | 'clothing' | 'clothingColor'>;
+export type DollIdentity = Pick<AvatarIdentity, 'skinTone' | 'hairStyle' | 'hairColor' | 'eyeColor' | 'facialHair' | 'headwear' | 'clothing' | 'clothingColor'> & Partial<Pick<AvatarIdentity, 'accessories'>>;
 
 /** The doll's colours for an identity (from resolveIdentity). */
 export function dollLook(id: DollIdentity, options: DollLookOptions = {}): DollLook {
@@ -94,6 +97,7 @@ export function dollLook(id: DollIdentity, options: DollLookOptions = {}): DollL
     hair: hair.base,
     hairDark: hair.shadow,
     eye: darkenColor(eye.iris, 0.6),
+    eyewear: EYEWEAR.find((e) => id.accessories?.includes(e)) ?? '',
     shirt,
     shirtDark: darkenColor(shirt, 0.3),
     sleeve,
@@ -107,6 +111,32 @@ export function dollLook(id: DollIdentity, options: DollLookOptions = {}): DollL
     hem: family === 'drape',
     raw: options.raw ?? RAW,
   };
+}
+
+/** Eyewear colours, as the walker paints them. */
+const LENS = '#8ab8c8';
+const RIM = '#20242c';
+const SHADES = '#101018';
+const VISOR = '#60c8d8';
+const GOGGLE_RIM = '#3a3a30';
+const GOLD = '#c8a040';
+const PATCH = '#0a0a0e';
+
+/** The eye row with eyewear on: the colour of column x, or '' to paint the face as usual. eyes = the two eye columns. */
+function eyewearColour(kind: string, x: number, eyes: number[]): string {
+  const [a, b] = [eyes[0]!, eyes[eyes.length - 1]!];
+  const on = x === a || x === b;
+  const between = x > a && x < b;
+  switch (kind) {
+    case 'glasses': return on ? LENS : between ? RIM : '';
+    case 'goggles': return on ? LENS : between ? GOGGLE_RIM : '';
+    case 'shades': return on || between ? SHADES : '';
+    case 'visor': return on || between ? VISOR : '';
+    case 'monocle': return x === b ? LENS : '';
+    case 'eyepatch': return x === a ? PATCH : '';
+    case 'eyepatch_right': return x === b ? PATCH : '';
+    default: return '';
+  }
 }
 
 /** Which columns of the head are its sides from this facing: the near cheek shows the face, the far side hair. */
@@ -136,9 +166,16 @@ export function cellColour(look: DollLook, cell: number, facing: Facing = 'front
       if (y === 2 && look.hat?.kind === 'ears') return look.hat.colour;
       if (look.scalp === 'full' && (y === 2 || look.long)) return look.hair;
     }
-    if (y === 3 && !blink) {
+    if (y === 2 && look.eyewear.startsWith('eyepatch')) {
+      // The patch runs up over the brow, so it reads as more than a dark eye
       const eyes = facing === 'left' ? [0, 2] : facing === 'right' ? [3, 5] : [1, 4];
-      if (eyes.includes(x)) return look.eye;
+      if (eyewearColour(look.eyewear, x, eyes)) return PATCH;
+    }
+    if (y === 3) {
+      const eyes = facing === 'left' ? [0, 2] : facing === 'right' ? [3, 5] : [1, 4];
+      const worn = look.eyewear ? eyewearColour(look.eyewear, x, eyes) : '';
+      if (worn) return worn; // eyewear stays on through a blink
+      if (!blink && eyes.includes(x)) return look.eye;
     }
     if (y === 4 && look.beard === 'lip') {
       const lip = facing === 'left' ? [1] : facing === 'right' ? [4] : [2, 3];
