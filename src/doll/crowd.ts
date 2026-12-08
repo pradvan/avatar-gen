@@ -60,55 +60,58 @@ export interface CrowdOptions {
   phase?: number;
 }
 
-/** Lying: the standing pixel x, y laid on the ground with the head the way it faces (left or right). */
-function laid(x: number, y: number, headRight: boolean): [number, number] {
-  const along = headRight ? CROWD_HEIGHT - 1 - y : y;
-  return [M + along, CROWD_GROUND - (CROWD_WIDTH - 1 - x)];
-}
-
 /**
  * The pixels of a crowd doll on its CROWD_FRAME x CROWD_FRAME frame. Standing it takes the pose's facing, steps
  * (the legs; an arm swing jars at this size), flinch and kick; the breath and blink are left out too.
  */
 export function crowdPixels(look: DollLook, pose: Pose = REST, options: CrowdOptions = {}): CrowdPixel[] {
   const out: CrowdPixel[] = [];
-  const flash = (c: string) => (pose.flash ? '#ffffff' : c);
+  eachPixel(look, pose, options, (x, y, colour, part) => { out.push({ x, y, colour, part }); });
+  return out;
+}
+
+const ORDER: readonly Part[] = ['legL', 'legR', 'torso', 'head', 'armL', 'armR'];
+
+/** Every pixel of a crowd doll, in drawing order: crowdPixels lists them, drawCrowd draws them with nothing made on the way. */
+function eachPixel(look: DollLook, pose: Pose, options: CrowdOptions, each: (x: number, y: number, colour: string, part: Part) => void): void {
+  const white = pose.flash;
   if (options.down || options.crawl) {
     const headRight = pose.facing !== 'left' && pose.facing !== 'back';
     for (const c of CELLS) {
-      const [x, y] = laid(c.x, c.y, headRight);
-      out.push({ x: x + pose.x, y, colour: flash(crowdColour(look, c.x, c.y, 'front')), part: c.part });
+      // lying: the standing pixel laid on the ground with the head the way it faces (left or right)
+      const along = headRight ? CROWD_HEIGHT - 1 - c.y : c.y;
+      each(M + along + pose.x, CROWD_GROUND - (CROWD_WIDTH - 1 - c.x), white ? '#ffffff' : crowdColour(look, c.x, c.y, 'front'), c.part);
     }
     if (options.crawl) {
       // A hand reaches past the head and plants, then the body is hauled up to it
       const reach = (options.phase ?? 0) % 2 === 0;
       const ahead = headRight ? M + CROWD_HEIGHT + (reach ? 1 : 0) : M - 1 - (reach ? 1 : 0);
-      out.push({ x: ahead + pose.x, y: CROWD_GROUND, colour: flash(look.skin), part: headRight ? 'armR' : 'armL' });
+      each(ahead + pose.x, CROWD_GROUND, white ? '#ffffff' : look.skin, headRight ? 'armR' : 'armL');
     }
-    return out;
+    return;
   }
   const left = Math.floor((CROWD_FRAME - CROWD_WIDTH) / 2);
-  const order: Part[] = ['legL', 'legR', 'torso', 'head', 'armL', 'armR'];
-  for (const part of order) {
+  for (let p = 0; p < ORDER.length; p++) {
+    const part = ORDER[p]!;
     let dx = pose.x + left;
     let dy = pose.y + M;
     if (part === 'legL') { dx += pose.legL[0]; dy += pose.legL[1]; }
     else if (part === 'legR') { dx += pose.legR[0]; dy += pose.legR[1]; }
     for (const c of CELLS) {
       if (c.part !== part) continue;
-      out.push({ x: c.x + dx, y: c.y + dy, colour: flash(crowdColour(look, c.x, c.y, pose.facing)), part });
+      each(c.x + dx, c.y + dy, white ? '#ffffff' : crowdColour(look, c.x, c.y, pose.facing), part);
     }
   }
-  return out;
 }
 
 /** Draw a crowd doll with its frame's top left at x, y, each pixel `scale` canvas pixels. Clears nothing. */
 export function drawCrowd(ctx: CanvasRenderingContext2D, look: DollLook, pose: Pose = REST, x = 0, y = 0, scale = 1, options: CrowdOptions = {}): void {
   const s = Math.max(1, Math.round(scale));
-  for (const p of crowdPixels(look, pose, options)) {
-    ctx.fillStyle = p.colour;
-    ctx.fillRect(x + p.x * s, y + p.y * s, s, s);
-  }
+  let last = '';
+  eachPixel(look, pose, options, (px, py, colour) => {
+    if (colour !== last) { ctx.fillStyle = colour; last = colour; } // a run of one colour sets it once
+    ctx.fillRect(x + px * s, y + py * s, s, s);
+  });
 }
 
 /** A crowd doll on a canvas of its own. */

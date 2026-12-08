@@ -4152,9 +4152,84 @@ var AvatarGen = (function(exports) {
 				buf.fillRect(57, 2, 5, 4, jewel, .45);
 		}
 	}
+	// src/core/perf.ts
+	/** The switches as they stand. Read it; change it with setAvatarPerf. */
+	var PERF = {
+		cache: true,
+		stats: false
+	};
+	/** Change the kit's switches; gives them back as they now stand. */
+	function setAvatarPerf(change = {}) {
+		if (change.cache !== void 0) PERF.cache = !!change.cache;
+		if (change.stats !== void 0) PERF.stats = !!change.stats;
+		return { ...PERF };
+	}
+	var ZERO = {
+		portraits: 0,
+		faces: 0,
+		repaints: 0,
+		damage: 0,
+		composites: 0,
+		buffers: 0,
+		bodies: 0,
+		makeMs: 0,
+		showMs: 0,
+		worstMs: 0
+	};
+	/** What the kit did since the last resetAvatarStats(). The same object every time: read it, do not keep it. */
+	var avatarStats = { ...ZERO };
+	function resetAvatarStats() {
+		Object.assign(avatarStats, ZERO);
+	}
+	/** The clock the kit times itself and its queue with (ms). */
+	var clock = typeof performance !== "undefined" && typeof performance.now === "function" ? () => performance.now() : () => Date.now();
+	/** A piece of work that started at `t0` (from clock(), or 0 when stats are off) is over: add it to a total. */
+	function spent(t0, key) {
+		if (!t0) return;
+		const d = clock() - t0;
+		avatarStats[key] += d;
+		if (d > avatarStats.worstMs) avatarStats.worstMs = d;
+	}
+	/** clock() when stats are on, else 0 (and spent() then does nothing). */
+	function started() {
+		return PERF.stats ? clock() || 1e-9 : 0;
+	}
 	// src/core/PixelBuffer.ts
+	/**
+	* PixelBuffer - Shared pixel-art drawing primitive for procedural generators
+	*
+	* The generators in src/generators/ historically drew every pixel with the
+	* `ctx.fillStyle = color; ctx.fillRect(x, y, 1, 1)` pattern (~750 call sites).
+	* That is both verbose and slow: each call sets a style string and issues a
+	* separate canvas op. PixelBuffer replaces that pattern with writes into a
+	* single backing ImageData that is flushed to the canvas once, while keeping a
+	* `.ctx` escape hatch for the passes that genuinely need Canvas2D features
+	* (gradients, drawImage, composite ops, text).
+	*
+	* Semantics are chosen to match the old code exactly:
+	*  - setPixel(x, y, color, alpha) === `fillStyle = color; globalAlpha = alpha;
+	*    fillRect(x, y, 1, 1)` — i.e. source-over compositing onto whatever is
+	*    already in the buffer, with out-of-bounds writes clipped away.
+	*  - Reading `.ctx` flushes pending pixel writes first, and the next setPixel
+	*    re-syncs from the canvas, so pixel writes and ctx draws can be freely
+	*    interleaved (e.g. a pattern loop followed by a composite-op damage pass).
+	*
+	* Typical use:
+	*   const buf = new PixelBuffer(width, height);
+	*   buf.setPixel(x, y, "#667788");
+	*   buf.setPixel(x, y, colorInfo.color, colorInfo.alpha);
+	*   applyDamage(buf.ctx);        // escape hatch, auto-flushes
+	*   return buf.toCanvas();
+	*/
 	var COLOR_CACHE_CAP = 4096;
 	var colorCache = /* @__PURE__ */ new Map();
+	var lastColor = null;
+	var lastRgba = [
+		0,
+		0,
+		0,
+		0
+	];
 	var parseCanvas = null;
 	function parseCssColor(color) {
 		if (!parseCanvas) {
@@ -4179,8 +4254,13 @@ var AvatarGen = (function(exports) {
 	* Fast-paths #rgb / #rrggbb / #rrggbbaa; falls back to the browser for the rest.
 	*/
 	function parseColor(color) {
+		if (color === lastColor) return lastRgba;
 		const cached = colorCache.get(color);
-		if (cached) return cached;
+		if (cached) {
+			lastColor = color;
+			lastRgba = cached;
+			return cached;
+		}
 		let rgba;
 		if (color.charCodeAt(0) === 35) {
 			const hex = color;
@@ -4218,10 +4298,16 @@ var AvatarGen = (function(exports) {
 	}
 	var PixelBuffer = class {
 		constructor(width, height) {
-			this.bufferDirty = false;
+			this.x1 = -1;
+			this.y1 = -1;
+			this.whole = false;
+			this.blank = true;
+			this.reread = false;
 			this.needsResync = false;
 			this.width = width;
 			this.height = height;
+			this.x0 = width;
+			this.y0 = height;
 			const canvas = document.createElement("canvas");
 			canvas.width = width;
 			canvas.height = height;
@@ -4231,6 +4317,7 @@ var AvatarGen = (function(exports) {
 			this._ctx = ctx;
 			this.imageData = ctx.createImageData(width, height);
 			this.data = this.imageData.data;
+			avatarStats.buffers++;
 		}
 		/**
 		* Draw a single pixel with source-over compositing.
@@ -4241,9 +4328,12 @@ var AvatarGen = (function(exports) {
 			y |= 0;
 			if (x < 0 || y < 0 || x >= this.width || y >= this.height) return;
 			if (this.needsResync) this.syncFromCanvas();
-			const [r, g, b, a] = parseColor(color);
-			this.blend((y * this.width + x) * 4, r, g, b, a / 255 * alpha);
-			this.bufferDirty = true;
+			const c = parseColor(color);
+			this.blend((y * this.width + x) * 4, c[0], c[1], c[2], c[3] / 255 * alpha);
+			if (x < this.x0) this.x0 = x;
+			if (x > this.x1) this.x1 = x;
+			if (y < this.y0) this.y0 = y;
+			if (y > this.y1) this.y1 = y;
 		}
 		/**
 		* Fill an axis-aligned rectangle with source-over compositing.
@@ -4260,8 +4350,9 @@ var AvatarGen = (function(exports) {
 			if (y1 > this.height) y1 = this.height;
 			if (x0 >= x1 || y0 >= y1) return;
 			if (this.needsResync) this.syncFromCanvas();
-			const [r, g, b, a] = parseColor(color);
-			const srcA = a / 255 * alpha;
+			const c = parseColor(color);
+			const r = c[0], g = c[1], b = c[2];
+			const srcA = c[3] / 255 * alpha;
 			for (let py = y0; py < y1; py++) {
 				let idx = (py * this.width + x0) * 4;
 				for (let px = x0; px < x1; px++) {
@@ -4269,12 +4360,19 @@ var AvatarGen = (function(exports) {
 					idx += 4;
 				}
 			}
-			this.bufferDirty = true;
+			if (x0 < this.x0) this.x0 = x0;
+			if (x1 - 1 > this.x1) this.x1 = x1 - 1;
+			if (y0 < this.y0) this.y0 = y0;
+			if (y1 - 1 > this.y1) this.y1 = y1 - 1;
 		}
 		/** Clear the entire buffer to transparent. */
 		clear() {
 			this.data.fill(0);
-			this.bufferDirty = true;
+			this.x0 = this.width;
+			this.y0 = this.height;
+			this.x1 = this.y1 = -1;
+			this.whole = !this.blank;
+			this.reread = false;
 			this.needsResync = false;
 		}
 		/**
@@ -4285,36 +4383,61 @@ var AvatarGen = (function(exports) {
 		get ctx() {
 			this.flush();
 			this.needsResync = true;
+			this.blank = false;
 			return this._ctx;
 		}
 		/** The backing canvas, with all pending pixel writes flushed. */
 		get canvas() {
 			this.flush();
 			this.needsResync = true;
+			this.blank = false;
 			return this._canvas;
 		}
-		/** Alias for `.canvas` — returns the finished canvas. */
+		/** Alias for `.canvas`: returns the finished canvas. */
 		toCanvas() {
 			return this.canvas;
 		}
 		/** Push pending pixel writes to the canvas. Called automatically as needed. */
 		flush() {
-			if (this.bufferDirty) {
-				this._ctx.putImageData(this.imageData, 0, 0);
-				this.bufferDirty = false;
+			const any = this.x1 >= this.x0;
+			if (this.whole || any && (this.reread || !PERF.cache)) this._ctx.putImageData(this.imageData, 0, 0);
+			else if (any) this._ctx.putImageData(this.imageData, 0, 0, this.x0, this.y0, this.x1 - this.x0 + 1, this.y1 - this.y0 + 1);
+			else return;
+			this.x0 = this.width;
+			this.y0 = this.height;
+			this.x1 = this.y1 = -1;
+			this.whole = false;
+			this.reread = false;
+			this.blank = false;
+		}
+		/**
+		* Put this buffer's picture on another canvas of the same size in place of what it shows: the result of
+		* `clearRect()` then `drawImage(buffer.toCanvas(), 0, 0)`, with no canvas in between and one call. A buffer
+		* made once, then cleared and painted for each use, repaints a layer this way with no canvas made.
+		*/
+		copyTo(target) {
+			if (this.needsResync) {
+				target.clearRect(0, 0, this.width, this.height);
+				target.drawImage(this._canvas, 0, 0);
+				return;
 			}
+			target.putImageData(this.imageData, 0, 0);
 		}
 		syncFromCanvas() {
 			this.imageData = this._ctx.getImageData(0, 0, this.width, this.height);
 			this.data = this.imageData.data;
 			this.needsResync = false;
-			this.bufferDirty = false;
+			this.x0 = this.width;
+			this.y0 = this.height;
+			this.x1 = this.y1 = -1;
+			this.whole = false;
+			this.reread = true;
 		}
 		/**
 		* Source-over blend of (r, g, b, srcA in 0-1) onto the pixel at byte `idx`.
 		* Matches Canvas2D globalAlpha compositing exactly for opaque writes; translucent
 		* pixels can differ within canvas's 8-bit premultiplied-alpha rounding (a few /255
-		* at low alpha, ~1 in displayed premultiplied space) — imperceptible.
+		* at low alpha, ~1 in displayed premultiplied space): imperceptible.
 		*/
 		blend(idx, r, g, b, srcA) {
 			const data = this.data;
@@ -4946,6 +5069,42 @@ var AvatarGen = (function(exports) {
 				buf.fillRect(43, 56, 4, 1, cloth.shade);
 		}
 	}
+	// src/portrait/layers/PixelSet.ts
+	/**
+	* A set of picture cells, for the painters that ask "is the cell beside this one part of the shape?" several times
+	* for every pixel (a mass of hair, a hat). One byte a cell in a table kept between uses: asking is one read.
+	* It answers exactly as the Set of `(y << 7) | (x & 0x7f)` keys it replaces: any x, any y from 0 up.
+	*/
+	var PixelSet = class {
+		constructor() {
+			this.bits = /* @__PURE__ */ new Uint8Array(16384);
+			this.rows = 128;
+			this.lo = 0;
+			this.hi = -1;
+		}
+		/** Empty the set. */
+		clear() {
+			if (this.hi >= this.lo) this.bits.fill(0, this.lo << 7, this.hi + 1 << 7);
+			this.lo = this.rows;
+			this.hi = -1;
+			return this;
+		}
+		add(x, y) {
+			if (y < 0) return;
+			if (y >= this.rows) {
+				const rows = Math.max(y + 1, this.rows * 2), bits = new Uint8Array(rows << 7);
+				bits.set(this.bits);
+				this.bits = bits;
+				this.rows = rows;
+			}
+			this.bits[y << 7 | x & 127] = 1;
+			if (y < this.lo) this.lo = y;
+			if (y > this.hi) this.hi = y;
+		}
+		has(x, y) {
+			return y >= 0 && y < this.rows && this.bits[y << 7 | x & 127] === 1;
+		}
+	};
 	// src/portrait/layers/PortraitHeadwear.ts
 	var CX$5 = 32;
 	var sym = (y, hw) => ({
@@ -5699,6 +5858,9 @@ var AvatarGen = (function(exports) {
 	function headwearHidesHair(type) {
 		return HEADWEAR[type]?.hidesHair ?? false;
 	}
+	/** The cells of the hat being painted: its crown and its brim (two tables, used again for each hat). */
+	var CROWN = new PixelSet();
+	var BRIM = new PixelSet();
 	function paintHeadwear(buf, type, clothingPalette, g) {
 		const def = HEADWEAR[type];
 		if (!def) return;
@@ -5725,17 +5887,16 @@ var AvatarGen = (function(exports) {
 		};
 		const crownRows = def.build && g ? def.build(g) : def.rows.map(fit);
 		const brimRows = def.brim?.map(fit);
-		const key = (x, y) => y << 7 | x & 127;
-		const crown = /* @__PURE__ */ new Set();
-		const brim = /* @__PURE__ */ new Set();
+		const crown = CROWN.clear();
+		const brim = BRIM.clear();
 		let reach = 1;
 		for (const r of crownRows) {
-			for (let dx = r.a; dx <= r.b; dx++) crown.add(key(CX$5 + dx, r.y));
+			for (let dx = r.a; dx <= r.b; dx++) crown.add(CX$5 + dx, r.y);
 			reach = Math.max(reach, Math.abs(r.a), Math.abs(r.b));
 		}
-		if (brimRows) for (const r of brimRows) for (let dx = r.a; dx <= r.b; dx++) brim.add(key(CX$5 + dx, r.y));
-		const inCrown = (x, y) => y >= 0 && crown.has(key(x, y));
-		const inBrim = (x, y) => y >= 0 && brim.has(key(x, y));
+		if (brimRows) for (const r of brimRows) for (let dx = r.a; dx <= r.b; dx++) brim.add(CX$5 + dx, r.y);
+		const inCrown = (x, y) => crown.has(x, y);
+		const inBrim = (x, y) => brim.has(x, y);
 		const inside = (x, y) => inCrown(x, y) || inBrim(x, y);
 		if (g && (def.brim || def.coversHair)) for (let x = CX$5 - g.hwMax; x <= CX$5 + g.hwMax; x++) {
 			let low = -1;
@@ -6555,16 +6716,17 @@ var AvatarGen = (function(exports) {
 		h = Math.imul(h ^ h >>> 13, 1274126177);
 		return ((h ^ h >>> 16) >>> 0) / 4294967296;
 	}
+	/** The cells of the mass being painted (one table, used again for each mass). */
+	var MASS = new PixelSet();
 	function paintMass(buf, rows, pal, texture, behind, g) {
 		if (rows.length === 0) return;
-		const set = /* @__PURE__ */ new Set();
-		const key = (x, y) => y << 7 | x & 127;
+		const set = MASS.clear();
 		let extent = 1;
 		for (const r of rows) {
-			for (let dx = r.a; dx <= r.b; dx++) set.add(key(CX$3 + dx, r.y));
+			for (let dx = r.a; dx <= r.b; dx++) set.add(CX$3 + dx, r.y);
 			extent = Math.max(extent, Math.abs(r.a), Math.abs(r.b));
 		}
-		const inside = (x, y) => y >= 0 && set.has(key(x, y));
+		const inside = (x, y) => set.has(x, y);
 		const ramp = behind ? [
 			pal.base,
 			pal.shadow,
@@ -7396,6 +7558,23 @@ var AvatarGen = (function(exports) {
 	* - Layer-based composition (background, body, face, hair, accessories)
 	* - Job-based styling (different accessories/clothing per NPC job)
 	*/
+	/** The layers of a living portrait, back to front. */
+	var LAYER_ORDER = [
+		"background",
+		"backHair",
+		"body",
+		"face",
+		"eyeSockets",
+		"eyeIris",
+		"features",
+		"facialHair",
+		"damage",
+		"frontHair",
+		"headwear",
+		"accessories"
+	];
+	/** The one buffer every layer repaint is painted in (see repaintLayer). */
+	var scratch = null;
 	var CharacterPortraitGenerator = class CharacterPortraitGenerator {
 		constructor(seed) {
 			this.seed = seed;
@@ -7405,23 +7584,69 @@ var AvatarGen = (function(exports) {
 		* Generate the portrait as a canvas
 		*/
 		generateCanvas(params, expressionState) {
+			const build = this.beginCanvas(params, expressionState);
+			while (build.step());
+			return build.canvas;
+		}
+		/**
+		* The same still portrait, painted a piece at a time (the scene, the hair behind, the bust, the head, the
+		* features, the hair in front, the hat): call step() until it gives false, then `canvas` is the picture
+		* generateCanvas() gives, pixel for pixel. For a host that spreads the work over frames (WarmQueue).
+		*/
+		beginCanvas(params, expressionState) {
 			this.rng = new SeededRNG(this.seed);
+			avatarStats.portraits++;
 			const buf = new PixelBuffer(64, 64);
-			const derived = this.deriveAppearance(params);
-			this.renderBackground(buf, params);
-			this.renderBackHair(buf, derived);
-			this.renderNeck(buf, derived);
-			this.renderBody(buf, derived);
-			this.renderFace(buf, derived);
-			this.renderEars(buf, derived);
-			if (expressionState) this.renderFacialFeaturesWithExpression(buf, derived, expressionState);
-			else this.renderFacialFeatures(buf, derived);
-			this.renderFacialHair(buf, derived);
-			if (params.damage) paintPortraitDamage(buf, params.damage, damageGeomOf(derived));
-			this.renderFrontHair(buf, derived);
-			this.renderHeadwear(buf, derived);
-			this.renderAccessories(buf, derived);
-			return buf.toCanvas();
+			let derived = null;
+			let canvas = null;
+			let at = 0;
+			const pieces = 8;
+			return {
+				get left() {
+					return pieces - at;
+				},
+				get canvas() {
+					return canvas;
+				},
+				step: () => {
+					if (at >= pieces) return false;
+					const t0 = started();
+					const d = derived ?? (derived = this.deriveAppearance(params));
+					switch (at) {
+						case 0:
+							this.renderBackground(buf, params);
+							break;
+						case 1:
+							this.renderBackHair(buf, d);
+							break;
+						case 2:
+							this.renderNeck(buf, d);
+							this.renderBody(buf, d);
+							break;
+						case 3:
+							this.renderFace(buf, d);
+							this.renderEars(buf, d);
+							break;
+						case 4:
+							if (expressionState) this.renderFacialFeaturesWithExpression(buf, d, expressionState);
+							else this.renderFacialFeatures(buf, d);
+							this.renderFacialHair(buf, d);
+							if (params.damage) paintPortraitDamage(buf, params.damage, damageGeomOf(d));
+							break;
+						case 5:
+							this.renderFrontHair(buf, d);
+							break;
+						case 6:
+							this.renderHeadwear(buf, d);
+							this.renderAccessories(buf, d);
+							break;
+						default: canvas = buf.toCanvas();
+					}
+					at++;
+					spent(t0, "makeMs");
+					return at < pieces;
+				}
+			};
 		}
 		/**
 		* Render facial features with expression support
@@ -7777,34 +8002,53 @@ var AvatarGen = (function(exports) {
 		* Generate an animated portrait with separate layers for parallax effect
 		*/
 		generateAnimatedPortrait(params) {
+			const build = this.beginAnimatedPortrait(params);
+			while (build.step());
+			return build.portrait;
+		}
+		/**
+		* The same portrait, built a piece at a time: one layer a step(), then the picture put together. For a host
+		* that spreads the work over frames (WarmQueue does it within a time budget). The result is the portrait
+		* generateAnimatedPortrait() gives, pixel for pixel.
+		*/
+		beginAnimatedPortrait(params) {
 			this.rng = new SeededRNG(this.seed);
-			const derived = this.deriveAppearance(params);
+			avatarStats.faces++;
+			let derived = null;
 			const layers = [];
-			const layerTypes = [
-				"background",
-				"backHair",
-				"body",
-				"face",
-				"eyeSockets",
-				"eyeIris",
-				"features",
-				"facialHair",
-				"damage",
-				"frontHair",
-				"headwear",
-				"accessories"
-			];
-			for (const layerType of layerTypes) {
-				const canvas = this.generateLayer(layerType, derived, params);
-				layers.push({
-					type: layerType,
-					canvas,
-					parallaxMultiplier: LAYER_PARALLAX_CONFIG[layerType],
-					depthOffset: layerTypes.indexOf(layerType) * .1,
-					offsetX: 0,
-					offsetY: 0
-				});
-			}
+			let portrait = null;
+			const pieces = LAYER_ORDER.length + 1;
+			let at = 0;
+			return {
+				get left() {
+					return pieces - at;
+				},
+				get portrait() {
+					return portrait;
+				},
+				step: () => {
+					if (at >= pieces) return false;
+					const t0 = started();
+					if (at < LAYER_ORDER.length) {
+						if (!derived) derived = this.deriveAppearance(params);
+						const layerType = LAYER_ORDER[at];
+						layers.push({
+							type: layerType,
+							canvas: this.generateLayer(layerType, derived, params),
+							parallaxMultiplier: LAYER_PARALLAX_CONFIG[layerType],
+							depthOffset: at * .1,
+							offsetX: 0,
+							offsetY: 0
+						});
+					} else portrait = this.finishAnimatedPortrait(layers, derived);
+					at++;
+					spent(t0, "makeMs");
+					return at < pieces;
+				}
+			};
+		}
+		/** The last piece of a build: the picture put together, and the state a living portrait starts in. */
+		finishAnimatedPortrait(layers, derived) {
 			const compositeCanvas = document.createElement("canvas");
 			compositeCanvas.width = 64;
 			compositeCanvas.height = 64;
@@ -7939,6 +8183,7 @@ var AvatarGen = (function(exports) {
 		* Composite all layers to the output canvas with current offsets
 		*/
 		compositeLayersToCanvas(layers, outputCanvas) {
+			avatarStats.composites++;
 			const ctx = outputCanvas.getContext("2d");
 			ctx.clearRect(0, 0, 64, 64);
 			for (const layer of layers) ctx.drawImage(layer.canvas, Math.round(layer.offsetX), Math.round(layer.offsetY));
@@ -7992,28 +8237,57 @@ var AvatarGen = (function(exports) {
 		* Regenerate face layer with new lighting
 		*/
 		regenerateFaceLayer(portrait, lightDir) {
-			const faceLayer = portrait.layers.find((l) => l.type === "face");
-			if (!faceLayer) return;
-			const buf = new PixelBuffer(64, 64);
-			this.renderFaceWithLighting(buf, portrait.derived, lightDir);
-			this.renderEars(buf, portrait.derived);
-			const ctx = faceLayer.canvas.getContext("2d");
-			ctx.clearRect(0, 0, 64, 64);
-			ctx.drawImage(buf.toCanvas(), 0, 0);
+			if (!this.repaintLayer(portrait, "face", (buf) => {
+				this.renderFaceWithLighting(buf, portrait.derived, lightDir);
+				this.renderEars(buf, portrait.derived);
+			})) return;
 			portrait.lightDir = lightDir;
+		}
+		/**
+		* Paint the damage layer again at a new level (0 clean to 3 heavy). The damage a portrait shows lives on this
+		* one layer, so a face built once follows its pilot's damage without being built again: the picture is the one
+		* a portrait built at that level has, pixel for pixel. Put the picture together afterwards
+		* (compositeLayersToCanvas); LivingFace.setDamage does both.
+		*/
+		regenerateDamageLayer(portrait, damage) {
+			const level = Math.max(0, Math.min(3, damage | 0));
+			avatarStats.damage++;
+			this.repaintLayer(portrait, "damage", (buf) => {
+				if (!level) return false;
+				paintPortraitDamage(buf, level, damageGeomOf(portrait.derived));
+			});
+		}
+		/**
+		* Paint one layer of a portrait again. `paint` draws it into a clear 64 x 64 buffer; returning false leaves the
+		* layer empty. The layer keeps its canvas, and one buffer serves every repaint, so nothing is made: a blink or
+		* a letter of speech costs one write to the layer. Gives false when the portrait has no such layer.
+		*/
+		repaintLayer(portrait, type, paint) {
+			const layer = portrait.layers.find((l) => l.type === type);
+			if (!layer) return false;
+			avatarStats.repaints++;
+			const ctx = layer.canvas.getContext("2d");
+			if (!PERF.cache) {
+				const buf = new PixelBuffer(64, 64);
+				const drew = paint(buf) !== false;
+				ctx.clearRect(0, 0, 64, 64);
+				if (drew) ctx.drawImage(buf.toCanvas(), 0, 0);
+				return true;
+			}
+			const buf = scratch ?? (scratch = new PixelBuffer(64, 64));
+			buf.clear();
+			if (paint(buf) !== false) buf.copyTo(ctx);
+			else ctx.clearRect(0, 0, 64, 64);
+			return true;
 		}
 		/**
 		* Regenerate eye iris layer with new gaze direction
 		*/
 		regenerateEyeIrisLayer(portrait) {
-			const eyeIrisLayer = portrait.layers.find((l) => l.type === "eyeIris");
-			if (!eyeIrisLayer) return;
-			const ctx = eyeIrisLayer.canvas.getContext("2d");
-			ctx.clearRect(0, 0, 64, 64);
-			if (this.easeBlink(portrait.blinkState.progress) > .35) return;
-			const buf = new PixelBuffer(64, 64);
-			this.renderEyeIris(buf, portrait.derived, portrait.eyeGaze.x, portrait.eyeGaze.y);
-			ctx.drawImage(buf.toCanvas(), 0, 0);
+			this.repaintLayer(portrait, "eyeIris", (buf) => {
+				if (this.easeBlink(portrait.blinkState.progress) > .35) return false;
+				this.renderEyeIris(buf, portrait.derived, portrait.eyeGaze.x, portrait.eyeGaze.y);
+			});
 		}
 		/**
 		* Update eye gaze with smooth interpolation
@@ -8103,13 +8377,9 @@ var AvatarGen = (function(exports) {
 		* Regenerate eye sockets layer with current blink state
 		*/
 		regenerateEyeSocketsLayer(portrait) {
-			const eyeSocketsLayer = portrait.layers.find((l) => l.type === "eyeSockets");
-			if (!eyeSocketsLayer) return;
-			const buf = new PixelBuffer(64, 64);
-			this.renderEyeSocketsWithBlink(buf, portrait.derived, this.easeBlink(portrait.blinkState.progress));
-			const ctx = eyeSocketsLayer.canvas.getContext("2d");
-			ctx.clearRect(0, 0, 64, 64);
-			ctx.drawImage(buf.toCanvas(), 0, 0);
+			this.repaintLayer(portrait, "eyeSockets", (buf) => {
+				this.renderEyeSocketsWithBlink(buf, portrait.derived, this.easeBlink(portrait.blinkState.progress));
+			});
 		}
 		/**
 		* Trigger a blink animation
@@ -8191,13 +8461,9 @@ var AvatarGen = (function(exports) {
 		* Regenerate features layer with current expression state
 		*/
 		regenerateFeaturesLayer(portrait) {
-			const featuresLayer = portrait.layers.find((l) => l.type === "features");
-			if (!featuresLayer) return;
-			const buf = new PixelBuffer(64, 64);
-			this.renderFeaturesWithoutEyes(buf, portrait.derived, portrait.expressionState);
-			const ctx = featuresLayer.canvas.getContext("2d");
-			ctx.clearRect(0, 0, 64, 64);
-			ctx.drawImage(buf.toCanvas(), 0, 0);
+			this.repaintLayer(portrait, "features", (buf) => {
+				this.renderFeaturesWithoutEyes(buf, portrait.derived, portrait.expressionState);
+			});
 		}
 		/**
 		* Manually set expression (for click/hover triggers)
@@ -8756,6 +9022,104 @@ var AvatarGen = (function(exports) {
 		if (state.isWinning === false) return MOODS.losing[personality];
 		return MOODS.idle[personality];
 	}
+	// src/core/WarmQueue.ts
+	/**
+	* A warm-up queue: slow work cut into pieces and fed to frames a few milliseconds at a time.
+	*
+	* Making a face takes several milliseconds on a slow phone, and a match start wants a dozen of them. Made at once
+	* they freeze the page; made the moment each is first shown they hitch the fight. Queue them instead, and call
+	* tick() once a frame: it runs pieces until its budget is spent and leaves the rest for the next frame.
+	*
+	*   const queue = new WarmQueue();
+	*   const build = LivingFace.begin(params);                  // a face, a layer a piece
+	*   queue.add(build.step, () => faces.set(key, build.face));
+	*   queue.add(() => { stills.set(key, generatePortraitCanvas(seed)); });   // one piece of its own
+	*   // every frame, after the game has drawn:
+	*   queue.tick(4);                                            // at most about 4 ms of it
+	*
+	* A job is a function that does one piece and returns true while there is more to do. Jobs run in the order they
+	* were added, each to its end before the next.
+	*/
+	var WarmQueue = class {
+		/** `now`: the clock tick() measures its budget with (ms); the page's own by default. */
+		constructor(now = clock) {
+			this.now = now;
+			this.hold = false;
+			this.stats = {
+				pieces: 0,
+				done: 0,
+				failed: 0,
+				ticks: 0,
+				lastMs: 0,
+				worstTickMs: 0,
+				worstPieceMs: 0
+			};
+			this.lastError = null;
+			this.jobs = [];
+			this.head = 0;
+		}
+		/** Jobs waiting, the one in hand included. */
+		get size() {
+			return this.jobs.length - this.head;
+		}
+		/** Add work at the end of the line. `done` is called once, right after its last piece. */
+		add(job, done) {
+			this.jobs.push({
+				job,
+				done
+			});
+		}
+		/**
+		* Run pieces until `budgetMs` has passed, then stop: the rest waits for the next call. A piece in hand is never
+		* cut short, so one call can run over by one piece; with anything waiting it always runs at least one. Gives
+		* the number of pieces it ran.
+		*/
+		tick(budgetMs = 4) {
+			if (this.hold || this.head >= this.jobs.length) return 0;
+			const t0 = this.now();
+			let last = t0, ran = 0;
+			do {
+				const w = this.jobs[this.head];
+				let more = false, failed = false;
+				try {
+					more = w.job() === true;
+				} catch (e) {
+					failed = true;
+					this.lastError = e;
+				}
+				const t = this.now();
+				if (t - last > this.stats.worstPieceMs) this.stats.worstPieceMs = t - last;
+				last = t;
+				ran++;
+				if (!more) {
+					this.jobs[this.head++] = void 0;
+					if (failed) this.stats.failed++;
+					else {
+						this.stats.done++;
+						if (w.done) w.done();
+					}
+				}
+			} while (this.head < this.jobs.length && last - t0 < budgetMs);
+			if (this.head >= this.jobs.length) {
+				this.jobs.length = 0;
+				this.head = 0;
+			} else if (this.head > 64) {
+				this.jobs.splice(0, this.head);
+				this.head = 0;
+			}
+			const took = this.now() - t0;
+			this.stats.pieces += ran;
+			this.stats.ticks++;
+			this.stats.lastMs = took;
+			if (took > this.stats.worstTickMs) this.stats.worstTickMs = took;
+			return ran;
+		}
+		/** Forget everything waiting (a screen left behind). */
+		clear() {
+			this.jobs.length = 0;
+			this.head = 0;
+		}
+	};
 	// src/portrait/LivingFace.ts
 	/**
 	* The living face: what a face is doing at a moment, and a portrait that shows it.
@@ -8770,7 +9134,10 @@ var AvatarGen = (function(exports) {
 	*   picture together again only when something moved, so a face at rest costs a few sums a frame. The head moves as
 	*   one piece (the layered portrait's own parallax slides hat, hair and face a pixel apart on a slow turn), and the
 	*   light stays put as it turns.
-	* - `LivingFacePool` keeps up to 16 alive at once for a page full of faces.
+	*   Damage is one layer: `setDamage(level)` repaints it, so a pilot keeps one face through a whole fight.
+	* - `LivingFacePool` keeps up to 16 alive at once for a page full of faces, and can build them a piece a frame
+	*   (`warm`, `tick`, `hold`) so a match start or a new face never costs a frame.
+	* - `LivingFace.begin` builds one a layer a step, for a WarmQueue or a loop of the host's own.
 	* - `mouthOpenFor` / `mouthAt`: lip sync by letter. `pointerLook`: eyes on the pointer, then back to their own life.
 	*/
 	var unit = (seed, n, salt) => {
@@ -8942,46 +9309,94 @@ var AvatarGen = (function(exports) {
 		headwear: 1,
 		accessories: 1
 	};
+	var levelOf = (v) => Math.max(0, Math.min(3, v | 0));
 	/** One face alive: `at(now, cue)` gives its 64x64 canvas at that moment. Needs a canvas (a page, or node-canvas). */
-	var LivingFace = class {
-		constructor(params, opts = {}) {
+	var LivingFace = class LivingFace {
+		/**
+		* `built`: a layered portrait already made for these params and options (LivingFace.begin passes the one it
+		* built a piece at a time); left out, the face is built here in one go.
+		*/
+		constructor(params, opts = {}, built) {
 			this.state = null;
 			this.used = 0;
 			this.composites = 0;
+			this.repaints = 0;
 			this.hitAt = null;
+			this.stale = false;
 			this.seed = params.seed >>> 0;
 			this.generator = new CharacterPortraitGenerator(params.seed);
-			this.portrait = this.generator.generateAnimatedPortrait(opts.bare ? {
+			this.portrait = built ?? this.generator.generateAnimatedPortrait(opts.bare ? {
 				...params,
 				backgroundType: "none"
 			} : params);
+			this.level = levelOf(params.damage);
+		}
+		/**
+		* The same face built a piece at a time: call step() until it gives false (a layer a call, 13 calls), then
+		* `face` is the LivingFace. For work spread over frames: `queue.add(build.step, () => use(build.face))`.
+		*/
+		static begin(params, opts = {}) {
+			const build = new CharacterPortraitGenerator(params.seed).beginAnimatedPortrait(opts.bare ? {
+				...params,
+				backgroundType: "none"
+			} : params);
+			let face = null;
+			return {
+				get left() {
+					return build.left;
+				},
+				get face() {
+					return face;
+				},
+				step: () => {
+					const more = build.step();
+					if (!more && !face && build.portrait) face = new LivingFace(params, opts, build.portrait);
+					return more;
+				}
+			};
 		}
 		get canvas() {
 			return this.portrait.compositeCanvas;
+		}
+		/** The damage level the face shows: 0 clean to 3 heavy. */
+		get damage() {
+			return this.level;
+		}
+		/**
+		* Show another damage level (0 to 3). Only the damage layer is painted again; the face is not built again, and
+		* the picture is the one a face built at that level shows. The next at() puts it together.
+		*/
+		setDamage(level) {
+			const d = levelOf(level);
+			if (d === this.level) return;
+			this.level = d;
+			this.generator.regenerateDamageLayer(this.portrait, d);
+			this.repaints++;
+			this.stale = true;
 		}
 		layer(type) {
 			return this.portrait.layers.find((l) => l.type === type);
 		}
 		paint(type, fn) {
-			const l = this.layer(type);
-			if (!l) return;
-			const buf = new PixelBuffer(64, 64), c = l.canvas.getContext("2d");
-			c.clearRect(0, 0, 64, 64);
-			if (fn(buf) !== false) c.drawImage(buf.toCanvas(), 0, 0);
+			if (this.generator.repaintLayer(this.portrait, type, fn)) this.repaints++;
 		}
 		/**
 		* The face at `now` (ms), told `cue`. `hit: true` starts a flinch at this moment (and again while hits keep
 		* coming), for callers that only know "hit this frame"; `cue.hitAt` gives the moment yourself.
+		* `damage` (0 to 3), when given, is setDamage(damage) first: the marks on the face. (`cue.dmg` is the mood.)
 		*/
-		at(now, cue = {}) {
+		at(now, cue = {}, damage) {
+			const t0 = started();
 			this.used = now;
+			if (damage != null) this.setDamage(damage);
 			if (cue.hit && (this.hitAt == null || now - this.hitAt >= 520 || now < this.hitAt)) this.hitAt = now;
 			const s = lifeAt(this.seed, now, cue.hitAt == null && this.hitAt != null ? {
 				...cue,
 				hitAt: this.hitAt
 			} : cue);
 			const was = this.state, P = this.portrait, gen = this.generator;
-			let dirty = !was;
+			let dirty = !was || this.stale;
+			this.stale = false;
 			if (!was || s.lid !== was.lid || s.lidR !== was.lidR || s.down !== was.down || s.gx !== was.gx) {
 				this.paint("eyeSockets", (buf) => gen.renderEyeSocketsWithBlink(buf, P.derived, LIDS[s.lid], LIDS[s.lidR], s.down));
 				this.paint("eyeIris", (buf) => {
@@ -8996,11 +9411,13 @@ var AvatarGen = (function(exports) {
 				P.expressionState.mouth = s.mouth;
 				P.expressionState.mouthOpenProgress = s.open / 5;
 				gen.regenerateFeaturesLayer(P);
+				this.repaints++;
 				dirty = true;
 			}
 			const turn = clampI(s.hx, -2, 2);
 			if (was ? turn !== clampI(was.hx, -2, 2) : turn !== 0) {
 				gen.regenerateFaceLayer(P, gen.adjustLightForHeadTurn(DEFAULT_LIGHT_DIRECTION, turn * Math.PI / 20, 0));
+				this.repaints++;
 				dirty = true;
 			}
 			if (!was || s.hx !== was.hx || s.hy !== was.hy || s.by !== was.by) {
@@ -9021,22 +9438,50 @@ var AvatarGen = (function(exports) {
 				this.composites++;
 			}
 			this.state = s;
+			spent(t0, "showMs");
 			return P.compositeCanvas;
 		}
 	};
 	/**
-	* A page full of faces: up to `cap` alive at once (default 16). `face(key, params)` gives the living face for a key,
-	* making it if there is room; when every one was drawn in the last `idleMs` it gives null and the caller draws the
-	* still. Building a face costs a few ms, so a caller drawing many may also hold back to a few new ones per frame.
+	* A page full of faces: up to `cap` alive at once (default 16). `face(key, params, now)` gives the living face
+	* for a key, making it if there is room; when every one was drawn in the last `idleMs` it gives null and the caller
+	* draws the still.
+	*
+	* Building a face is the dear part (several ms on a slow phone), so the pool can spread it:
+	* - `hold = true`: face() never builds. It puts the face in the line and gives null (draw the still) until
+	*   tick() has built it.
+	* - `warm(key, params)`: put a face in the line ahead of need (a match start: every pilot).
+	* - `tick(now, budgetMs)`: once a frame; builds what waits, a layer at a time, for about budgetMs.
+	* A face is 13 small canvases (about 210 KB). When more faces take turns on screen than the cap, the one freed is
+	* the next one asked for and every turn builds faces again: `stats.rebuilt` counts it; raise the cap.
 	*/
 	var LivingFacePool = class {
-		constructor(cap = 16, idleMs = 400) {
+		constructor(cap = 16, idleMs = 400, queue = new WarmQueue()) {
 			this.cap = cap;
 			this.idleMs = idleMs;
 			this.lives = /* @__PURE__ */ new Map();
+			this.line = /* @__PURE__ */ new Set();
+			this.gone = /* @__PURE__ */ new Set();
+			this.clockNow = 0;
+			this.hold = false;
+			this.stats = {
+				built: 0,
+				dropped: 0,
+				rebuilt: 0,
+				nulls: 0
+			};
+			this.queue = queue;
 		}
 		get size() {
 			return this.lives.size;
+		}
+		/** Faces waiting to be built. */
+		get waiting() {
+			return this.line.size;
+		}
+		/** Is this face alive (built and kept)? */
+		has(key, opts = {}) {
+			return this.lives.has(key + (opts.bare ? "|bare" : ""));
 		}
 		face(key, params, now, opts = {}) {
 			const k = key + (opts.bare ? "|bare" : "");
@@ -9045,19 +9490,77 @@ var AvatarGen = (function(exports) {
 				had.used = now;
 				return had;
 			}
-			if (this.lives.size >= this.cap) {
-				let old = null;
-				for (const [kk, v] of this.lives) if (v.used < now - this.idleMs && (old == null || v.used < this.lives.get(old).used)) old = kk;
-				if (old == null) return null;
-				this.lives.delete(old);
+			this.clockNow = now;
+			if (this.hold || this.line.has(k)) {
+				this.enqueue(k, params, opts);
+				this.stats.nulls++;
+				return null;
+			}
+			if (!this.room(now)) {
+				this.stats.nulls++;
+				return null;
 			}
 			const L = new LivingFace(typeof params === "function" ? params() : params, opts);
-			L.used = now;
-			this.lives.set(k, L);
+			this.keep(k, L, now);
 			return L;
+		}
+		/**
+		* Put a face in the line to be built by tick(), ahead of the frame that shows it. true when it is alive already.
+		*/
+		warm(key, params, opts = {}) {
+			const k = key + (opts.bare ? "|bare" : "");
+			if (this.lives.has(k)) return true;
+			this.enqueue(k, params, opts);
+			return false;
+		}
+		/**
+		* Once a frame: build what waits, a layer at a time, until about `budgetMs` has passed (WarmQueue.tick).
+		* `now` is the clock face() is given. Gives the number of pieces it ran.
+		*/
+		tick(now, budgetMs = 4) {
+			this.clockNow = now;
+			return this.queue.tick(budgetMs);
 		}
 		clear() {
 			this.lives.clear();
+			this.line.clear();
+		}
+		/** Room for one more: under the cap, or the face nobody drew for longest (and not in the last idleMs) is freed. */
+		room(now) {
+			if (this.lives.size < this.cap) return true;
+			let old = null;
+			for (const [kk, v] of this.lives) if (v.used < now - this.idleMs && (old == null || v.used < this.lives.get(old).used)) old = kk;
+			if (old == null) return false;
+			this.lives.delete(old);
+			this.stats.dropped++;
+			if (this.gone.size > 512) this.gone.clear();
+			this.gone.add(old);
+			return true;
+		}
+		keep(k, L, now) {
+			L.used = now;
+			this.lives.set(k, L);
+			this.stats.built++;
+			if (this.gone.delete(k)) this.stats.rebuilt++;
+		}
+		enqueue(k, params, opts) {
+			if (this.line.has(k)) return;
+			this.line.add(k);
+			let build = null;
+			this.queue.add(() => {
+				if (!this.line.has(k)) return false;
+				if (!build) {
+					if (this.lives.has(k) || !this.room(this.clockNow)) {
+						this.line.delete(k);
+						return false;
+					}
+					build = LivingFace.begin(typeof params === "function" ? params() : params, opts);
+				}
+				if (build.step()) return true;
+				this.line.delete(k);
+				if (build.face && !this.lives.has(k) && this.lives.size < this.cap) this.keep(k, build.face, this.clockNow);
+				return false;
+			});
 		}
 	};
 	// src/damage/damageLevel.ts
@@ -9139,8 +9642,10 @@ var AvatarGen = (function(exports) {
 	exports.SPACE_CONFIG = SPACE_CONFIG;
 	exports.SeededRNG = SeededRNG;
 	exports.TOUCH_HOLD_MS = TOUCH_HOLD_MS;
+	exports.WarmQueue = WarmQueue;
 	exports.applyGearVisual = applyGearVisual;
 	exports.attributeChoices = attributeChoices;
+	exports.avatarStats = avatarStats;
 	exports.blendColors = blendColors;
 	exports.checkAvatarConfig = checkAvatarConfig;
 	exports.colorwayLabel = colorwayLabel;
@@ -9198,10 +9703,12 @@ var AvatarGen = (function(exports) {
 	exports.pointerLook = pointerLook;
 	exports.portraitParamsOf = portraitParamsOf;
 	exports.resetAvatarConfig = resetAvatarConfig;
+	exports.resetAvatarStats = resetAvatarStats;
 	exports.resolveIdentity = resolveIdentity;
 	exports.rgbToHex = rgbToHex;
 	exports.seedFromName = seedFromName;
 	exports.setAvatarConfig = setAvatarConfig;
+	exports.setAvatarPerf = setAvatarPerf;
 	exports.signatureFor = signatureFor;
 	exports.stars = stars;
 	exports.toStoredIdentity = toStoredIdentity;

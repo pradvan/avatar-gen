@@ -16,6 +16,7 @@ import { SeededRNG } from "../core/SeededRNG";
 import { resolveIdentity } from "../identity/AvatarIdentity";
 import { getAvatarConfig } from "../config/active";
 import { PixelBuffer } from "../core/PixelBuffer";
+import { PERF, avatarStats, started, spent } from "../core/perf";
 import { NPCJob, NPC_JOBS } from "./jobs";
 import {
   PortraitParams,
@@ -79,6 +80,48 @@ import { paintPortraitBackground, defaultBackgroundFor } from "./layers/Portrait
 // Constants
 // ============================================================================
 
+/** The layers of a living portrait, back to front. */
+const LAYER_ORDER: readonly PortraitLayerType[] = [
+  "background",
+  "backHair",
+  "body",
+  "face",
+  "eyeSockets",  // Eye whites/sclera - moves with face
+  "eyeIris",     // Iris/pupils - follows gaze independently
+  "features",    // Eyebrows, nose, mouth
+  "facialHair",
+  "damage",      // pilot-HP face damage
+  "frontHair",
+  "headwear",
+  "accessories",
+];
+
+/** The one buffer every layer repaint is painted in (see repaintLayer). */
+let scratch: PixelBuffer | null = null;
+
+/** A still portrait being painted a piece at a time (see beginCanvas). */
+export interface PortraitBuild {
+  /** Do the next piece. true while there is more to do; false once the picture is ready. */
+  step(): boolean;
+  /** Pieces still to do. */
+  readonly left: number;
+  /** The picture, once the last step is done (null before). */
+  readonly canvas: HTMLCanvasElement | null;
+}
+
+/**
+ * A layered portrait being built a piece at a time (see beginAnimatedPortrait): each step() paints one layer and
+ * the last one puts the picture together.
+ */
+export interface AnimatedPortraitBuild {
+  /** Do the next piece. true while there is more to do; false once the portrait is ready. */
+  step(): boolean;
+  /** Pieces still to do. */
+  readonly left: number;
+  /** The portrait, once the last step is done (null before). */
+  readonly portrait: AnimatedPortrait | null;
+}
+
 // ============================================================================
 // Generator Class
 // ============================================================================
@@ -100,37 +143,78 @@ export class CharacterPortraitGenerator {
    * Generate the portrait as a canvas
    */
   public generateCanvas(params: PortraitParams, expressionState?: ExpressionState): HTMLCanvasElement {
+    const build = this.beginCanvas(params, expressionState);
+    while (build.step()) { /* every piece now */ }
+    return build.canvas!;
+  }
+
+  /**
+   * The same still portrait, painted a piece at a time (the scene, the hair behind, the bust, the head, the
+   * features, the hair in front, the hat): call step() until it gives false, then `canvas` is the picture
+   * generateCanvas() gives, pixel for pixel. For a host that spreads the work over frames (WarmQueue).
+   */
+  public beginCanvas(params: PortraitParams, expressionState?: ExpressionState): PortraitBuild {
     // Reset RNG for determinism
     this.rng = new SeededRNG(this.seed);
+    avatarStats.portraits++;
 
     // Create pixel buffer
     const buf = new PixelBuffer(PORTRAIT_SIZE, PORTRAIT_SIZE);
-
-    // Derive appearance from seed
-    const derived = this.deriveAppearance(params);
-
-    // Render layers back-to-front
-    this.renderBackground(buf, params);
-    this.renderBackHair(buf, derived);
-    this.renderNeck(buf, derived);
-    this.renderBody(buf, derived);
-    this.renderFace(buf, derived);
-    this.renderEars(buf, derived);
-    // Use expression-aware rendering if expression provided
-    if (expressionState) {
-      this.renderFacialFeaturesWithExpression(buf, derived, expressionState);
-    } else {
-      this.renderFacialFeatures(buf, derived);
-    }
-    this.renderFacialHair(buf, derived);
-    // pilot-HP face damage — after features/facialHair,
-    // before frontHair/headwear/accessories so hats/glasses occlude the marks.
-    if (params.damage) paintPortraitDamage(buf, params.damage, damageGeomOf(derived));
-    this.renderFrontHair(buf, derived);
-    this.renderHeadwear(buf, derived);
-    this.renderAccessories(buf, derived);
-
-    return buf.toCanvas();
+    let derived: DerivedAppearance | null = null;
+    let canvas: HTMLCanvasElement | null = null;
+    let at = 0;
+    const pieces = 8;
+    return {
+      get left() { return pieces - at; },
+      get canvas() { return canvas; },
+      step: (): boolean => {
+        if (at >= pieces) return false;
+        const t0 = started();
+        // Derive appearance from seed
+        const d = derived ?? (derived = this.deriveAppearance(params));
+        // Render layers back-to-front
+        switch (at) {
+          case 0:
+            this.renderBackground(buf, params);
+            break;
+          case 1:
+            this.renderBackHair(buf, d);
+            break;
+          case 2:
+            this.renderNeck(buf, d);
+            this.renderBody(buf, d);
+            break;
+          case 3:
+            this.renderFace(buf, d);
+            this.renderEars(buf, d);
+            break;
+          case 4:
+            // Use expression-aware rendering if expression provided
+            if (expressionState) {
+              this.renderFacialFeaturesWithExpression(buf, d, expressionState);
+            } else {
+              this.renderFacialFeatures(buf, d);
+            }
+            this.renderFacialHair(buf, d);
+            // pilot-HP face damage: after features/facialHair,
+            // before frontHair/headwear/accessories so hats/glasses occlude the marks.
+            if (params.damage) paintPortraitDamage(buf, params.damage, damageGeomOf(d));
+            break;
+          case 5:
+            this.renderFrontHair(buf, d);
+            break;
+          case 6:
+            this.renderHeadwear(buf, d);
+            this.renderAccessories(buf, d);
+            break;
+          default:
+            canvas = buf.toCanvas();
+        }
+        at++;
+        spent(t0, "makeMs");
+        return at < pieces;
+      },
+    };
   }
 
   /**
@@ -814,41 +898,56 @@ export class CharacterPortraitGenerator {
    * Generate an animated portrait with separate layers for parallax effect
    */
   public generateAnimatedPortrait(params: PortraitParams): AnimatedPortrait {
+    const build = this.beginAnimatedPortrait(params);
+    while (build.step()) { /* every piece now */ }
+    return build.portrait!;
+  }
+
+  /**
+   * The same portrait, built a piece at a time: one layer a step(), then the picture put together. For a host
+   * that spreads the work over frames (WarmQueue does it within a time budget). The result is the portrait
+   * generateAnimatedPortrait() gives, pixel for pixel.
+   */
+  public beginAnimatedPortrait(params: PortraitParams): AnimatedPortraitBuild {
     // Reset RNG for determinism
     this.rng = new SeededRNG(this.seed);
+    avatarStats.faces++;
 
-    // Derive appearance
-    const derived = this.deriveAppearance(params);
-
-    // Create layers
+    let derived: DerivedAppearance | null = null;
     const layers: PortraitLayer[] = [];
-    const layerTypes: PortraitLayerType[] = [
-      "background",
-      "backHair",
-      "body",
-      "face",
-      "eyeSockets",  // Eye whites/sclera - moves with face
-      "eyeIris",     // Iris/pupils - follows gaze independently
-      "features",    // Eyebrows, nose, mouth
-      "facialHair",
-      "damage",      // pilot-HP face damage
-      "frontHair",
-      "headwear",
-      "accessories",
-    ];
+    let portrait: AnimatedPortrait | null = null;
+    const pieces = LAYER_ORDER.length + 1;
+    let at = 0;
+    return {
+      get left() { return pieces - at; },
+      get portrait() { return portrait; },
+      step: (): boolean => {
+        if (at >= pieces) return false;
+        const t0 = started();
+        if (at < LAYER_ORDER.length) {
+          // Derive appearance with the first layer
+          if (!derived) derived = this.deriveAppearance(params);
+          const layerType = LAYER_ORDER[at]!;
+          layers.push({
+            type: layerType,
+            canvas: this.generateLayer(layerType, derived, params),
+            parallaxMultiplier: LAYER_PARALLAX_CONFIG[layerType],
+            depthOffset: at * 0.1,
+            offsetX: 0,
+            offsetY: 0,
+          });
+        } else {
+          portrait = this.finishAnimatedPortrait(layers, derived!);
+        }
+        at++;
+        spent(t0, "makeMs");
+        return at < pieces;
+      },
+    };
+  }
 
-    for (const layerType of layerTypes) {
-      const canvas = this.generateLayer(layerType, derived, params);
-      layers.push({
-        type: layerType,
-        canvas,
-        parallaxMultiplier: LAYER_PARALLAX_CONFIG[layerType],
-        depthOffset: layerTypes.indexOf(layerType) * 0.1,
-        offsetX: 0,
-        offsetY: 0,
-      });
-    }
-
+  /** The last piece of a build: the picture put together, and the state a living portrait starts in. */
+  private finishAnimatedPortrait(layers: PortraitLayer[], derived: DerivedAppearance): AnimatedPortrait {
     // Create composite canvas
     const compositeCanvas = document.createElement("canvas");
     compositeCanvas.width = PORTRAIT_SIZE;
@@ -991,6 +1090,7 @@ export class CharacterPortraitGenerator {
     layers: PortraitLayer[],
     outputCanvas: HTMLCanvasElement
   ): void {
+    avatarStats.composites++;
     const ctx = outputCanvas.getContext("2d")!;
     ctx.clearRect(0, 0, PORTRAIT_SIZE, PORTRAIT_SIZE);
 
@@ -1079,42 +1179,72 @@ export class CharacterPortraitGenerator {
    * Regenerate face layer with new lighting
    */
   public regenerateFaceLayer(portrait: AnimatedPortrait, lightDir: Vector3D): void {
-    const faceLayer = portrait.layers.find((l) => l.type === "face");
-    if (!faceLayer) return;
-
-    // Re-render face with new lighting into a fresh pixel buffer
-    const buf = new PixelBuffer(PORTRAIT_SIZE, PORTRAIT_SIZE);
-    this.renderFaceWithLighting(buf, portrait.derived, lightDir);
-    this.renderEars(buf, portrait.derived);
-
-    // Blit the rendered layer back onto the existing layer canvas
-    const ctx = faceLayer.canvas.getContext("2d")!;
-    ctx.clearRect(0, 0, PORTRAIT_SIZE, PORTRAIT_SIZE);
-    ctx.drawImage(buf.toCanvas(), 0, 0);
+    // Re-render face with new lighting
+    const done = this.repaintLayer(portrait, "face", (buf) => {
+      this.renderFaceWithLighting(buf, portrait.derived, lightDir);
+      this.renderEars(buf, portrait.derived);
+    });
+    if (!done) return;
 
     // Update stored light direction
     portrait.lightDir = lightDir;
   }
 
   /**
+   * Paint the damage layer again at a new level (0 clean to 3 heavy). The damage a portrait shows lives on this
+   * one layer, so a face built once follows its pilot's damage without being built again: the picture is the one
+   * a portrait built at that level has, pixel for pixel. Put the picture together afterwards
+   * (compositeLayersToCanvas); LivingFace.setDamage does both.
+   */
+  public regenerateDamageLayer(portrait: AnimatedPortrait, damage: number): void {
+    const level = Math.max(0, Math.min(3, damage | 0)) as 0 | 1 | 2 | 3;
+    avatarStats.damage++;
+    this.repaintLayer(portrait, "damage", (buf) => {
+      if (!level) return false;
+      paintPortraitDamage(buf, level, damageGeomOf(portrait.derived));
+    });
+  }
+
+  /**
+   * Paint one layer of a portrait again. `paint` draws it into a clear 64 x 64 buffer; returning false leaves the
+   * layer empty. The layer keeps its canvas, and one buffer serves every repaint, so nothing is made: a blink or
+   * a letter of speech costs one write to the layer. Gives false when the portrait has no such layer.
+   */
+  public repaintLayer(
+    portrait: AnimatedPortrait,
+    type: PortraitLayerType,
+    paint: (buf: PixelBuffer) => boolean | void
+  ): boolean {
+    const layer = portrait.layers.find((l) => l.type === type);
+    if (!layer) return false;
+    avatarStats.repaints++;
+    const ctx = layer.canvas.getContext("2d")!;
+    if (!PERF.cache) {
+      // the slow way: a buffer of its own, then its canvas drawn over the cleared layer
+      const buf = new PixelBuffer(PORTRAIT_SIZE, PORTRAIT_SIZE);
+      const drew = paint(buf) !== false;
+      ctx.clearRect(0, 0, PORTRAIT_SIZE, PORTRAIT_SIZE);
+      if (drew) ctx.drawImage(buf.toCanvas(), 0, 0);
+      return true;
+    }
+    const buf = scratch ?? (scratch = new PixelBuffer(PORTRAIT_SIZE, PORTRAIT_SIZE));
+    buf.clear();
+    if (paint(buf) !== false) buf.copyTo(ctx);
+    else ctx.clearRect(0, 0, PORTRAIT_SIZE, PORTRAIT_SIZE);
+    return true;
+  }
+
+  /**
    * Regenerate eye iris layer with new gaze direction
    */
   public regenerateEyeIrisLayer(portrait: AnimatedPortrait): void {
-    const eyeIrisLayer = portrait.layers.find((l) => l.type === "eyeIris");
-    if (!eyeIrisLayer) return;
-
-    const ctx = eyeIrisLayer.canvas.getContext("2d")!;
-    ctx.clearRect(0, 0, PORTRAIT_SIZE, PORTRAIT_SIZE);
-
-    // Don't render iris if eyes are mostly closed (blink progress > 0.5)
-    if (this.easeBlink(portrait.blinkState.progress) > 0.35) {
-      return; // Leave canvas empty - iris hidden by eyelids
-    }
-
-    // Re-render iris with current gaze into a fresh pixel buffer, then blit back
-    const buf = new PixelBuffer(PORTRAIT_SIZE, PORTRAIT_SIZE);
-    this.renderEyeIris(buf, portrait.derived, portrait.eyeGaze.x, portrait.eyeGaze.y);
-    ctx.drawImage(buf.toCanvas(), 0, 0);
+    this.repaintLayer(portrait, "eyeIris", (buf) => {
+      // Don't render iris if eyes are mostly closed (blink progress > 0.5):
+      // the layer stays empty, the iris is hidden by the eyelids
+      if (this.easeBlink(portrait.blinkState.progress) > 0.35) return false;
+      // Re-render iris with current gaze
+      this.renderEyeIris(buf, portrait.derived, portrait.eyeGaze.x, portrait.eyeGaze.y);
+    });
   }
 
   /**
@@ -1257,17 +1387,10 @@ export class CharacterPortraitGenerator {
    * Regenerate eye sockets layer with current blink state
    */
   public regenerateEyeSocketsLayer(portrait: AnimatedPortrait): void {
-    const eyeSocketsLayer = portrait.layers.find((l) => l.type === "eyeSockets");
-    if (!eyeSocketsLayer) return;
-
-    // Re-render eye sockets with current blink progress into a fresh pixel buffer
-    const buf = new PixelBuffer(PORTRAIT_SIZE, PORTRAIT_SIZE);
-    this.renderEyeSocketsWithBlink(buf, portrait.derived, this.easeBlink(portrait.blinkState.progress));
-
-    // Blit the rendered layer back onto the existing layer canvas
-    const ctx = eyeSocketsLayer.canvas.getContext("2d")!;
-    ctx.clearRect(0, 0, PORTRAIT_SIZE, PORTRAIT_SIZE);
-    ctx.drawImage(buf.toCanvas(), 0, 0);
+    // Re-render eye sockets with current blink progress
+    this.repaintLayer(portrait, "eyeSockets", (buf) => {
+      this.renderEyeSocketsWithBlink(buf, portrait.derived, this.easeBlink(portrait.blinkState.progress));
+    });
   }
 
   /**
@@ -1378,17 +1501,10 @@ export class CharacterPortraitGenerator {
    * Regenerate features layer with current expression state
    */
   public regenerateFeaturesLayer(portrait: AnimatedPortrait): void {
-    const featuresLayer = portrait.layers.find((l) => l.type === "features");
-    if (!featuresLayer) return;
-
-    // Re-render features with current expression state into a fresh pixel buffer
-    const buf = new PixelBuffer(PORTRAIT_SIZE, PORTRAIT_SIZE);
-    this.renderFeaturesWithoutEyes(buf, portrait.derived, portrait.expressionState);
-
-    // Blit the rendered layer back onto the existing layer canvas
-    const ctx = featuresLayer.canvas.getContext("2d")!;
-    ctx.clearRect(0, 0, PORTRAIT_SIZE, PORTRAIT_SIZE);
-    ctx.drawImage(buf.toCanvas(), 0, 0);
+    // Re-render features with current expression state
+    this.repaintLayer(portrait, "features", (buf) => {
+      this.renderFeaturesWithoutEyes(buf, portrait.derived, portrait.expressionState);
+    });
   }
 
   /**

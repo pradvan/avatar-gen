@@ -16,6 +16,7 @@ import { PixelBuffer } from '../../core/PixelBuffer';
 import { lightenColor, darkenColor } from '../PortraitPalettes';
 import type { ClothingPalette } from '../PortraitTypes';
 import type { HeadGeom } from './PortraitHead';
+import { PixelSet } from './PixelSet';
 
 const CX = 32;
 
@@ -239,6 +240,10 @@ export function hasHeadwear(type: string): boolean {
 }
 
 // ---------------------------------------------------------------------------
+/** The cells of the hat being painted: its crown and its brim (two tables, used again for each hat). */
+const CROWN = new PixelSet();
+const BRIM = new PixelSet();
+
 export function paintHeadwear(buf: PixelBuffer, type: string, clothingPalette: ClothingPalette, g?: HeadGeom): void {
   const def = HEADWEAR[type];
   if (!def) return;
@@ -261,17 +266,16 @@ export function paintHeadwear(buf: PixelBuffer, type: string, clothingPalette: C
   const crownRows = def.build && g ? def.build(g) : def.rows.map(fit);
   const brimRows = def.brim?.map(fit);
 
-  const key = (x: number, y: number) => (y << 7) | (x & 0x7f);
-  const crown = new Set<number>();
-  const brim = new Set<number>();
+  const crown = CROWN.clear();
+  const brim = BRIM.clear();
   let reach = 1;
   for (const r of crownRows) {
-    for (let dx = r.a; dx <= r.b; dx++) crown.add(key(CX + dx, r.y));
+    for (let dx = r.a; dx <= r.b; dx++) crown.add(CX + dx, r.y);
     reach = Math.max(reach, Math.abs(r.a), Math.abs(r.b));
   }
-  if (brimRows) for (const r of brimRows) for (let dx = r.a; dx <= r.b; dx++) brim.add(key(CX + dx, r.y));
-  const inCrown = (x: number, y: number) => y >= 0 && crown.has(key(x, y));
-  const inBrim = (x: number, y: number) => y >= 0 && brim.has(key(x, y));
+  if (brimRows) for (const r of brimRows) for (let dx = r.a; dx <= r.b; dx++) brim.add(CX + dx, r.y);
+  const inCrown = (x: number, y: number) => crown.has(x, y);
+  const inBrim = (x: number, y: number) => brim.has(x, y);
   const inside = (x: number, y: number) => inCrown(x, y) || inBrim(x, y);
 
   // The hat shades the brow: two fading rows on the skin under its lowest edge.

@@ -25,6 +25,8 @@
  *   return buf.toCanvas();
  */
 
+import { PERF, avatarStats } from "./perf";
+
 type RGBA = [number, number, number, number];
 
 // Cache parsed colors so a hex/rgba string is only decoded once per process.
@@ -32,6 +34,9 @@ type RGBA = [number, number, number, number];
 // alphas, colorToHex output), which would otherwise grow this map without limit.
 const COLOR_CACHE_CAP = 4096;
 const colorCache = new Map<string, RGBA>();
+// The colour asked for last, and its channels.
+let lastColor: string | null = null;
+let lastRgba: RGBA = [0, 0, 0, 0];
 
 // Lazily-created 1x1 canvas used to resolve any CSS color string the fast
 // hex parser does not handle (named colors, hsl(), etc.).
@@ -56,8 +61,13 @@ function parseCssColor(color: string): RGBA {
  * Fast-paths #rgb / #rrggbb / #rrggbbaa; falls back to the browser for the rest.
  */
 export function parseColor(color: string): RGBA {
+  if (color === lastColor) return lastRgba; // runs of one colour are the usual case
   const cached = colorCache.get(color);
-  if (cached) return cached;
+  if (cached) {
+    lastColor = color;
+    lastRgba = cached;
+    return cached;
+  }
 
   let rgba: RGBA;
   if (color.charCodeAt(0) === 35 /* '#' */) {
@@ -118,8 +128,19 @@ export class PixelBuffer {
   private imageData: ImageData;
   private data: Uint8ClampedArray;
 
-  // True when `data` has writes not yet pushed to the canvas via putImageData.
-  private bufferDirty = false;
+  // The rectangle of `data` written since it last matched the canvas (none when x1 < x0). Only it is sent by
+  // flush(): outside it the canvas already holds what `data` says.
+  private x0: number;
+  private y0: number;
+  private x1 = -1;
+  private y1 = -1;
+  // True when the whole of `data` must go to the canvas (clear() over a canvas that holds pixels).
+  private whole = false;
+  // True until the canvas is first written to or handed out: it is known to be all clear.
+  private blank = true;
+  // True when `data` was read back from the canvas: the next flush sends all of it, as it always has (a
+  // see-through pixel read back is not quite the one written, and the look was settled with that).
+  private reread = false;
   // True when the canvas may have been drawn to via `.ctx` since we last read
   // it into `data`; the next pixel write must re-sync from the canvas first.
   private needsResync = false;
@@ -127,6 +148,8 @@ export class PixelBuffer {
   constructor(width: number, height: number) {
     this.width = width;
     this.height = height;
+    this.x0 = width;
+    this.y0 = height;
 
     const canvas = document.createElement("canvas");
     canvas.width = width;
@@ -139,6 +162,7 @@ export class PixelBuffer {
     this._ctx = ctx;
     this.imageData = ctx.createImageData(width, height); // all zeros = transparent
     this.data = this.imageData.data;
+    avatarStats.buffers++;
   }
 
   /**
@@ -150,9 +174,12 @@ export class PixelBuffer {
     y |= 0;
     if (x < 0 || y < 0 || x >= this.width || y >= this.height) return;
     if (this.needsResync) this.syncFromCanvas();
-    const [r, g, b, a] = parseColor(color);
-    this.blend((y * this.width + x) * 4, r, g, b, (a / 255) * alpha);
-    this.bufferDirty = true;
+    const c = parseColor(color);
+    this.blend((y * this.width + x) * 4, c[0], c[1], c[2], (c[3] / 255) * alpha);
+    if (x < this.x0) this.x0 = x;
+    if (x > this.x1) this.x1 = x;
+    if (y < this.y0) this.y0 = y;
+    if (y > this.y1) this.y1 = y;
   }
 
   /**
@@ -171,8 +198,9 @@ export class PixelBuffer {
     if (x0 >= x1 || y0 >= y1) return;
     if (this.needsResync) this.syncFromCanvas();
 
-    const [r, g, b, a] = parseColor(color);
-    const srcA = (a / 255) * alpha;
+    const c = parseColor(color);
+    const r = c[0], g = c[1], b = c[2];
+    const srcA = (c[3] / 255) * alpha;
     for (let py = y0; py < y1; py++) {
       let idx = (py * this.width + x0) * 4;
       for (let px = x0; px < x1; px++) {
@@ -180,13 +208,20 @@ export class PixelBuffer {
         idx += 4;
       }
     }
-    this.bufferDirty = true;
+    if (x0 < this.x0) this.x0 = x0;
+    if (x1 - 1 > this.x1) this.x1 = x1 - 1;
+    if (y0 < this.y0) this.y0 = y0;
+    if (y1 - 1 > this.y1) this.y1 = y1 - 1;
   }
 
   /** Clear the entire buffer to transparent. */
   clear(): void {
     this.data.fill(0);
-    this.bufferDirty = true;
+    this.x0 = this.width;
+    this.y0 = this.height;
+    this.x1 = this.y1 = -1;
+    this.whole = !this.blank; // a canvas that holds pixels must be given the clear ones
+    this.reread = false;
     this.needsResync = false;
   }
 
@@ -198,6 +233,7 @@ export class PixelBuffer {
   get ctx(): CanvasRenderingContext2D {
     this.flush();
     this.needsResync = true;
+    this.blank = false;
     return this._ctx;
   }
 
@@ -207,34 +243,64 @@ export class PixelBuffer {
     // Symmetric with `.ctx`: the caller now holds a live canvas and may draw on
     // it, so the next pixel write must re-read rather than overwrite its content.
     this.needsResync = true;
+    this.blank = false;
     return this._canvas;
   }
 
-  /** Alias for `.canvas` — returns the finished canvas. */
+  /** Alias for `.canvas`: returns the finished canvas. */
   toCanvas(): HTMLCanvasElement {
     return this.canvas;
   }
 
   /** Push pending pixel writes to the canvas. Called automatically as needed. */
   flush(): void {
-    if (this.bufferDirty) {
+    const any = this.x1 >= this.x0;
+    if (this.whole || (any && (this.reread || !PERF.cache))) {
       this._ctx.putImageData(this.imageData, 0, 0);
-      this.bufferDirty = false;
+    } else if (any) {
+      // only the rectangle written: the rest of the canvas already holds these pixels
+      this._ctx.putImageData(this.imageData, 0, 0, this.x0, this.y0, this.x1 - this.x0 + 1, this.y1 - this.y0 + 1);
+    } else {
+      return;
     }
+    this.x0 = this.width;
+    this.y0 = this.height;
+    this.x1 = this.y1 = -1;
+    this.whole = false;
+    this.reread = false;
+    this.blank = false;
+  }
+
+  /**
+   * Put this buffer's picture on another canvas of the same size in place of what it shows: the result of
+   * `clearRect()` then `drawImage(buffer.toCanvas(), 0, 0)`, with no canvas in between and one call. A buffer
+   * made once, then cleared and painted for each use, repaints a layer this way with no canvas made.
+   */
+  copyTo(target: CanvasRenderingContext2D): void {
+    if (this.needsResync) { // the canvas was drawn on through .ctx: it is the picture
+      target.clearRect(0, 0, this.width, this.height);
+      target.drawImage(this._canvas, 0, 0);
+      return;
+    }
+    target.putImageData(this.imageData, 0, 0);
   }
 
   private syncFromCanvas(): void {
     this.imageData = this._ctx.getImageData(0, 0, this.width, this.height);
     this.data = this.imageData.data;
     this.needsResync = false;
-    this.bufferDirty = false;
+    this.x0 = this.width;
+    this.y0 = this.height;
+    this.x1 = this.y1 = -1;
+    this.whole = false;
+    this.reread = true;
   }
 
   /**
    * Source-over blend of (r, g, b, srcA in 0-1) onto the pixel at byte `idx`.
    * Matches Canvas2D globalAlpha compositing exactly for opaque writes; translucent
    * pixels can differ within canvas's 8-bit premultiplied-alpha rounding (a few /255
-   * at low alpha, ~1 in displayed premultiplied space) — imperceptible.
+   * at low alpha, ~1 in displayed premultiplied space): imperceptible.
    */
   private blend(idx: number, r: number, g: number, b: number, srcA: number): void {
     const data = this.data;

@@ -4,7 +4,7 @@
  * on the same row of the frame: a body that lost its legs sinks to them.
  */
 import { CELLS, HEIGHT, WIDTH, PART_OF, cellX, cellY, fresh, sink, type Part } from './grid';
-import { shownColour, type DollLook } from './look';
+import { cellColour, shownColour, type DollLook } from './look';
 import { MARGIN, REST, type Pose } from './pose';
 
 export const FRAME_WIDTH = WIDTH + MARGIN * 2;
@@ -25,47 +25,57 @@ const ORDER: readonly Part[] = ['legL', 'legR', 'torso', 'head', 'armL', 'armR']
 
 const WHOLE = fresh();
 
-/** Where each part is moved to in this pose. */
-function offsetOf(part: Part, pose: Pose, down: number): [number, number] {
-  let dx = pose.x;
-  let dy = pose.y + down;
-  if (part === 'legL') { dx += pose.legL[0]; dy += pose.legL[1]; }
-  else if (part === 'legR') { dx += pose.legR[0]; dy += pose.legR[1]; }
-  else {
-    dy += pose.upperY + (part === 'armL' ? pose.armL : part === 'armR' ? pose.armR : 0);
-    dx += part === 'armL' ? pose.armLX : part === 'armR' ? pose.armRX : 0;
+/** The cells of each part, in ORDER (worked out once). */
+const PART_CELLS: number[][] = ORDER.map((part) => {
+  const cells: number[] = [];
+  for (let cell = 0; cell < CELLS; cell++) if (PART_OF[cell] === part) cells.push(cell);
+  return cells;
+});
+
+/**
+ * Every pixel of a doll in a pose, in drawing order: `each(x, y, colour, cell, part)` on its frame. The one place
+ * that knows where a pixel goes; dollPixels lists what it says and drawDoll draws it, with nothing made on the way.
+ */
+function eachPixel(cells: Uint8Array | null, look: DollLook, pose: Pose, each: (x: number, y: number, colour: string, cell: number, part: Part) => void): void {
+  const body = cells ?? WHOLE;
+  const down = cells ? sink(body) : 0;
+  for (let p = 0; p < ORDER.length; p++) {
+    const part = ORDER[p]!;
+    // where the part is moved to in this pose
+    let dx = pose.x;
+    let dy = pose.y + down;
+    if (part === 'legL') { dx += pose.legL[0]; dy += pose.legL[1]; }
+    else if (part === 'legR') { dx += pose.legR[0]; dy += pose.legR[1]; }
+    else {
+      dy += pose.upperY + (part === 'armL' ? pose.armL : part === 'armR' ? pose.armR : 0);
+      dx += part === 'armL' ? pose.armLX : part === 'armR' ? pose.armRX : 0;
+    }
+    const list = PART_CELLS[p]!;
+    for (let i = 0; i < list.length; i++) {
+      const cell = list[i]!;
+      if (!body[cell]) continue;
+      // a whole body has no torn edge to look for
+      const colour = pose.flash ? '#ffffff' : cells ? shownColour(body, look, cell, pose.facing, pose.blink) : cellColour(look, cell, pose.facing, pose.blink);
+      each(MARGIN + cellX(cell) + dx, MARGIN + cellY(cell) + dy, colour, cell, part);
+    }
   }
-  return [dx, dy];
 }
 
 /** The pixels of a doll in a pose, in drawing order, on its FRAME_WIDTH x FRAME_HEIGHT frame. */
 export function dollPixels(cells: Uint8Array | null, look: DollLook, pose: Pose = REST): DollPixel[] {
-  const body = cells ?? WHOLE;
-  const down = sink(body);
   const out: DollPixel[] = [];
-  for (const part of ORDER) {
-    const [dx, dy] = offsetOf(part, pose, down);
-    for (let cell = 0; cell < CELLS; cell++) {
-      if (!body[cell] || PART_OF[cell] !== part) continue;
-      out.push({
-        x: MARGIN + cellX(cell) + dx,
-        y: MARGIN + cellY(cell) + dy,
-        colour: pose.flash ? '#ffffff' : shownColour(body, look, cell, pose.facing, pose.blink),
-        cell,
-        part,
-      });
-    }
-  }
+  eachPixel(cells, look, pose, (x, y, colour, cell, part) => { out.push({ x, y, colour, cell, part }); });
   return out;
 }
 
 /** Draw a doll onto a canvas with its frame's top left at x, y, each pixel `scale` canvas pixels. Clears nothing. */
 export function drawDoll(ctx: CanvasRenderingContext2D, cells: Uint8Array | null, look: DollLook, pose: Pose = REST, x = 0, y = 0, scale = 1): void {
   const s = Math.max(1, Math.round(scale));
-  for (const p of dollPixels(cells, look, pose)) {
-    ctx.fillStyle = p.colour;
-    ctx.fillRect(x + p.x * s, y + p.y * s, s, s);
-  }
+  let last = '';
+  eachPixel(cells, look, pose, (px, py, colour) => {
+    if (colour !== last) { ctx.fillStyle = colour; last = colour; } // a run of one colour sets it once
+    ctx.fillRect(x + px * s, y + py * s, s, s);
+  });
 }
 
 /** A doll on a canvas of its own (FRAME_WIDTH x FRAME_HEIGHT times scale). */

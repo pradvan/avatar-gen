@@ -20,6 +20,7 @@ import { PixelBuffer } from '../../core/PixelBuffer';
 import { blendColors } from '../PortraitPalettes';
 import type { HairPalette } from '../PortraitTypes';
 import type { HeadGeom } from './PortraitHead';
+import { PixelSet } from './PixelSet';
 
 const CX = 32;
 
@@ -533,6 +534,9 @@ function hash2(x: number, y: number): number {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
+/** The cells of the mass being painted (one table, used again for each mass). */
+const MASS = new PixelSet();
+
 function paintMass(
   buf: PixelBuffer,
   rows: Row[],
@@ -543,14 +547,13 @@ function paintMass(
 ): void {
   if (rows.length === 0) return;
 
-  const set = new Set<number>();
-  const key = (x: number, y: number) => (y << 7) | (x & 0x7f);
+  const set = MASS.clear();
   let extent = 1;
   for (const r of rows) {
-    for (let dx = r.a; dx <= r.b; dx++) set.add(key(CX + dx, r.y));
+    for (let dx = r.a; dx <= r.b; dx++) set.add(CX + dx, r.y);
     extent = Math.max(extent, Math.abs(r.a), Math.abs(r.b));
   }
-  const inside = (x: number, y: number) => y >= 0 && set.has(key(x, y));
+  const inside = (x: number, y: number) => set.has(x, y);
 
   // Hair behind the head sits in its shade: every tone one step darker.
   const ramp = behind

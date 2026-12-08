@@ -144,6 +144,11 @@ function backSide(facing: Facing, x: number): boolean {
   return facing === 'left' ? x === 5 : facing === 'right' ? x === 0 : x === 0 || x === 5;
 }
 
+/** The columns of the two eyes, by facing (lists made once: this runs for every cell of every doll drawn). */
+const EYES_LEFT = [0, 2];
+const EYES_RIGHT = [3, 5];
+const EYES_FRONT = [1, 4];
+
 /** The colour of one cell of a whole body. */
 export function cellColour(look: DollLook, cell: number, facing: Facing = 'front', blink = false): string {
   const x = cellX(cell);
@@ -168,11 +173,11 @@ export function cellColour(look: DollLook, cell: number, facing: Facing = 'front
     }
     if (y === 2 && look.eyewear.startsWith('eyepatch')) {
       // The patch runs up over the brow, so it reads as more than a dark eye
-      const eyes = facing === 'left' ? [0, 2] : facing === 'right' ? [3, 5] : [1, 4];
+      const eyes = facing === 'left' ? EYES_LEFT : facing === 'right' ? EYES_RIGHT : EYES_FRONT;
       if (eyewearColour(look.eyewear, x, eyes)) return PATCH;
     }
     if (y === 3) {
-      const eyes = facing === 'left' ? [0, 2] : facing === 'right' ? [3, 5] : [1, 4];
+      const eyes = facing === 'left' ? EYES_LEFT : facing === 'right' ? EYES_RIGHT : EYES_FRONT;
       const worn = look.eyewear ? eyewearColour(look.eyewear, x, eyes) : '';
       if (worn) return worn; // eyewear stays on through a blink
       if (!blink && eyes.includes(x)) return look.eye;
@@ -207,10 +212,12 @@ export function cellColour(look: DollLook, cell: number, facing: Facing = 'front
 export function torn(cells: Uint8Array, cell: number): boolean {
   const x = cellX(cell);
   const y = cellY(cell);
-  for (const other of [cellAt(x - 1, y), cellAt(x + 1, y), cellAt(x, y - 1), cellAt(x, y + 1)]) {
-    if (other >= 0 && PART_OF[other] && !cells[other]) return true;
-  }
-  return false;
+  return hole(cells, cellAt(x - 1, y)) || hole(cells, cellAt(x + 1, y)) || hole(cells, cellAt(x, y - 1)) || hole(cells, cellAt(x, y + 1));
+}
+
+/** A cell of the body's shape that is gone. */
+function hole(cells: Uint8Array, other: number): boolean {
+  return other >= 0 && !!PART_OF[other] && !cells[other];
 }
 
 /** The colour a cell shows now: its own, or raw where the body is torn next to it. */

@@ -182,6 +182,26 @@ function frame(now) {
 
 In the studio, the **Doll** tab shows the doll beside the portrait: turn it, walk, crawl, blink, fire, and **Shoot it** to click pixels off. Under it, a strip of crowd dolls walks past.
 
+## What it costs
+
+Measured in Chromium as a phone (844x390 at 3 pixels a pixel, the processor slowed 4 times): a still portrait takes about 4 to 8 ms to make, a living face 10 to 15 ms (it is 13 small canvases), and a face on screen well under 1 ms a frame at rest. Showing is cheap; making is the part to plan for.
+
+- **A match start.** Do not build a dozen faces on one frame. `WarmQueue` takes work cut into pieces and runs a few milliseconds of it each frame: `LivingFace.begin(params)` builds a face a layer a call (13 calls), `generator.beginCanvas(params)` a still in 8.
+
+  ```ts
+  const queue = new WarmQueue();
+  const build = LivingFace.begin(params);
+  queue.add(build.step, () => faces.set(key, build.face));
+  // once a frame, after the game has drawn:
+  queue.tick(4);            // about 4 ms of it; queue.hold = true while a fight is on
+  ```
+
+  With a pool: `pool.warm(key, params)` for every pilot at the start and `pool.tick(now, 4)` each frame. With `pool.hold = true`, `pool.face()` never builds on the frame that asks: it gives null (draw the still) until `tick()` has built the face.
+- **Damage.** `face.setDamage(level)`, or `face.at(now, cue, level)`, repaints the damage layer of the face that exists. Do not build a face for each damage level. The picture is the one a face built at that level shows, pixel for pixel.
+- **The pool's cap.** `pool.stats.rebuilt` counts faces built again after they were freed. If it climbs, more faces take turns on screen than the cap (16): raise it (a face is about 210 KB).
+- **Many dolls.** `new Doll.DollSprites()` keeps a small picture of each doll in each pose: `sprites.draw(ctx, body, look, pose, x, y, scale)` in place of `Doll.drawDoll(...)`, `sprites.drawCrowd(...)` in place of `Doll.drawCrowd(...)`. One `drawImage` a doll in place of about a hundred rectangles, the same pixels. It needs `ctx.imageSmoothingEnabled = false` and the look object held between frames.
+- **Reading it.** `avatarStats` counts what was made and repainted (`setAvatarPerf({ stats: true })` also times it); `setAvatarPerf({ cache: false })` turns every shortcut off and draws the slow way, the same pixels, to compare.
+
 ## What you can set
 
 `resolveIdentity(seed, overrides)` takes any of: `job`, `gender`, `skinTone`, `hairStyle`, `hairColor`, `facialHair`, `eyeColor`, `eyeShape` (round, large, narrow, almond, small), `age` (adult, older), `skinMark` (none, freckles, mole, beauty_mark), `headwear`, `clothing`, `clothingColor`, `accessories`, `factionArchetype`, `faceShape`, `noseType`, `faceWidthJitter` (-0.05 to 0.05) and `faceHeightJitter` (-0.03 to 0.03) for the head's small stretch, and `hasScar`. Anything you leave out comes from the seed. Setting one field never changes another.
@@ -264,6 +284,8 @@ npm run bundle       # rebuild bundle/ after any change to src/ (a test fails wh
 npm run test:studio  # the studio in a real browser (Playwright; Chromium from STUDIO_CHROME or the Playwright folder)
 npm run build        # dist/ (JS and type declarations)
 ```
+
+The cost is measured by `node scripts/perf/lab.cjs` (the bundle in real Chromium as a slowed phone; the head of the file lists its modes: `bench`, `show`, `pool`, `match`, `frame`, `alloc`, `load`, `prof`, `picture`). `test/perf.test.ts` holds the counts (canvases made, faces built, pieces a frame) and `test/picture.test.ts` the pixels, with the shortcuts on and off.
 
 Looking at art changes: `node scripts/sheet.mjs out.png` (a crew), `node scripts/catalog.mjs out.png hair` (one face per value: also `hat`, `garment`, `facial`, `accessory`, `face`, `eyes`, `marks`), `node scripts/body-sheet.mjs out.png hair` (bodies), `node scripts/live-sheet.mjs out.png` (living face states), `node scripts/walk-sheet.mjs out.png` (the walk), `node scripts/doll-sheet.mjs out.png` (dolls in every facing and pose). They read the bundle, so run `npm run bundle` first.
 

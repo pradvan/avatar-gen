@@ -42,7 +42,7 @@ export * from './factions/factions';
 export { dressBustCreed, dressIconCreed, dressFactionBackdrop, type PlotPx } from './factions/factionDress';
 
 // portrait
-export { CharacterPortraitGenerator, generatePortraitCanvas, generatePortraitName } from './portrait/CharacterPortraitGenerator';
+export { CharacterPortraitGenerator, generatePortraitCanvas, generatePortraitName, type AnimatedPortraitBuild, type PortraitBuild } from './portrait/CharacterPortraitGenerator';
 export {
   AnimatedPortraitPlayer, expressionForMood,
   type AnimatedPortraitOptions, type Personality, type MoodState,
@@ -51,7 +51,7 @@ export {
 export {
   lifeAt, lidOf, LivingFace, LivingFacePool, mouthOpenFor, mouthAt, MOUTH_SHAPES, pointerLook,
   BLINK_MS, GLANCE_MS, MOOD_MS, FLINCH_MS, TOUCH_HOLD_MS, MOUSE_HOLD_MS,
-  type LifeCue, type LifeState, type LivingFaceOptions, type Pointer,
+  type LifeCue, type LifeState, type LivingFaceOptions, type Pointer, type LivingFaceBuild, type LivingFacePoolStats,
 } from './portrait/LivingFace';
 export * from './portrait/PortraitTypes';
 export { NPC_JOBS, type NPCJob } from './portrait/jobs';
@@ -66,6 +66,10 @@ export { SCENE_BACKGROUNDS, defaultBackgroundFor } from './portrait/layers/Portr
 // damage
 export { damageLevelFor, type DamageLevel } from './damage/damageLevel';
 export { FACE_DAMAGE, faceDamageMarks, hasFaceMark, type FaceDamageMark } from './damage/faceDamage';
+
+// cost: work spread over frames, the switches, the counters a host can show
+export { WarmQueue, type WarmJob, type WarmQueueStats } from './core/WarmQueue';
+export { setAvatarPerf, avatarStats, resetAvatarStats, type AvatarPerf, type AvatarStats } from './core/perf';
 
 // low-level
 export { SeededRNG } from './core/SeededRNG';

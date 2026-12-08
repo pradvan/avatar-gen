@@ -41,6 +41,7 @@ import {
 import { GARMENT_FAMILY, type GarmentFamily } from '../identity/identityPools';
 import type { WalkerLook } from '../identity/AvatarIdentity';
 import { dressWalkerCreed } from '../factions/factionDress';
+import { avatarStats, started, spent } from '../core/perf';
 import type { SkinPalette, HairPalette, ClothingPalette } from '../portrait/PortraitTypes';
 import { FACE_DAMAGE, hasFaceMark, type FaceDamageMark } from '../damage/faceDamage';
 
@@ -711,11 +712,27 @@ export class AvatarWalkerGenerator {
    * down on frames 0 and STRIDE_FRAMES / 2. generateFrames().walk stays the four keys.
    */
   generateStride(a: WalkerAppearance, damage = 0): HTMLCanvasElement[] {
+    avatarStats.bodies++;
+    const t0 = started();
+    const made = this.makeStride(a, damage);
+    spent(t0, 'makeMs');
+    return made;
+  }
+
+  private makeStride(a: WalkerAppearance, damage = 0): HTMLCanvasElement[] {
     const colors = this.resolveColors(a);
     return smoothWalkPoses(AvatarWalkerGenerator.WALK_POSES).map((p) => this.renderPose(p, a, colors, damage));
   }
 
   generateFrames(a: WalkerAppearance, damage = 0): WalkerFrames {
+    avatarStats.bodies++;
+    const t0 = started();
+    const made = this.makeFrames(a, damage);
+    spent(t0, 'makeMs');
+    return made;
+  }
+
+  private makeFrames(a: WalkerAppearance, damage = 0): WalkerFrames {
     const colors = this.resolveColors(a);
     const G = AvatarWalkerGenerator;
     const r = (p: Pose) => this.renderPose(p, a, colors, damage);
@@ -760,6 +777,14 @@ export class AvatarWalkerGenerator {
   /** brawl pose frames (guard/jab/stagger). Additive — the
    *  walk/idle tables above are untouched. "Down" is a draw-time rotation. */
   generateCombatFrames(a: WalkerAppearance): WalkerCombatFrames {
+    avatarStats.bodies++;
+    const t0 = started();
+    const made = this.makeCombatFrames(a);
+    spent(t0, 'makeMs');
+    return made;
+  }
+
+  private makeCombatFrames(a: WalkerAppearance): WalkerCombatFrames {
     const colors = this.resolveColors(a);
     const P = AvatarWalkerGenerator.COMBAT_POSES;
     return {
@@ -774,6 +799,14 @@ export class AvatarWalkerGenerator {
    *  ANIMATION FOLLOWUP: `damage` (0–3) bakes progressive blood/bruises/tears
    *  into every frame (like a ship's damageLevel), driven from HP by the host. */
   generateMoveFrames(a: WalkerAppearance, damage = 0): WalkerMoveFrames {
+    avatarStats.bodies++;
+    const t0 = started();
+    const made = this.makeMoveFrames(a, damage);
+    spent(t0, 'makeMs');
+    return made;
+  }
+
+  private makeMoveFrames(a: WalkerAppearance, damage = 0): WalkerMoveFrames {
     const colors = this.resolveColors(a);
     const P = AvatarWalkerGenerator.MOVE_POSES;
     const pose = (p: Pose) => this.renderPose(p, a, colors, damage);
@@ -823,6 +856,14 @@ export class AvatarWalkerGenerator {
    * Front/back/top are idle-only; gameplay hosts keep using side frames.
    */
   generateOrthoFrames(a: WalkerAppearance, damage = 0): WalkerOrthoFrames {
+    avatarStats.bodies++;
+    const t0 = started();
+    const made = this.makeOrthoFrames(a, damage);
+    spent(t0, 'makeMs');
+    return made;
+  }
+
+  private makeOrthoFrames(a: WalkerAppearance, damage = 0): WalkerOrthoFrames {
     const colors = this.resolveColors(a);
     return {
       side: this.renderPose(AvatarWalkerGenerator.IDLE_POSE, a, colors, damage),

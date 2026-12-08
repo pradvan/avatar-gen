@@ -9,3 +9,4 @@ export * from './look';
 export * from './pose';
 export * from './draw';
 export * from './crowd';
+export * from './sprites';

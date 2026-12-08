@@ -11,11 +11,16 @@
  *   picture together again only when something moved, so a face at rest costs a few sums a frame. The head moves as
  *   one piece (the layered portrait's own parallax slides hat, hair and face a pixel apart on a slow turn), and the
  *   light stays put as it turns.
- * - `LivingFacePool` keeps up to 16 alive at once for a page full of faces.
+ *   Damage is one layer: `setDamage(level)` repaints it, so a pilot keeps one face through a whole fight.
+ * - `LivingFacePool` keeps up to 16 alive at once for a page full of faces, and can build them a piece a frame
+ *   (`warm`, `tick`, `hold`) so a match start or a new face never costs a frame.
+ * - `LivingFace.begin` builds one a layer a step, for a WarmQueue or a loop of the host's own.
  * - `mouthOpenFor` / `mouthAt`: lip sync by letter. `pointerLook`: eyes on the pointer, then back to their own life.
  */
 import { CharacterPortraitGenerator } from './CharacterPortraitGenerator';
-import { PixelBuffer } from '../core/PixelBuffer';
+import type { PixelBuffer } from '../core/PixelBuffer';
+import { WarmQueue } from '../core/WarmQueue';
+import { started, spent } from '../core/perf';
 import { PORTRAIT_SIZE } from './PortraitStyles';
 import {
   DEFAULT_LIGHT_DIRECTION,
@@ -195,6 +200,18 @@ export interface LivingFaceOptions {
   bare?: boolean;
 }
 
+/** A living face being built a piece at a time (LivingFace.begin). */
+export interface LivingFaceBuild {
+  /** Do the next piece (a layer). true while there is more to do; false once `face` is ready. */
+  step(): boolean;
+  /** Pieces still to do. */
+  readonly left: number;
+  /** The face, once the last step is done (null before). */
+  readonly face: LivingFace | null;
+}
+
+const levelOf = (v: number | undefined): number => Math.max(0, Math.min(3, (v as number) | 0));
+
 /** One face alive: `at(now, cue)` gives its 64x64 canvas at that moment. Needs a canvas (a page, or node-canvas). */
 export class LivingFace {
   readonly seed: number;
@@ -206,36 +223,80 @@ export class LivingFace {
   used = 0;
   /** How many times the picture was put together (a test reads it). */
   composites = 0;
+  /** How many layers were painted again since it was built (a blink, a mouth, a turn, a damage level). */
+  repaints = 0;
   private hitAt: number | null = null;
+  private level: number;
+  /** A layer was painted outside at(): the picture is put together again on the next one. */
+  private stale = false;
 
-  constructor(params: PortraitParams, opts: LivingFaceOptions = {}) {
+  /**
+   * `built`: a layered portrait already made for these params and options (LivingFace.begin passes the one it
+   * built a piece at a time); left out, the face is built here in one go.
+   */
+  constructor(params: PortraitParams, opts: LivingFaceOptions = {}, built?: AnimatedPortrait) {
     this.seed = params.seed >>> 0;
     this.generator = new CharacterPortraitGenerator(params.seed);
-    this.portrait = this.generator.generateAnimatedPortrait(opts.bare ? { ...params, backgroundType: 'none' } : params);
+    this.portrait = built ?? this.generator.generateAnimatedPortrait(opts.bare ? { ...params, backgroundType: 'none' } : params);
+    this.level = levelOf(params.damage);
+  }
+
+  /**
+   * The same face built a piece at a time: call step() until it gives false (a layer a call, 13 calls), then
+   * `face` is the LivingFace. For work spread over frames: `queue.add(build.step, () => use(build.face))`.
+   */
+  static begin(params: PortraitParams, opts: LivingFaceOptions = {}): LivingFaceBuild {
+    const build = new CharacterPortraitGenerator(params.seed).beginAnimatedPortrait(opts.bare ? { ...params, backgroundType: 'none' } : params);
+    let face: LivingFace | null = null;
+    return {
+      get left() { return build.left; },
+      get face() { return face; },
+      step: (): boolean => {
+        const more = build.step();
+        if (!more && !face && build.portrait) face = new LivingFace(params, opts, build.portrait);
+        return more;
+      },
+    };
   }
 
   get canvas(): HTMLCanvasElement { return this.portrait.compositeCanvas; }
 
+  /** The damage level the face shows: 0 clean to 3 heavy. */
+  get damage(): number { return this.level; }
+
+  /**
+   * Show another damage level (0 to 3). Only the damage layer is painted again; the face is not built again, and
+   * the picture is the one a face built at that level shows. The next at() puts it together.
+   */
+  setDamage(level: number): void {
+    const d = levelOf(level);
+    if (d === this.level) return;
+    this.level = d;
+    this.generator.regenerateDamageLayer(this.portrait, d);
+    this.repaints++;
+    this.stale = true;
+  }
+
   private layer(type: PortraitLayerType) { return this.portrait.layers.find((l) => l.type === type); }
 
   private paint(type: PortraitLayerType, fn: (buf: PixelBuffer) => boolean | void): void {
-    const l = this.layer(type);
-    if (!l) return;
-    const buf = new PixelBuffer(PORTRAIT_SIZE, PORTRAIT_SIZE), c = l.canvas.getContext('2d')!;
-    c.clearRect(0, 0, PORTRAIT_SIZE, PORTRAIT_SIZE);
-    if (fn(buf) !== false) c.drawImage(buf.toCanvas(), 0, 0);
+    if (this.generator.repaintLayer(this.portrait, type, fn)) this.repaints++;
   }
 
   /**
    * The face at `now` (ms), told `cue`. `hit: true` starts a flinch at this moment (and again while hits keep
    * coming), for callers that only know "hit this frame"; `cue.hitAt` gives the moment yourself.
+   * `damage` (0 to 3), when given, is setDamage(damage) first: the marks on the face. (`cue.dmg` is the mood.)
    */
-  at(now: number, cue: LifeCue & { hit?: boolean } = {}): HTMLCanvasElement {
+  at(now: number, cue: LifeCue & { hit?: boolean } = {}, damage?: number): HTMLCanvasElement {
+    const t0 = started();
     this.used = now;
+    if (damage != null) this.setDamage(damage);
     if (cue.hit && (this.hitAt == null || now - this.hitAt >= FLINCH_MS || now < this.hitAt)) this.hitAt = now;
     const s = lifeAt(this.seed, now, cue.hitAt == null && this.hitAt != null ? { ...cue, hitAt: this.hitAt } : cue);
     const was = this.state, P = this.portrait, gen = this.generator;
-    let dirty = !was;
+    let dirty = !was || this.stale;
+    this.stale = false;
     if (!was || s.lid !== was.lid || s.lidR !== was.lidR || s.down !== was.down || s.gx !== was.gx) {
       this.paint('eyeSockets', (buf) => gen.renderEyeSocketsWithBlink(buf, P.derived, LIDS[s.lid]!, LIDS[s.lidR]!, s.down));
       this.paint('eyeIris', (buf) => { if (s.lid && s.lidR) return false; gen.renderEyeIris(buf, P.derived, s.gx, 0); });
@@ -248,11 +309,13 @@ export class LivingFace {
       P.expressionState.mouth = s.mouth;
       P.expressionState.mouthOpenProgress = s.open / 5;
       gen.regenerateFeaturesLayer(P);
+      this.repaints++;
       dirty = true;
     }
     const turn = clampI(s.hx, -2, 2);
     if (was ? turn !== clampI(was.hx, -2, 2) : turn !== 0) {
       gen.regenerateFaceLayer(P, gen.adjustLightForHeadTurn(DEFAULT_LIGHT_DIRECTION, (turn * Math.PI) / 20, 0)); // the light stays put
+      this.repaints++;
       dirty = true;
     }
     if (!was || s.hx !== was.hx || s.hy !== was.hy || s.by !== was.by) {
@@ -265,33 +328,121 @@ export class LivingFace {
     }
     if (dirty) { gen.compositeLayersToCanvas(P.layers, P.compositeCanvas); this.composites++; }
     this.state = s;
+    spent(t0, 'showMs');
     return P.compositeCanvas;
   }
 }
 
+/** What a pool has done since it was made (a readout shows it; a test reads it). */
+export interface LivingFacePoolStats {
+  /** Faces built. */
+  built: number;
+  /** Faces freed to make room. */
+  dropped: number;
+  /** Faces built again after being freed: a sign the cap is under what the screens take turns showing. */
+  rebuilt: number;
+  /** Times face() had no face to give (the caller drew the still). */
+  nulls: number;
+}
+
 /**
- * A page full of faces: up to `cap` alive at once (default 16). `face(key, params)` gives the living face for a key,
- * making it if there is room; when every one was drawn in the last `idleMs` it gives null and the caller draws the
- * still. Building a face costs a few ms, so a caller drawing many may also hold back to a few new ones per frame.
+ * A page full of faces: up to `cap` alive at once (default 16). `face(key, params, now)` gives the living face
+ * for a key, making it if there is room; when every one was drawn in the last `idleMs` it gives null and the caller
+ * draws the still.
+ *
+ * Building a face is the dear part (several ms on a slow phone), so the pool can spread it:
+ * - `hold = true`: face() never builds. It puts the face in the line and gives null (draw the still) until
+ *   tick() has built it.
+ * - `warm(key, params)`: put a face in the line ahead of need (a match start: every pilot).
+ * - `tick(now, budgetMs)`: once a frame; builds what waits, a layer at a time, for about budgetMs.
+ * A face is 13 small canvases (about 210 KB). When more faces take turns on screen than the cap, the one freed is
+ * the next one asked for and every turn builds faces again: `stats.rebuilt` counts it; raise the cap.
  */
 export class LivingFacePool {
   private readonly lives = new Map<string, LivingFace>();
-  constructor(readonly cap = 16, readonly idleMs = 400) {}
+  private readonly line = new Set<string>();
+  private readonly gone = new Set<string>();
+  private clockNow = 0;
+  /** While true face() builds nothing: it queues the face and gives null until tick() has built it. */
+  hold = false;
+  /** The line the faces are built in. A host may add its own work (stills, bodies) to share the one budget. */
+  readonly queue: WarmQueue;
+  readonly stats: LivingFacePoolStats = { built: 0, dropped: 0, rebuilt: 0, nulls: 0 };
+  constructor(readonly cap = 16, readonly idleMs = 400, queue: WarmQueue = new WarmQueue()) { this.queue = queue; }
   get size(): number { return this.lives.size; }
+  /** Faces waiting to be built. */
+  get waiting(): number { return this.line.size; }
+  /** Is this face alive (built and kept)? */
+  has(key: string, opts: LivingFaceOptions = {}): boolean { return this.lives.has(key + (opts.bare ? '|bare' : '')); }
+
   face(key: string, params: PortraitParams | (() => PortraitParams), now: number, opts: LivingFaceOptions = {}): LivingFace | null {
     const k = key + (opts.bare ? '|bare' : '');
     const had = this.lives.get(k);
     if (had) { had.used = now; return had; }
-    if (this.lives.size >= this.cap) {
-      let old: string | null = null;
-      for (const [kk, v] of this.lives) if (v.used < now - this.idleMs && (old == null || v.used < this.lives.get(old)!.used)) old = kk;
-      if (old == null) return null;
-      this.lives.delete(old);
-    }
+    this.clockNow = now;
+    if (this.hold || this.line.has(k)) { this.enqueue(k, params, opts); this.stats.nulls++; return null; }
+    if (!this.room(now)) { this.stats.nulls++; return null; }
     const L = new LivingFace(typeof params === 'function' ? params() : params, opts);
-    L.used = now;
-    this.lives.set(k, L);
+    this.keep(k, L, now);
     return L;
   }
-  clear(): void { this.lives.clear(); }
+
+  /**
+   * Put a face in the line to be built by tick(), ahead of the frame that shows it. true when it is alive already.
+   */
+  warm(key: string, params: PortraitParams | (() => PortraitParams), opts: LivingFaceOptions = {}): boolean {
+    const k = key + (opts.bare ? '|bare' : '');
+    if (this.lives.has(k)) return true;
+    this.enqueue(k, params, opts);
+    return false;
+  }
+
+  /**
+   * Once a frame: build what waits, a layer at a time, until about `budgetMs` has passed (WarmQueue.tick).
+   * `now` is the clock face() is given. Gives the number of pieces it ran.
+   */
+  tick(now: number, budgetMs = 4): number {
+    this.clockNow = now;
+    return this.queue.tick(budgetMs);
+  }
+
+  clear(): void { this.lives.clear(); this.line.clear(); }
+
+  /** Room for one more: under the cap, or the face nobody drew for longest (and not in the last idleMs) is freed. */
+  private room(now: number): boolean {
+    if (this.lives.size < this.cap) return true;
+    let old: string | null = null;
+    for (const [kk, v] of this.lives) if (v.used < now - this.idleMs && (old == null || v.used < this.lives.get(old)!.used)) old = kk;
+    if (old == null) return false;
+    this.lives.delete(old);
+    this.stats.dropped++;
+    if (this.gone.size > 512) this.gone.clear();
+    this.gone.add(old);
+    return true;
+  }
+
+  private keep(k: string, L: LivingFace, now: number): void {
+    L.used = now;
+    this.lives.set(k, L);
+    this.stats.built++;
+    if (this.gone.delete(k)) this.stats.rebuilt++;
+  }
+
+  private enqueue(k: string, params: PortraitParams | (() => PortraitParams), opts: LivingFaceOptions): void {
+    if (this.line.has(k)) return;
+    this.line.add(k);
+    let build: LivingFaceBuild | null = null;
+    this.queue.add(() => {
+      if (!this.line.has(k)) return false; // cleared while it waited
+      if (!build) {
+        // no room and nobody idle: give up; face() asks again while the face is wanted
+        if (this.lives.has(k) || !this.room(this.clockNow)) { this.line.delete(k); return false; }
+        build = LivingFace.begin(typeof params === 'function' ? params() : params, opts);
+      }
+      if (build.step()) return true;
+      this.line.delete(k);
+      if (build.face && !this.lives.has(k) && this.lives.size < this.cap) this.keep(k, build.face, this.clockNow);
+      return false;
+    });
+  }
 }

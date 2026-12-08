@@ -1,0 +1,271 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>avatar-gen perf lab</title>
+<!-- The page scripts/perf/lab.cjs drives. It can be opened by hand too (serve the repo's root):
+     scripts/perf/lab.html?scn=faces&n=6&readout=1
+     scn: a key of SCN below (a scene for the frame loop). bundle=: another build of the classic-script bundle
+     (a path from the server's root), to compare before and after. perf={"cache":false}: the kit's switches. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #10131a; overflow: hidden; }
+  canvas#view { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  #readout { position: absolute; left: 4px; top: 4px; font: 11px monospace; color: #9f9; background: rgba(0,0,0,.6); padding: 2px 4px; z-index: 2; white-space: pre; }
+</style>
+<body>
+<canvas id="view"></canvas>
+<script>window.__t = { nav: performance.now() };</script>
+<script>document.write('<script src="' + (new URLSearchParams(location.search).get("bundle") || "../../bundle/avatar-gen.iife.js") + '"><\/script>');</script>
+<script>
+(() => {
+  const T = window.__t; T.script = performance.now();
+  const q = new URLSearchParams(location.search), G = window.AvatarGen;
+  const scn = q.get("scn") || "faces", N = +(q.get("n") || 0);
+  if (q.get("perf") && G.setAvatarPerf) G.setAvatarPerf(JSON.parse(q.get("perf")));
+  const HAS = { damage: !!(G.LivingFace && G.LivingFace.prototype.setDamage), queue: !!G.WarmQueue, body: !!G.AvatarWalkerGenerator, doll: !!G.Doll, sprites: !!(G.Doll && G.Doll.DollSprites) };
+  const JOBS = Object.values(G.NPC_JOBS);
+  // person i: every other one has a job (a hat, a uniform, a scene of its own)
+  const ids = new Map();
+  const idOf = (i) => { let v = ids.get(i); if (!v) ids.set(i, (v = G.resolveIdentity((1000 + i * 7919) >>> 0, i % 2 ? { job: JOBS[(i >> 1) % JOBS.length] } : {}))); return v; };
+  const paramsOf = (i, more) => Object.assign(G.portraitParamsOf(idOf(i)), more);
+  const now = () => performance.now();
+  const LINE = "ALL HANDS, THIS IS THE BRIDGE. HOLD ON TO SOMETHING, WE ARE GOING IN. ";
+  const view = document.getElementById("view"), dpr = window.devicePixelRatio || 1;
+  view.width = Math.round(innerWidth * dpr); view.height = Math.round(innerHeight * dpr);
+  const vx = view.getContext("2d"); vx.imageSmoothingEnabled = false;
+
+  // ---- what it costs to MAKE each thing (bench mode: no display in the loop) ----
+  const looks = new Map(), lookOf = (i) => { let v = looks.get(i); if (!v) looks.set(i, (v = G.Doll.dollLook(idOf(i)))); return v; };
+  const spare = document.createElement("canvas"); spare.width = 844; spare.height = 390; const sx = spare.getContext("2d");
+  const MAKE = {
+    identity: (i) => G.resolveIdentity((5000 + i * 31) >>> 0, i % 2 ? { job: JOBS[(i >> 1) % JOBS.length] } : {}),
+    portrait: (i) => new G.CharacterPortraitGenerator(idOf(i).seed).generateCanvas(paramsOf(i)),
+    portraitHurt: (i) => new G.CharacterPortraitGenerator(idOf(i).seed).generateCanvas(paramsOf(i, { damage: 3 })),
+    living: (i) => new G.LivingFace(paramsOf(i)),
+    livingBare: (i) => new G.LivingFace(paramsOf(i), { bare: true }),
+    // one pilot shown at every damage level, as a fight does: a face a level without setDamage
+    livingLevels: (i) => {
+      if (HAS.damage) { const L = new G.LivingFace(paramsOf(i)); L.at(0); for (const d of [1, 2, 3]) { L.setDamage(d); L.at(d); } return L; }
+      let L; for (const d of [0, 1, 2, 3]) { L = new G.LivingFace(paramsOf(i, { damage: d })); L.at(d); } return L;
+    },
+    ...(HAS.body && {
+      body: (i) => new G.AvatarWalkerGenerator().generateFrames(G.walkerAppearanceOf(idOf(i))),
+      stride: (i) => new G.AvatarWalkerGenerator().generateStride(G.walkerAppearanceOf(idOf(i))),
+      moves: (i) => new G.AvatarWalkerGenerator().generateMoveFrames(G.walkerAppearanceOf(idOf(i))),
+      combat: (i) => new G.AvatarWalkerGenerator().generateCombatFrames(G.walkerAppearanceOf(idOf(i))),
+      ortho: (i) => new G.AvatarWalkerGenerator().generateOrthoFrames(G.walkerAppearanceOf(idOf(i))),
+    }),
+    ...(HAS.doll && {
+      dollLook: (i) => G.Doll.dollLook(idOf(i)),
+      doll: (i) => G.Doll.dollCanvas(null, lookOf(i), G.Doll.restPose("front"), 1),
+      // one frame of a crowd: 50 dolls walking, drawn at 2 canvas pixels a pixel
+      crowd50: (i) => { for (let k = 0; k < 50; k++) drawDollAt(sx, k, i * 16.7, 8 + (k % 25) * 33, 20 + Math.floor(k / 25) * 60, 2); },
+      crowd200: (i) => { for (let k = 0; k < 200; k++) G.Doll.drawCrowd(sx, lookOf(k % 40), G.Doll.dollPoseAt(k, i * 16.7, { facing: "left", moving: true, dirX: -1, walked: i * 0.2 + k }), 4 + (k % 50) * 16, 8 + Math.floor(k / 50) * 30, 1); },
+    }),
+  };
+  function drawDollAt(ctx, k, t, x, y, scale) {
+    const pose = G.Doll.dollPoseAt(k * 13 + 1, t, { facing: k % 3 ? "right" : "front", moving: k % 2 === 0, dirX: 1, walked: t / 90 + k });
+    if (HAS.sprites && !q.get("raw")) { sprites.draw(ctx, null, lookOf(k % 20), pose, x, y, scale); return; }
+    G.Doll.drawDoll(ctx, null, lookOf(k % 20), pose, x, y, scale);
+  }
+  const sprites = HAS.sprites ? new G.Doll.DollSprites() : null;
+
+  // bench: each thing made n times a run; the best time of each across the runs (a busy machine only adds), and the
+  // very first one of the page (cold code), which is what a match start meets.
+  window.__bench = async (name, n = 24, runs = 5) => {
+    const f = MAKE[name]; if (!f) return null;
+    const best = new Array(n).fill(Infinity); let first = null;
+    for (let r = 0; r < runs; r++) {
+      for (let i = 0; i < n; i++) { const a = now(); f(i); const d = now() - a; if (first == null) first = d; if (d < best[i]) best[i] = d; }
+      await new Promise((ok) => requestAnimationFrame(ok));
+    }
+    return { best, first };
+  };
+  window.__names = () => Object.keys(MAKE);
+
+  // ---- what it costs a frame to SHOW living faces (bench: a simulated clock, 60 steps a second) ----
+  // how: idle | talk (lip sync, a letter every 33 ms) | fight (a hit now and then, the damage level climbs)
+  const cueOf = (how, k, t) => {
+    if (how === "talk") return { talking: true, open: G.mouthAt(LINE, Math.floor(t / 33 + k * 7) % LINE.length + 1) };
+    if (how === "fight") { const slot = Math.floor(t / 700); return { dmg: dmgAt(k, t), hit: (slot + k) % 3 === 0 && t - slot * 700 < 17 }; }
+    return {};
+  };
+  const dmgAt = (k, t) => Math.min(3, Math.floor((t + k * 900) / 4000) % 5); // 0,1,2,3 then held at 3, then mended
+  function showSet(faces, how) {
+    const L = [], level = [];
+    for (let k = 0; k < faces; k++) { L.push(new G.LivingFace(paramsOf(k))); level.push(0); }
+    let builds = faces;
+    return {
+      builds: () => builds,
+      at(k, t) {
+        const cue = cueOf(how, k, t);
+        if (how === "fight") {
+          const d = dmgAt(k, t);
+          if (d !== level[k]) { level[k] = d; if (HAS.damage) L[k].setDamage(d); else { L[k] = new G.LivingFace(paramsOf(k, { damage: d })); builds++; } }
+        }
+        return L[k].at(t, cue);
+      },
+      composites: () => L.reduce((a, f) => a + (f.composites || 0), 0),
+    };
+  }
+  window.__show = async (how = "idle", faces = 6, seconds = 30, runs = 3) => {
+    let out = null;
+    for (let r = 0; r < runs; r++) {
+      const S = showSet(faces, how), ms = [];
+      for (let n = 0, steps = seconds * 60; n < steps; n++) { const t = n * (1000 / 60), a = now(); for (let k = 0; k < faces; k++) S.at(k, t); ms.push(now() - a); }
+      const mean = ms.reduce((x, y) => x + y, 0) / ms.length;
+      if (!out || mean < out.mean) out = { mean, ms, builds: S.builds(), composites: S.composites() };
+      await new Promise((ok) => requestAnimationFrame(ok));
+    }
+    return out;
+  };
+
+  // ---- the pool: screens of faces taking turns (a list scrolled, a news desk, a results table) ----
+  // `total` faces, `shown` on screen at once, the next `shown` every `turnMs`. Counts the faces built.
+  window.__pool = (total = 20, shown = 4, turnMs = 600, seconds = 30, cap = 16) => {
+    const pool = new G.LivingFacePool(cap), ce = document.createElement.bind(document), P = G.CharacterPortraitGenerator.prototype, gen = P.generateAnimatedPortrait;
+    let canvases = 0, nulls = 0, asks = 0, worst = 0, built = 0; const seen = new Set(); let again = 0;
+    document.createElement = function (tag) { if (String(tag).toLowerCase() === "canvas") canvases++; return ce.apply(document, arguments); };
+    P.generateAnimatedPortrait = function (p) { built++; if (seen.has(p.seed)) again++; seen.add(p.seed); return gen.apply(this, arguments); };
+    for (let n = 0, steps = seconds * 60; n < steps; n++) {
+      const t = n * (1000 / 60), first = Math.floor(t / turnMs) * shown, a = now();
+      for (let k = 0; k < shown; k++) { const i = (first + k) % total, f = pool.face("p" + i, () => paramsOf(i), t); asks++; if (f) f.at(t); else nulls++; }
+      if (pool.tick) pool.tick(t, 1000);
+      worst = Math.max(worst, now() - a);
+    }
+    document.createElement = ce; P.generateAnimatedPortrait = gen;
+    return { asks, nulls, canvases, built, again, worstStep: worst, size: pool.size, stats: pool.stats || null };
+  };
+
+  // ---- a match start: `pilots` people each need a still portrait and a living face ----
+  // now: all in one go, as a host does that asks for them on the first frame. queue: through the kit's warm-up queue,
+  // `budget` ms a frame, in the frame loop.
+  window.__match = async (pilots = 12, how = "now", budget = 4, from = 100) => {
+    const pieces = [], frames = [], t0 = now();
+    if (how === "now" || !HAS.queue) {
+      const a = now();
+      for (let k = 0; k < pilots; k++) { const p = now(); new G.CharacterPortraitGenerator(idOf(from + k).seed).generateCanvas(paramsOf(from + k)); pieces.push(now() - p); const p2 = now(); new G.LivingFace(paramsOf(from + k)).at(0); pieces.push(now() - p2); }
+      frames.push(now() - a);
+      return { how: "now", total: now() - t0, frames, pieces };
+    }
+    const Q = new G.WarmQueue(), made = [];
+    for (let k = 0; k < pilots; k++) {
+      const gen = new G.CharacterPortraitGenerator(idOf(from + k).seed);
+      if (gen.beginCanvas) { const s = gen.beginCanvas(paramsOf(from + k)); Q.add(s.step, () => { made.push(s.canvas); }); }
+      else Q.add(() => { made.push(gen.generateCanvas(paramsOf(from + k))); });
+      const b = G.LivingFace.begin(paramsOf(from + k));
+      Q.add(b.step, () => { b.face.at(0); made.push(b.face); });
+    }
+    while (Q.size) { await new Promise((ok) => requestAnimationFrame(ok)); const a = now(); Q.tick(budget); frames.push(now() - a); }
+    return { how: "queue", total: now() - t0, frames, pieces: [Q.stats.worstPieceMs], ran: Q.stats.pieces, made: made.length };
+  };
+
+  // ---- the look in this browser (picture mode): fingerprints to compare between two builds of the bundle ----
+  // kept: one face a person, every frame shown, the damage set on it. fresh: a face built for each frame looked at.
+  window.__picture = () => {
+    const fnv = (h, d) => { for (let i = 0; i < d.length; i++) { h ^= d[i]; h = Math.imul(h, 0x01000193); } return h; };
+    const px = (cv) => cv.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, cv.width, cv.height).data;
+    const out = {}, hex = (h) => (h >>> 0).toString(16).padStart(8, "0");
+    let h = 0x811c9dc5;
+    for (let i = 0; i < 96; i++) h = fnv(h, px(new G.CharacterPortraitGenerator(idOf(i).seed).generateCanvas(paramsOf(i, { damage: i % 4 }))));
+    out.stills = hex(h); h = 0x811c9dc5;
+    for (let i = 0; i < 32; i++) { const P = new G.CharacterPortraitGenerator(idOf(i).seed).generateAnimatedPortrait(paramsOf(i, { damage: i % 4 })); for (const l of P.layers) h = fnv(h, px(l.canvas)); h = fnv(h, px(P.compositeCanvas)); }
+    out.layers = hex(h);
+    const cues = { rest: () => ({}), talk: (k, t) => cueOf("talk", k, t), fight: (k, t) => ({ dmg: dmgAt(k, t), hitAt: Math.floor((t + k * 130) / 700) * 700 - k * 130 }), faces: (k, t) => [{ wink: true }, { look: { x: 1, y: 0 } }, { look: { x: -0.4, y: 1 } }, { shut: true }, { brows: "raised", mouth: "smile" }, { open: 0.6 }][(Math.floor(t / 400) + k) % 6] };
+    for (const name of Object.keys(cues)) for (const how of ["kept", "fresh"]) {
+      h = 0x811c9dc5;
+      for (let k = 0; k < 4; k++) {
+        const i = 40 + k * 3, opts = { bare: k === 3 }; let L = how === "kept" ? new G.LivingFace(paramsOf(i), opts) : null, level = 0;
+        for (let n = 0; n < 600; n++) {
+          const t = n * (1000 / 60), d = name === "fight" ? dmgAt(k, t) : 0;
+          if (how === "fresh") { if (n % 10 === 0) h = fnv(h, px(new G.LivingFace(paramsOf(i, { damage: d }), opts).at(t, cues[name](k, t)))); continue; }
+          if (d !== level) { level = d; if (HAS.damage) L.setDamage(d); else L = new G.LivingFace(paramsOf(i, { damage: d }), opts); }
+          const cv = L.at(t, cues[name](k, t));
+          if (n % 10 === 0) h = fnv(h, px(cv));
+        }
+      }
+      out[name + " " + how] = hex(h);
+    }
+    if (HAS.doll) {
+      const cv = document.createElement("canvas"); cv.width = 240; cv.height = 160; const x = cv.getContext("2d", { willReadFrequently: true }); x.imageSmoothingEnabled = false;
+      const hurt = G.Doll.fresh(); for (const c of [G.Doll.cellAt(1, 13), G.Doll.cellAt(1, 14), G.Doll.cellAt(1, 15), G.Doll.cellAt(0, 7)]) hurt[c] = 0;
+      for (const how of HAS.sprites ? ["fresh", "kept"] : ["fresh"]) {
+        const kept = how === "kept" ? new G.Doll.DollSprites() : null; h = 0x811c9dc5;
+        for (let i = 0; i < 12; i++) for (let pass = 0; pass < (kept ? 3 : 1); pass++) { // a kept picture is made on the second sighting and used on the third
+          x.clearRect(0, 0, 240, 160);
+          ["front", "back", "left", "right"].forEach((facing, f) => { for (let n = 0; n < 6; n++) {
+            const pose = G.Doll.dollPoseAt(i + 1, 300 + n * 517, { facing, moving: n % 2 === 0, dirX: 1, walked: n * 3.5 + i, hitAt: n === 3 ? 300 + n * 517 - 20 : null }), cells = i % 3 === 1 ? hurt : null, s = 1 + (n % 2), opt = { down: n === 4, crawl: n === 5, phase: i };
+            if (kept) { kept.draw(x, cells, lookOf(i), pose, n * 40, f * 40, s); kept.drawCrowd(x, lookOf(i), pose, n * 40 + 20, f * 40, s, opt); }
+            else { G.Doll.drawDoll(x, cells, lookOf(i), pose, n * 40, f * 40, s); G.Doll.drawCrowd(x, lookOf(i), pose, n * 40 + 20, f * 40, s, opt); }
+          } });
+          if (pass === (kept ? 2 : 0)) h = fnv(h, px(cv));
+        }
+        out["dolls " + how] = hex(h);
+        if (kept && !kept.stats.hits && G.setAvatarPerf().cache) out["dolls " + how] += " (no kept picture was used)";
+      }
+    }
+    return out;
+  };
+
+  // ---- the frame loop (frame and alloc modes): a scene on the screen ----
+  const Lb = (window.__lab = { on: false, work: [], draw: [], gap: [], long: [], n: 0, ready: false, scn, note: "", builds: 0 });
+  const SCN = {
+    // n living faces on a HUD, each drawn 3 times its size
+    faces: { n: 6, how: "idle" },
+    talk: { n: 6, how: "talk" },
+    fight: { n: 6, how: "fight" },
+    // a match starts 60 frames in: 12 pilots asked of the pool on that frame (pool.face builds what it has not got)
+    start: { n: 12, start: true },
+    // a crowd of dolls walking
+    crowd: { n: 60, doll: true },
+    none: { n: 0 },
+  };
+  const S = SCN[scn] || SCN.faces, count = N || S.n;
+  let set = null, pool = null, startAt = -1;
+  const SIZE = Math.max(64, Math.floor(Math.min(view.width / Math.min(count || 1, 6), view.height / Math.ceil((count || 1) / 6)) / 64) * 64);
+  if (S.start) { pool = new G.LivingFacePool(16); if (q.get("warm") && pool.warm) pool.hold = true; }
+  else if (!S.doll && count) set = showSet(count, S.how);
+  const ro = q.get("readout") ? document.body.appendChild(Object.assign(document.createElement("div"), { id: "readout" })) : null;
+  const recent = []; let last = 0, roT = 0;
+  function frame(t) {
+    if (Lb.on && last) Lb.gap.push(t - last);
+    last = t;
+    const a = now(); let b = a;
+    if (S.doll) {
+      vx.fillStyle = "#10131a"; vx.fillRect(0, 0, view.width, view.height);
+      const cols = 20, sc = Math.max(2, Math.floor(view.width / (cols * 12)));
+      for (let k = 0; k < count; k++) drawDollAt(vx, k, t, (k % cols) * 12 * sc, Math.floor(k / cols) * 22 * sc + 10, sc);
+      b = now();
+    } else if (S.start) {
+      if (startAt < 0 && Lb.n >= 60) { startAt = t; if (pool.warm) for (let k = 0; k < count; k++) if (q.get("warm")) pool.warm("p" + k, () => paramsOf(200 + k)); }
+      const got = [];
+      if (startAt >= 0) for (let k = 0; k < count; k++) { const f = pool.face("p" + k, () => paramsOf(200 + k), t); got.push(f ? f.at(t) : null); }
+      if (startAt >= 0 && pool.tick) pool.tick(t, +(q.get("budget") || 4));
+      b = now();
+      for (let k = 0; k < got.length; k++) if (got[k]) vx.drawImage(got[k], (k % 6) * SIZE, Math.floor(k / 6) * SIZE, SIZE, SIZE);
+    } else if (set) {
+      const got = []; for (let k = 0; k < count; k++) got.push(set.at(k, t));
+      b = now();
+      for (let k = 0; k < count; k++) vx.drawImage(got[k], (k % 6) * SIZE, Math.floor(k / 6) * SIZE, SIZE, SIZE);
+    }
+    const e = now();
+    Lb.n++;
+    if (Lb.on) { Lb.work.push(b - a); Lb.draw.push(e - b); if (e - a > 33) Lb.long.push([Lb.n, +(b - a).toFixed(1), +(e - b).toFixed(1)]); }
+    if (ro) { recent.push(b - a); if (recent.length > 120) recent.shift(); if (t - roT > 500) { roT = t; const s = recent.slice().sort((x, y) => x - y), st = G.avatarStats; ro.textContent = scn + " x" + count + "  kit ms p50 " + s[s.length >> 1].toFixed(2) + " p95 " + s[Math.floor(s.length * 0.95)].toFixed(2) + (st ? "\n" + JSON.stringify(st) : ""); } }
+    requestAnimationFrame(frame);
+  }
+  window.__state = () => ({ builds: set ? set.builds() : pool && pool.stats ? pool.stats.built : null, composites: set ? set.composites() : null, stats: G.avatarStats ? JSON.parse(JSON.stringify(G.avatarStats)) : null, has: HAS, size: SIZE });
+  if (q.get("bench")) {
+    // a headless browser can take half a second over its very first canvas: get that out of the way, it is not the kit's
+    const c0 = document.createElement("canvas"); c0.width = c0.height = 64; const x0 = c0.getContext("2d", { willReadFrequently: true });
+    x0.putImageData(x0.createImageData(64, 64), 0, 0); vx.drawImage(c0, 0, 0);
+    setTimeout(() => requestAnimationFrame(() => { Lb.ready = true; }), 400);
+    return;
+  }
+  // the start (load mode): the first portrait and the first living face of the page, then the first frame
+  if (count && !S.doll) {
+    let a = now(); new G.CharacterPortraitGenerator(idOf(0).seed).generateCanvas(paramsOf(0)); T.portrait = now() - a;
+    a = now(); const f = new G.LivingFace(paramsOf(0)); vx.drawImage(f.at(0), 0, 0, SIZE, SIZE); T.living = now() - a;
+  }
+  requestAnimationFrame((t) => { T.firstAt = now(); Lb.ready = true; frame(t); });
+})();
+</script>
