@@ -164,7 +164,10 @@ export function attributeChoices(config: AvatarConfig = active): AttributeChoice
     backgrounds: asOptions([
       ...Object.keys(config.scenes), ...config.civilian.backgrounds, ...jobs.flatMap((j) => j.backgrounds),
       ...BUILTIN_BACKGROUNDS,
-    ]),
+    ]).map((o) => {
+      const label = config.sceneLabels && Object.prototype.hasOwnProperty.call(config.sceneLabels, o.value) ? config.sceneLabels[o.value] : undefined;
+      return label ? { value: o.value, label } : o;
+    }),
     genders: asOptions(Object.keys(config.genders)),
     skinTones: withLabels(config.options.skin, Object.keys(config.skinTones)),
     hairStyles: asOptions([...Object.values(config.hairStyles).flat(), ...Object.values(config.hairStylesExtra ?? {}).flat()]),

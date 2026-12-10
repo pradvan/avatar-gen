@@ -292,3 +292,24 @@ describe('studio sub-tab address', () => {
     expect(rowOf(s.toHash('background'))).toBeUndefined();
   });
 });
+
+describe('the scenes of the shared list in the studio', () => {
+  const NEW = ['cockpit1', 'cockpit6', 'cockpit4', 'cockpit5', 'dust', 'frost', 'hangarbay', 'freeport'];
+
+  it('are on the scene picker, under their names, and are picked, never rolled', () => {
+    setAvatarConfig(SPACE_CONFIG);
+    const s = new Studio(SPACE_CONFIG, 1, rng(5));
+    const tiles = Object.fromEntries(s.field('background').values.map((o) => [o.value, o.label]));
+    for (const scene of NEW) expect(tiles[scene], scene).toBeTruthy();
+    expect(tiles.cockpit4).toBe('FF-37 cockpit');
+    expect(tiles.hangarbay).toBe('Hangar Bay');
+    // a roll of the scene lands on what a seed can roll
+    for (let i = 0; i < 60; i++) { s.rollOnly([s.field('background')]); expect(NEW).not.toContain(s.showing(s.field('background'))); }
+    // a pick is drawn, and comes back from the address
+    s.pick('background', 'frost');
+    expect(s.paramsOf().backgroundType).toBe('frost');
+    const b = new Studio(SPACE_CONFIG, 2);
+    b.loadHash(s.toHash('background'));
+    expect(b.paramsOf().backgroundType).toBe('frost');
+  });
+});

@@ -15,8 +15,14 @@ import { getAvatarConfig } from '../../config/active';
 import { SPACE_CONFIG } from '../../config/space';
 import { fill, paintBlur, paintGradient } from './scenes';
 
-/** The space scene names (SPACE_CONFIG); the active list is Object.keys(getAvatarConfig().scenes). */
-export const SCENE_BACKGROUNDS: BackgroundType[] = Object.keys(SPACE_CONFIG.scenes) as BackgroundType[];
+/**
+ * The space scenes a seed can roll (SPACE_CONFIG): the ones in a job's or the civilian `backgrounds`. The scenes
+ * picked only by name are in UNIVERSE_SCENES; the active list of all is Object.keys(getAvatarConfig().scenes).
+ */
+export const SCENE_BACKGROUNDS: BackgroundType[] = (() => {
+  const rolled = new Set([...SPACE_CONFIG.civilian.backgrounds, ...Object.values(SPACE_CONFIG.jobs).flatMap((j) => j.backgrounds)]);
+  return Object.keys(SPACE_CONFIG.scenes).filter((s) => rolled.has(s)) as BackgroundType[];
+})();
 
 /** Seed-stable scene pick used when no backgroundType is passed. */
 export function defaultBackgroundFor(seed: number, job?: string): BackgroundType {

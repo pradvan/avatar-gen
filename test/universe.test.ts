@@ -46,7 +46,7 @@ describe('the copy of the list', () => {
       expect(entry.SHIP_TYPES).toBe(U.SHIP_TYPES);
       expect(entry.SHIP_IDS).toBe(U.SHIP_IDS);
       expect(entry.PLACES).toBe(U.PLACES);
-      for (const fn of ['factionId', 'factionOf', 'shipOf', 'placesOf', 'decksIn', 'whereIs', 'regionOf', 'upper'] as const) {
+      for (const fn of ['factionId', 'factionOf', 'shipOf', 'placesOf', 'decksIn', 'whereIs', 'regionOf', 'upper', 'sceneFor'] as const) {
         expect(typeof entry[fn], fn).toBe('function');
       }
       expect(entry.factionId('merc')).toBe('independent');
@@ -63,6 +63,7 @@ describe('the copy of the list', () => {
       expect(B.UNIVERSE_VERSION, file).toBe(U.VERSION);
       expect(B.UNIVERSE, file).toEqual(U.UNIVERSE);
       expect(B.shipOf('PG-27').id, file).toBe('cockpit5');
+      expect(B.sceneFor({ place: 'dustworks' }), file).toBe('dust');
     }
   });
 });
@@ -106,7 +107,7 @@ describe('factions', () => {
         expect(a.factionArchetype).toBe(alias);
         expect({ ...a, factionArchetype: id }).toEqual(b);
         expect(a.clothingColor).toBe('faction_independent');
-        for (const backgroundType of [undefined, 'station', 'gradient']) {
+        for (const backgroundType of [undefined, 'station', 'gradient', 'freeport']) {
           expect(portrait(seed, { ...o, factionArchetype: alias }, { backgroundType }), `${alias} ${seed} ${backgroundType}`).toBe(portrait(seed, { ...o, factionArchetype: id }, { backgroundType }));
         }
         const g = new K.AvatarWalkerGenerator();

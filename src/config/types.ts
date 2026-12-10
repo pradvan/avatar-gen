@@ -145,6 +145,8 @@ export interface AvatarConfig {
    * 'gradient', 'solid', 'blur', 'none'. An unknown name draws 'blur'.
    */
   scenes: Record<string, ScenePainter>;
+  /** Display names for scenes, by scene name; a scene left out shows its own name, a name with no scene is ignored. */
+  sceneLabels?: Record<string, string>;
   /** Colorways an editor offers, with display names. */
   colorways: Option[];
   /** Palettes this config adds to (or replaces in) the bundled color-palettes.json, by key. */

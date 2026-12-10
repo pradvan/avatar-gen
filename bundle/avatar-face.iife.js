@@ -2119,7 +2119,7 @@ var AvatarGen = (function(exports) {
 		}
 	};
 	// src/portrait/layers/scenes.ts
-	var S$1 = 64;
+	var S$2 = 64;
 	function hash2(x, y, seed) {
 		let n = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ seed;
 		n = Math.imul(n ^ n >>> 13, 1274126177);
@@ -2130,11 +2130,11 @@ var AvatarGen = (function(exports) {
 		return `#${c(r)}${c(g)}${c(b)}`;
 	}
 	function fill(buf, color) {
-		buf.fillRect(0, 0, S$1, S$1, color);
+		buf.fillRect(0, 0, S$2, S$2, color);
 	}
 	function stars(buf, seed, count, tone = 200) {
 		for (let i = 0; i < count; i++) {
-			const x = Math.floor(hash2(i, 1, seed) * S$1);
+			const x = Math.floor(hash2(i, 1, seed) * S$2);
 			const y = Math.floor(hash2(i, 2, seed) * 40);
 			const v = tone + Math.floor(hash2(i, 3, seed) * 55);
 			buf.setPixel(x, y, hex(v, v, v + 8));
@@ -2144,7 +2144,7 @@ var AvatarGen = (function(exports) {
 	function vignette(buf, strength = .35) {
 		const cx = 32;
 		const cy = 28;
-		for (let y = 0; y < S$1; y++) for (let x = 0; x < S$1; x++) {
+		for (let y = 0; y < S$2; y++) for (let x = 0; x < S$2; x++) {
 			const dx = (x - cx) / 36;
 			const dy = (y - cy) / 40;
 			const d = Math.sqrt(dx * dx + dy * dy);
@@ -2160,13 +2160,13 @@ var AvatarGen = (function(exports) {
 			bg = parseInt(baseColor.slice(3, 5), 16);
 			bb = parseInt(baseColor.slice(5, 7), 16);
 		}
-		for (let y = 0; y < S$1; y++) {
-			const t = y / S$1;
-			buf.fillRect(0, y, S$1, 1, hex(Math.floor(br * .55 + t * br * .55), Math.floor(bg * .55 + t * bg * .55), Math.floor(bb * .55 + t * bb * .55)));
+		for (let y = 0; y < S$2; y++) {
+			const t = y / S$2;
+			buf.fillRect(0, y, S$2, 1, hex(Math.floor(br * .55 + t * br * .55), Math.floor(bg * .55 + t * bg * .55), Math.floor(bb * .55 + t * bb * .55)));
 		}
 	}
 	function paintBlur(buf, seed) {
-		for (let y = 0; y < S$1; y++) for (let x = 0; x < S$1; x++) {
+		for (let y = 0; y < S$2; y++) for (let x = 0; x < S$2; x++) {
 			const n1 = hash2(Math.floor(x * .18), Math.floor(y * .18), seed);
 			const n2 = hash2(Math.floor(x * .08 + 9), Math.floor(y * .08 + 4), seed + 17);
 			const v = n1 * .55 + n2 * .45;
@@ -2176,7 +2176,7 @@ var AvatarGen = (function(exports) {
 		const rng = new SeededRNG(seed ^ 20973 || 1);
 		const n = 3 + rng.int(0, 2);
 		for (let i = 0; i < n; i++) {
-			const bx = rng.int(0, S$1);
+			const bx = rng.int(0, S$2);
 			const by = rng.int(0, 22);
 			const rad = 3 + rng.int(0, 5);
 			for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) {
@@ -2190,7 +2190,7 @@ var AvatarGen = (function(exports) {
 	function paintNebula(buf, seed) {
 		fill(buf, "#080614");
 		stars(buf, seed, 46, 190);
-		for (let y = 0; y < 42; y++) for (let x = 0; x < S$1; x++) {
+		for (let y = 0; y < 42; y++) for (let x = 0; x < S$2; x++) {
 			const n = hash2(Math.floor(x * .12), Math.floor(y * .1), seed + 3);
 			const n2 = hash2(Math.floor(x * .05 + 4), Math.floor(y * .07), seed + 9);
 			const w = n * .65 + n2 * .35;
@@ -2204,8 +2204,8 @@ var AvatarGen = (function(exports) {
 	}
 	function paintHangar(buf, seed) {
 		fill(buf, "#12161c");
-		buf.fillRect(0, 0, S$1, 10, "#1a2028");
-		buf.fillRect(0, 10, S$1, 1, "#2a323c");
+		buf.fillRect(0, 0, S$2, 10, "#1a2028");
+		buf.fillRect(0, 10, S$2, 1, "#2a323c");
 		for (let i = 0; i < 4; i++) {
 			const x = 4 + i * 16;
 			buf.fillRect(x, 2, 10, 2, "#d8c878");
@@ -2225,17 +2225,17 @@ var AvatarGen = (function(exports) {
 		buf.fillRect(4, 16, 8, 3, "#0c1014");
 		buf.fillRect(8, 14, 4, 3, "#181e26");
 		if (hash2(3, 7, seed) > .4) buf.setPixel(10, 15, "#80c8e0");
-		buf.fillRect(0, 58, S$1, 6, "#181c22");
-		buf.fillRect(0, 58, S$1, 1, "#3a4450");
+		buf.fillRect(0, 58, S$2, 6, "#181c22");
+		buf.fillRect(0, 58, S$2, 1, "#3a4450");
 		vignette(buf, .32);
 	}
 	function paintCockpit(buf, seed) {
 		fill(buf, "#05080e");
 		stars(buf, seed + 2, 40, 200);
-		buf.fillRect(0, 0, S$1, 5, "#1c222c");
+		buf.fillRect(0, 0, S$2, 5, "#1c222c");
 		buf.fillRect(0, 0, 5, 40, "#1c222c");
 		buf.fillRect(59, 0, 5, 40, "#1c222c");
-		buf.fillRect(0, 4, S$1, 1, "#3a4454");
+		buf.fillRect(0, 4, S$2, 1, "#3a4454");
 		buf.fillRect(4, 0, 1, 40, "#3a4454");
 		buf.fillRect(59, 0, 1, 40, "#3a4454");
 		buf.fillRect(30, 5, 2, 18, "#1c222c");
@@ -2243,8 +2243,8 @@ var AvatarGen = (function(exports) {
 		for (let i = 0; i < 5; i++) buf.fillRect(8 + i * 11, 8, 3, 1, "#40c8a0", .45);
 		buf.fillRect(7, 20, 1, 8, "#40c8a0", .35);
 		buf.fillRect(56, 20, 1, 8, "#40c8a0", .35);
-		buf.fillRect(0, 38, S$1, 4, "#141820");
-		buf.fillRect(0, 38, S$1, 1, "#3a90b0");
+		buf.fillRect(0, 38, S$2, 4, "#141820");
+		buf.fillRect(0, 38, S$2, 1, "#3a90b0");
 		for (let i = 0; i < 6; i++) {
 			const x = 6 + i * 10;
 			buf.fillRect(x, 40, 4, 2, hash2(i, 1, seed) > .5 ? "#38c070" : "#c04040");
@@ -2253,8 +2253,8 @@ var AvatarGen = (function(exports) {
 	}
 	function paintCantina(buf, seed) {
 		fill(buf, "#1a1210");
-		buf.fillRect(0, 0, S$1, 36, "#2a1a14");
-		for (let y = 4; y < 34; y += 6) buf.fillRect(0, y, S$1, 1, "#3a241c");
+		buf.fillRect(0, 0, S$2, 36, "#2a1a14");
+		for (let y = 4; y < 34; y += 6) buf.fillRect(0, y, S$2, 1, "#3a241c");
 		buf.fillRect(0, 14, 14, 2, "#4a3024");
 		buf.fillRect(50, 14, 14, 2, "#4a3024");
 		const bottle = (x, h, c) => {
@@ -2276,8 +2276,8 @@ var AvatarGen = (function(exports) {
 	}
 	function paintStation(buf, seed) {
 		fill(buf, "#141820");
-		buf.fillRect(0, 0, S$1, 8, "#1c222c");
-		for (let x = 6; x < S$1; x += 14) {
+		buf.fillRect(0, 0, S$2, 8, "#1c222c");
+		for (let x = 6; x < S$2; x += 14) {
 			buf.fillRect(x, 1, 8, 2, "#d0d8e0", .55);
 			buf.fillRect(x + 1, 3, 6, 5, "#d0d8e0", .08);
 		}
@@ -2293,14 +2293,14 @@ var AvatarGen = (function(exports) {
 		buf.fillRect(51, 12, 6, 10, "#1a222c");
 		buf.fillRect(8, 14, 4, 2, hash2(1, 1, seed) > .5 ? "#40a0c8" : "#38c070", .5);
 		buf.fillRect(52, 14, 4, 2, "#40a0c8", .35);
-		buf.fillRect(0, 56, S$1, 2, "#c8a040", .35);
+		buf.fillRect(0, 56, S$2, 2, "#c8a040", .35);
 		vignette(buf, .3);
 	}
 	function paintEngine(buf, seed) {
 		fill(buf, "#140c0a");
 		for (let y = 0; y < 40; y++) {
 			const t = y / 40;
-			buf.fillRect(0, y, S$1, 1, hex(Math.floor(40 + t * 40), Math.floor(12 + t * 8), Math.floor(8)), .55);
+			buf.fillRect(0, y, S$2, 1, hex(Math.floor(40 + t * 40), Math.floor(12 + t * 8), Math.floor(8)), .55);
 		}
 		for (const x of [
 			2,
@@ -2312,7 +2312,7 @@ var AvatarGen = (function(exports) {
 			buf.fillRect(x, 10, 2, 2, "#6a6058");
 			buf.fillRect(x, 24, 2, 2, "#6a6058");
 		}
-		for (let x = 0; x < S$1; x += 6) {
+		for (let x = 0; x < S$2; x += 6) {
 			buf.fillRect(x, 8, 3, 3, "#c8a020");
 			buf.fillRect(x + 3, 8, 3, 3, "#1a1208");
 		}
@@ -2325,24 +2325,24 @@ var AvatarGen = (function(exports) {
 		const dusk = hash2(0, 0, seed) > .5;
 		for (let y = 0; y < 30; y++) {
 			const t = y / 30;
-			buf.fillRect(0, y, S$1, 1, dusk ? hex(Math.floor(40 + t * 50), Math.floor(20 + t * 16), Math.floor(50 + t * 10)) : hex(Math.floor(30 + t * 20), Math.floor(50 + t * 40), Math.floor(90 - t * 20)));
+			buf.fillRect(0, y, S$2, 1, dusk ? hex(Math.floor(40 + t * 50), Math.floor(20 + t * 16), Math.floor(50 + t * 10)) : hex(Math.floor(30 + t * 20), Math.floor(50 + t * 40), Math.floor(90 - t * 20)));
 		}
 		stars(buf, seed, dusk ? 22 : 8, 210);
-		for (let x = 0; x < S$1; x++) {
+		for (let x = 0; x < S$2; x++) {
 			const h = 4 + Math.floor(hash2(Math.floor(x / 5), 2, seed) * 8);
 			buf.fillRect(x, 30 - h, 1, h, dusk ? "#2a1820" : "#204030");
 		}
-		buf.fillRect(0, 30, S$1, 34, dusk ? "#241810" : "#2a3820");
-		buf.fillRect(0, 30, S$1, 1, dusk ? "#6a4030" : "#508060");
+		buf.fillRect(0, 30, S$2, 34, dusk ? "#241810" : "#2a3820");
+		buf.fillRect(0, 30, S$2, 1, dusk ? "#6a4030" : "#508060");
 		vignette(buf, .28);
 	}
 	function paintBridge(buf, seed) {
 		fill(buf, "#060a12");
 		stars(buf, seed, 50, 210);
-		buf.fillRect(0, 0, S$1, 4, "#243040");
+		buf.fillRect(0, 0, S$2, 4, "#243040");
 		buf.fillRect(0, 0, 4, 36, "#243040");
 		buf.fillRect(60, 0, 4, 36, "#243040");
-		buf.fillRect(0, 3, S$1, 1, "#4a6070");
+		buf.fillRect(0, 3, S$2, 1, "#4a6070");
 		const px0 = 44;
 		const py0 = 14;
 		for (let dy = -7; dy <= 7; dy++) for (let dx = -7; dx <= 7; dx++) {
@@ -2351,14 +2351,14 @@ var AvatarGen = (function(exports) {
 			buf.setPixel(px0 + dx, py0 + dy, "#3a6088");
 			if (dx > 2) buf.setPixel(px0 + dx, py0 + dy, "#68a0c8");
 		}
-		buf.fillRect(0, 36, S$1, 6, "#1a222c");
-		buf.fillRect(0, 36, S$1, 1, "#50b0d0");
+		buf.fillRect(0, 36, S$2, 6, "#1a222c");
+		buf.fillRect(0, 36, S$2, 1, "#50b0d0");
 		for (let i = 0; i < 8; i++) buf.fillRect(4 + i * 7, 38, 3, 2, hash2(i, 8, seed) > .45 ? "#40d080" : "#206040");
 		vignette(buf, .22);
 	}
 	function paintCargo(buf, seed) {
 		fill(buf, "#16140e");
-		buf.fillRect(0, 0, S$1, 8, "#201c14");
+		buf.fillRect(0, 0, S$2, 8, "#201c14");
 		buf.fillRect(26, 1, 12, 2, "#e8d080");
 		buf.fillRect(28, 3, 8, 8, "#e8d080", .1);
 		const crate = (x, y, w, h) => {
@@ -2373,13 +2373,13 @@ var AvatarGen = (function(exports) {
 		crate(54, 10, 10, 8);
 		if (hash2(1, 9, seed) > .4) buf.fillRect(3, 14, 4, 2, "#c04040");
 		if (hash2(2, 9, seed) > .4) buf.fillRect(56, 12, 4, 2, "#c8a020");
-		buf.fillRect(0, 56, S$1, 8, "#1c1810");
+		buf.fillRect(0, 56, S$2, 8, "#1c1810");
 		vignette(buf, .34);
 	}
 	function paintNightcity(buf, seed) {
 		for (let y = 0; y < 28; y++) {
 			const t = y / 28;
-			buf.fillRect(0, y, S$1, 1, hex(Math.floor(18 + t * 30), Math.floor(10 + t * 12), Math.floor(40 + t * 20)));
+			buf.fillRect(0, y, S$2, 1, hex(Math.floor(18 + t * 30), Math.floor(10 + t * 12), Math.floor(40 + t * 20)));
 		}
 		stars(buf, seed, 16, 200);
 		const tower = (x, top, w) => {
@@ -2390,8 +2390,1259 @@ var AvatarGen = (function(exports) {
 		tower(7, 16, 6);
 		tower(51, 14, 6);
 		tower(56, 8, 8);
-		buf.fillRect(0, 27, S$1, 2, "#c86040", .25);
-		buf.fillRect(0, 29, S$1, 35, "#0a0c12");
+		buf.fillRect(0, 27, S$2, 2, "#c86040", .25);
+		buf.fillRect(0, 29, S$2, 35, "#0a0c12");
+		vignette(buf, .3);
+	}
+	// src/universe/universe.mjs
+	/** Bumped by one on every change to this file's data. A copy says which it is. */
+	var VERSION = 1;
+	/**
+	* The six factions. colour: the one colour a side is known by everywhere (flags, names, standings). emblem: its sign in
+	* words. mark: the shape it wears on the chest. home: its home station. family, glass, door: how it builds its ships
+	* (rounded or straight hulls, the canopy's cut, how the airlock opens).
+	*/
+	var FACTIONS = {
+		settlers: {
+			name: "Settlers",
+			short: "SET",
+			colour: "#6ecf7a",
+			emblem: "shield and sprout",
+			mark: "leaf",
+			motto: "WE CAME TO BUILD. WE STAY TO KEEP IT.",
+			home: "Settlers Home",
+			family: "round",
+			glass: "bubble",
+			door: "plug"
+		},
+		corp: {
+			name: "Corp",
+			short: "CORP",
+			colour: "#3d8fd4",
+			emblem: "hexagon and chevrons",
+			mark: "rank",
+			motto: "EVERY SECTOR IS AN ASSET.",
+			home: "Corp Home",
+			family: "straight",
+			glass: "raked",
+			door: "blast"
+		},
+		pirates: {
+			name: "Pirates",
+			short: "PIR",
+			colour: "#c83a48",
+			emblem: "triangle and skull",
+			mark: "sash",
+			motto: "TAKE WHAT FLIES. BURN WHAT DOES NOT.",
+			home: "Pirates Home",
+			family: "round",
+			glass: "bands",
+			door: "iris"
+		},
+		cult: {
+			name: "Cult",
+			short: "CULT",
+			colour: "#8a4ec8",
+			emblem: "triangle and eye",
+			mark: "medallion",
+			motto: "THE GATE WATCHES. WE ANSWER.",
+			home: "Cult Home",
+			family: "round",
+			glass: "slit",
+			door: "iris"
+		},
+		nomads: {
+			name: "Nomads",
+			short: "NOM",
+			colour: "#d4893a",
+			emblem: "diamond and compass star",
+			mark: "wrap",
+			motto: "NO HOME BUT THE WAY.",
+			home: "Nomads Home",
+			family: "straight",
+			glass: "bomber",
+			door: "blast"
+		},
+		independent: {
+			name: "Mercenaries",
+			short: "MERC",
+			colour: "#7a8490",
+			emblem: "square and crossed blades",
+			mark: "patch",
+			motto: "FREEPORT IS OURS. THE REST IS PAY.",
+			home: "Freeport",
+			family: "straight",
+			glass: "plain",
+			door: "double"
+		}
+	};
+	/** Other ids the sixth faction goes by. Resolve any id through factionId(). */
+	var FACTION_ALIAS = {
+		merc: "independent",
+		mercenaries: "independent"
+	};
+	/** Paint a ship wears over a faction's lines without being a faction of its own. The police fly Corp hulls. */
+	var LIVERIES = { police: {
+		name: "Police",
+		short: "POL",
+		colour: "#1e5aff",
+		base: "corp"
+	} };
+	/** What a ship is for. The word is what a register prints. */
+	var ROLES = {
+		trade: "Merchant",
+		war: "Warship",
+		law: "Patrol"
+	};
+	/** The cuts of cockpit glass, the ways an airlock opens, the two families of hull lines, the four cockpit trims. */
+	var GLASS$1 = [
+		"bubble",
+		"raked",
+		"plain",
+		"bands",
+		"slit",
+		"bomber"
+	];
+	var DOORS = [
+		"plug",
+		"blast",
+		"iris",
+		"double"
+	];
+	var FAMILIES = ["round", "straight"];
+	var TRIMS$1 = [
+		"civilian",
+		"utility",
+		"military",
+		"luxury"
+	];
+	/** The rooms a ship is made of, and what a panel calls each. crewed: it needs a crew, and so air, to work. */
+	var ROOMS = {
+		bridge: {
+			name: "Bridge",
+			label: "BRIDGE",
+			crewed: true
+		},
+		reactor: {
+			name: "Reactor",
+			label: "REACTOR",
+			crewed: false
+		},
+		engine: {
+			name: "Engine",
+			label: "ENGINE",
+			crewed: false
+		},
+		weapons: {
+			name: "Weapons",
+			label: "GUNS",
+			crewed: true
+		},
+		fuel: {
+			name: "Fuel",
+			label: "FUEL",
+			crewed: false
+		},
+		cargo: {
+			name: "Cargo",
+			label: "CARGO",
+			crewed: false
+		},
+		crew: {
+			name: "Crew",
+			label: "CREW",
+			crewed: true
+		}
+	};
+	/**
+	* The four cockpit ships: each cockpit is one ship with one hull. name: her designation (the type's letters and her
+	* length in metres). type: the designation spelled out. trim: her cockpit's fit. hull: her hull's id in ship-gen. len:
+	* metres. family, glass, door: as a faction's. ink: the colour of her instruments. maker: whose lines she has.
+	* field: who flies her. In the order a ship picker shows them.
+	*/
+	var COCKPITS = {
+		cockpit1: {
+			name: "PC-17",
+			type: "Patrol Craft",
+			trim: "civilian",
+			hull: "civix",
+			len: 17.7,
+			family: "round",
+			glass: "bubble",
+			door: "plug",
+			ink: "#ffb030",
+			role: "war",
+			maker: "settlers",
+			field: ["settlers", "independent"]
+		},
+		cockpit6: {
+			name: "DE-32",
+			type: "Destroyer Escort",
+			trim: "utility",
+			hull: "takoma",
+			len: 32.3,
+			family: "straight",
+			glass: "bomber",
+			door: "blast",
+			ink: "#3cdc64",
+			role: "war",
+			maker: "nomads",
+			field: ["nomads", "settlers"]
+		},
+		cockpit4: {
+			name: "FF-37",
+			type: "Frigate",
+			trim: "military",
+			hull: "silvrado",
+			len: 37.4,
+			family: "round",
+			glass: "bands",
+			door: "iris",
+			ink: "#ff5040",
+			role: "war",
+			maker: "pirates",
+			field: ["pirates", "cult"]
+		},
+		cockpit5: {
+			name: "PG-27",
+			type: "Patrol Gunboat",
+			trim: "luxury",
+			hull: "aurum",
+			len: 27.4,
+			family: "straight",
+			glass: "raked",
+			door: "double",
+			ink: "#ffd890",
+			role: "war",
+			maker: "corp",
+			field: ["corp", "independent"]
+		}
+	};
+	/**
+	* The ship types, smallest first. len: metres. role: a key of ROLES. maker: who builds her (the paint and lines she
+	* wears unless someone else flies her). field: who flies her, the maker first. livery: paint she always wears.
+	*/
+	var SHIP_TYPES = {
+		shuttle: {
+			name: "Shuttle",
+			len: 8,
+			role: "trade",
+			maker: "settlers",
+			field: ["settlers", "independent"]
+		},
+		courier: {
+			name: "Courier",
+			len: 10,
+			role: "trade",
+			maker: "nomads",
+			field: ["nomads", "independent"]
+		},
+		tug: {
+			name: "Tug",
+			len: 13,
+			role: "trade",
+			maker: "pirates",
+			field: ["pirates", "nomads"]
+		},
+		fighter: {
+			name: "Fighter",
+			len: 15,
+			role: "war",
+			maker: "pirates",
+			field: [
+				"pirates",
+				"cult",
+				"corp"
+			]
+		},
+		cutter: {
+			name: "Cutter",
+			len: 15,
+			role: "law",
+			maker: "corp",
+			field: ["corp"],
+			livery: "police"
+		},
+		interceptor: {
+			name: "Interceptor",
+			len: 19,
+			role: "law",
+			maker: "corp",
+			field: ["corp"],
+			livery: "police"
+		},
+		hauler: {
+			name: "Hauler",
+			len: 20,
+			role: "trade",
+			maker: "pirates",
+			field: [
+				"pirates",
+				"nomads",
+				"settlers"
+			]
+		},
+		gunship: {
+			name: "Gunship",
+			len: 21,
+			role: "war",
+			maker: "pirates",
+			field: [
+				"pirates",
+				"corp",
+				"cult"
+			]
+		},
+		freighter: {
+			name: "Freighter",
+			len: 26,
+			role: "trade",
+			maker: "nomads",
+			field: ["nomads", "settlers"]
+		},
+		corvette: {
+			name: "Corvette",
+			len: 27,
+			role: "war",
+			maker: "corp",
+			field: ["corp", "cult"]
+		},
+		destroyer: {
+			name: "Destroyer",
+			len: 30,
+			role: "war",
+			maker: "corp",
+			field: ["corp", "cult"]
+		},
+		tanker: {
+			name: "Tanker",
+			len: 30,
+			role: "trade",
+			maker: "nomads",
+			field: ["nomads", "corp"]
+		},
+		bulker: {
+			name: "Bulker",
+			len: 33,
+			role: "trade",
+			maker: "settlers",
+			field: ["settlers", "nomads"]
+		},
+		frigate: {
+			name: "Frigate",
+			len: 35,
+			role: "war",
+			maker: "corp",
+			field: ["corp", "cult"]
+		},
+		cruiser: {
+			name: "Cruiser",
+			len: 42,
+			role: "war",
+			maker: "cult",
+			field: ["cult", "corp"]
+		}
+	};
+	/** Every ship there is: the types, then the four cockpit ships (by cockpit id). */
+	var SHIP_IDS = [...Object.keys(SHIP_TYPES), ...Object.keys(COCKPITS)];
+	/** The kinds of place. A region, a station and a planet are flown to; a deck is walked. */
+	var PLACE_KINDS = [
+		"region",
+		"station",
+		"planet",
+		"deck"
+	];
+	/**
+	* The atlas: every place, by id. kind: a PLACE_KINDS word. in: the place it stands in (a deck on its station, a
+	* station in its region), or null. owner: the faction whose it is, or null. ships: the ships a deck is set aboard.
+	* about: one line on what it is.
+	*/
+	var PLACES = {
+		deep: {
+			name: "Open Space",
+			kind: "region",
+			in: null,
+			owner: null,
+			about: "Empty space between the lanes."
+		},
+		lane: {
+			name: "Shipping Lane",
+			kind: "region",
+			in: null,
+			owner: null,
+			about: "Traffic, advertising boards and the law."
+		},
+		belt: {
+			name: "Asteroid Belt",
+			kind: "region",
+			in: null,
+			owner: null,
+			about: "Rock and ore, and the mines cut into it."
+		},
+		yard: {
+			name: "Scrapyard",
+			kind: "region",
+			in: null,
+			owner: null,
+			about: "Dead ships waiting for the breakers."
+		},
+		depot: {
+			name: "Fuel Depot",
+			kind: "region",
+			in: null,
+			owner: null,
+			about: "Tank farms adrift: one spark sets off the lot."
+		},
+		field: {
+			name: "Minefield",
+			kind: "region",
+			in: null,
+			owner: null,
+			about: "Mines left over from an old war."
+		},
+		freeport: {
+			name: "Freeport",
+			kind: "station",
+			in: "lane",
+			owner: "independent",
+			about: "The mercenaries' port on the lane, open to anyone who pays the berth."
+		},
+		dust: {
+			name: "Dust",
+			kind: "planet",
+			in: null,
+			owner: null,
+			about: "A desert world of ore camps under a hard sun."
+		},
+		frost: {
+			name: "Frost",
+			kind: "planet",
+			in: null,
+			owner: null,
+			about: "An ice world: stations in the polar dusk."
+		},
+		hangar: {
+			name: "Hangar Bay",
+			kind: "deck",
+			in: "freeport",
+			owner: null,
+			about: "Freeport's dock, where every ship is boarded."
+		},
+		arrivals: {
+			name: "Arrivals Hall",
+			kind: "deck",
+			in: "freeport",
+			owner: null,
+			about: "Freeport's passenger hall."
+		},
+		admin: {
+			name: "Admin Deck",
+			kind: "deck",
+			in: "freeport",
+			owner: null,
+			about: "Freeport's offices, over the long drop."
+		},
+		brig: {
+			name: "The Brig",
+			kind: "deck",
+			in: "freeport",
+			owner: null,
+			about: "Freeport's cells."
+		},
+		boarding: {
+			name: "Boarding Action",
+			kind: "deck",
+			in: "lane",
+			owner: null,
+			ships: ["cockpit4", "cockpit6"],
+			about: "Two ships alongside in the lane, joined by airlock tubes."
+		},
+		shipbreakers: {
+			name: "Shipbreakers",
+			kind: "deck",
+			in: "yard",
+			owner: null,
+			about: "A hulk in the scrapyard, half stripped."
+		},
+		tankfarm: {
+			name: "Tank Farm",
+			kind: "deck",
+			in: "depot",
+			owner: null,
+			about: "The tank deck of a fuel depot."
+		},
+		rockmine: {
+			name: "Rock Mine",
+			kind: "deck",
+			in: "belt",
+			owner: null,
+			about: "A mine cut into a rock of the belt."
+		},
+		dustworks: {
+			name: "Dustworks",
+			kind: "deck",
+			in: "dust",
+			owner: null,
+			about: "A mining camp on Dust."
+		},
+		icestation: {
+			name: "Ice Station",
+			kind: "deck",
+			in: "frost",
+			owner: null,
+			about: "A station on Frost."
+		}
+	};
+	/** A name in capitals, as a game with a capitals-only font prints it. */
+	var upper = (name) => String(name).toUpperCase();
+	/** The faction id for any id or alias ("merc" gives "independent"); null when there is no such faction. */
+	function factionId(key) {
+		const k = String(key || "").toLowerCase();
+		return Object.prototype.hasOwnProperty.call(FACTIONS, k) ? k : Object.prototype.hasOwnProperty.call(FACTION_ALIAS, k) ? FACTION_ALIAS[k] : null;
+	}
+	/** A faction by any id or alias, with its id: { id, name, short, colour, ... }; null when there is none. */
+	function factionOf(key) {
+		const id = factionId(key);
+		return id ? {
+			id,
+			...FACTIONS[id]
+		} : null;
+	}
+	/**
+	* A ship by any of her names: a type id ("corvette"), a cockpit id ("cockpit4"), her hull id ("silvrado") or her
+	* designation ("FF-37"). Returns { id, kind: "type" | "cockpit", ...her record }; null when there is no such ship.
+	*/
+	function shipOf(key) {
+		const low = String(key || "").toLowerCase();
+		if (Object.prototype.hasOwnProperty.call(SHIP_TYPES, low)) return {
+			id: low,
+			kind: "type",
+			...SHIP_TYPES[low]
+		};
+		for (const id of Object.keys(COCKPITS)) {
+			const c = COCKPITS[id];
+			if (id === low || c.hull === low || c.name.toLowerCase() === low) return {
+				id,
+				kind: "cockpit",
+				...c
+			};
+		}
+		return null;
+	}
+	/** The ids of the places of a kind, in atlas order. */
+	var placesOf = (kind) => Object.keys(PLACES).filter((id) => PLACES[id].kind === kind);
+	/** The ids of the decks that stand in a place (straight in it, not deeper). */
+	var decksIn = (place) => Object.keys(PLACES).filter((id) => PLACES[id].kind === "deck" && PLACES[id].in === place);
+	/** Where a place is: its own id, then what it stands in, outward. whereIs("hangar") is ["hangar", "freeport", "lane"]. */
+	function whereIs(place) {
+		const out = [];
+		for (let id = place; id && PLACES[id] && !out.includes(id); id = PLACES[id].in) out.push(id);
+		return out;
+	}
+	/** The region of space a place is in (itself when it is one); null for a place on a planet or with none. */
+	function regionOf(place) {
+		return whereIs(place).find((p) => PLACES[p].kind === "region") || null;
+	}
+	/** Everything in one object, for a caller that wants to walk it. */
+	var UNIVERSE = {
+		VERSION: 1,
+		FACTIONS,
+		FACTION_ALIAS,
+		LIVERIES,
+		ROLES,
+		GLASS: GLASS$1,
+		DOORS,
+		FAMILIES,
+		TRIMS: TRIMS$1,
+		ROOMS,
+		COCKPITS,
+		SHIP_TYPES,
+		SHIP_IDS,
+		PLACE_KINDS,
+		PLACES
+	};
+	// src/portrait/layers/scenesUniverse.ts
+	var S$1 = 64;
+	var rgb = (c) => [
+		parseInt(c.slice(1, 3), 16),
+		parseInt(c.slice(3, 5), 16),
+		parseInt(c.slice(5, 7), 16)
+	];
+	/** A colour between two, t from 0 (a) to 1 (b). */
+	function mix(a, b, t) {
+		const p = rgb(a), q = rgb(b);
+		return hex(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t);
+	}
+	/** A colour along a ramp of colours, t from 0 to 1. */
+	function along(ramp, t) {
+		const f = Math.max(0, Math.min(.9999, t)) * (ramp.length - 1), i = Math.floor(f);
+		return mix(ramp[i], ramp[i + 1], f - i);
+	}
+	/** The 4x4 ordered dither threshold of a pixel, 0 to 1. */
+	var BAYER = [
+		0,
+		8,
+		2,
+		10,
+		12,
+		4,
+		14,
+		6,
+		3,
+		11,
+		1,
+		9,
+		15,
+		7,
+		13,
+		5
+	];
+	var bayer = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + .5) / 16;
+	/** Soft noise, 0 to 1: hash2 at the corners of cells `size` pixels wide, eased between them. */
+	function cloud(x, y, size, seed) {
+		const fx = x / size, fy = y / size, ix = Math.floor(fx), iy = Math.floor(fy);
+		const tx = (fx - ix) * (fx - ix) * (3 - 2 * (fx - ix)), ty = (fy - iy) * (fy - iy) * (3 - 2 * (fy - iy));
+		const top = hash2(ix, iy, seed) * (1 - tx) + hash2(ix + 1, iy, seed) * tx, low = hash2(ix, iy + 1, seed) * (1 - tx) + hash2(ix + 1, iy + 1, seed) * tx;
+		return top * (1 - ty) + low * ty;
+	}
+	var TRIMS = {
+		cockpit1: {
+			hull: [
+				"#0a0706",
+				"#140e0c",
+				"#1e1512",
+				"#2a1d19",
+				"#382722",
+				"#48332c",
+				"#5e443a"
+			],
+			frame: [
+				"#13080d",
+				"#2e1510",
+				"#47221a",
+				"#79463b",
+				"#9f5f4d",
+				"#c49186",
+				"#ecc8b8"
+			],
+			steel: [
+				"#120f10",
+				"#221d1f",
+				"#3a3336",
+				"#5b5256",
+				"#7a7173",
+				"#9c9596",
+				"#d4cfd0"
+			],
+			face: "#0c0a0b",
+			ink: COCKPITS.cockpit1.ink,
+			bolt: "#47221a"
+		},
+		cockpit6: {
+			hull: [
+				"#06070b",
+				"#0d0f15",
+				"#14171f",
+				"#1c202b",
+				"#262b38",
+				"#323848",
+				"#434a5e"
+			],
+			frame: [
+				"#0b0d14",
+				"#1e2638",
+				"#34405a",
+				"#4a5a7c",
+				"#5c6d91",
+				"#8494b6",
+				"#c4cfe6"
+			],
+			steel: [
+				"#0c0c0c",
+				"#1c1c1c",
+				"#2e2e2e",
+				"#434343",
+				"#5b5b5b",
+				"#737373",
+				"#9c9596"
+			],
+			face: "#0a0c0a",
+			ink: COCKPITS.cockpit6.ink,
+			bolt: "#1e2638"
+		},
+		cockpit4: {
+			hull: [
+				"#050506",
+				"#0b090a",
+				"#111112",
+				"#191a1b",
+				"#212121",
+				"#2c2a29",
+				"#3a3634"
+			],
+			frame: [
+				"#0b090a",
+				"#2a201c",
+				"#56443b",
+				"#6f5951",
+				"#816962",
+				"#98857b",
+				"#c9b9ad"
+			],
+			steel: [
+				"#0d0d0d",
+				"#1e1e1e",
+				"#2f2f2f",
+				"#444444",
+				"#585858",
+				"#716865",
+				"#9a9290"
+			],
+			face: "#080606",
+			ink: COCKPITS.cockpit4.ink,
+			bolt: "#2a201c"
+		},
+		cockpit5: {
+			hull: [
+				"#05060a",
+				"#0a0c13",
+				"#10131c",
+				"#171b26",
+				"#1f2532",
+				"#2a3140",
+				"#384154"
+			],
+			frame: [
+				"#0a0c10",
+				"#1c2228",
+				"#2e3842",
+				"#46525e",
+				"#5e6c78",
+				"#8a98a4",
+				"#cfd8de"
+			],
+			steel: [
+				"#140f06",
+				"#2c210c",
+				"#4e3a14",
+				"#7a5a1e",
+				"#a8822c",
+				"#d4ac48",
+				"#f4dc90"
+			],
+			face: "#d8ccaa",
+			ink: COCKPITS.cockpit5.ink,
+			bolt: "#d4ac48"
+		}
+	};
+	/** The row the console's sill starts at: glass above, instruments on and below it. */
+	var SILL = 38;
+	/** Space seen through the glass: stars over a violet drift. */
+	function space(buf, seed) {
+		fill(buf, "#07081a");
+		for (let y = 0; y < SILL; y++) for (let x = 0; x < S$1; x++) {
+			const n = cloud(x, y, 17, seed + 5) * .65 + cloud(x, y, 6, seed + 11) * .35;
+			if (n < .42) continue;
+			const t = Math.min(1, (n - .42) / .4);
+			buf.setPixel(x, y, hex(70 + t * 110, 28 + t * 50, 104 + t * 70), t * .62);
+		}
+		stars(buf, seed + 2, 44, 195);
+	}
+	/** A rounded box test: inside the box x0..x1, y0..y1 with its corners cut by r. */
+	function box(x, y, x0, y0, x1, y1, r) {
+		if (x < x0 || x > x1 || y < y0 || y > y1) return false;
+		const dx = Math.max(x0 + r - x, x - (x1 - r), 0), dy = Math.max(y0 + r - y, y - (y1 - r), 0);
+		return dx * dx + dy * dy <= r * r + .5;
+	}
+	/** How far a point is from the line from a to b. */
+	function fromLine(x, y, ax, ay, bx, by) {
+		const vx = bx - ax, vy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy)));
+		return Math.hypot(x - ax - vx * t, y - ay - vy * t);
+	}
+	/** The cut of each cockpit's glass above the sill: true where a pane is. Each is mirrored about the middle but the raked one. */
+	var GLASS = {
+		cockpit1: (x, y) => {
+			const ax = Math.abs(x - 31.5), ay = Math.abs(y - 21);
+			if (ax <= 20.5 && ay <= 18 && ax + ay <= 30) return true;
+			const mx = x < 32 ? x : 63 - x;
+			if (box(mx, y, -4, 11, 5, 19, 2) || box(mx, y, -4, 24, 5, 33, 2)) return true;
+			return mx + y <= 9 && mx >= 0 && y >= 1 && mx <= 7 && y <= 7;
+		},
+		cockpit6: (x, y) => {
+			const mx = x < 32 ? x : 63 - x, ay = Math.abs(y - 21);
+			const reach = 24.5 - ay * .62;
+			if (31.5 - mx <= reach) return ay <= 17;
+			if (31.5 - mx <= reach + 3.2 && ay <= 20.2) return false;
+			for (const [ax, ay2, bx, by] of [
+				[
+					7,
+					21,
+					-2,
+					21
+				],
+				[
+					12,
+					11,
+					-2,
+					3
+				],
+				[
+					12,
+					31,
+					-2,
+					39
+				],
+				[
+					19,
+					3,
+					14,
+					-3
+				],
+				[
+					31.5,
+					3,
+					31.5,
+					-3
+				]
+			]) if (fromLine(mx, y, ax, ay2, bx, by) < 1.3) return false;
+			return true;
+		},
+		cockpit4: (x, y) => box(x, y, 2, 11, 61, 44, 6) || box(x, y, 4, 2, 59, 5, 2),
+		cockpit5: (x, y) => {
+			const u = x - (19 - y) * .27;
+			return box(u, y, -9, 4, 6, 44, 2) || box(u, y, 11, 4, 52, 44, 3) || box(u, y, 57, 4, 72, 44, 2);
+		}
+	};
+	/**
+	* A cockpit from the pilot's seat, looking back at the sitter: space through the glass, the frames round each pane
+	* (three pixels: a lit edge, a crown with its fastenings, a shaded edge; light from the upper left), the hull between
+	* them, and a console sill with two screens and a row of lamps in the ship's own instrument colour.
+	*/
+	function paintCanopy(buf, seed, id) {
+		const t = TRIMS[id], glass = GLASS[id];
+		space(buf, seed);
+		const pane = /* @__PURE__ */ new Uint8Array(2432);
+		for (let y = 0; y < SILL; y++) for (let x = 0; x < S$1; x++) pane[y * S$1 + x] = glass(x, y) ? 1 : 0;
+		const isPane = (x, y) => x >= 0 && x < S$1 && y >= 0 && y < SILL && pane[y * S$1 + x] === 1;
+		for (let y = 0; y < SILL; y++) for (let x = 0; x < S$1; x++) {
+			if (isPane(x, y)) {
+				const band = x + y;
+				if ((band === 14 || band === 15 || band === 19) && y < 16) buf.setPixel(x, y, "#c8d8ff", .1);
+				continue;
+			}
+			let d = 9, sx = 0, sy = 0;
+			for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+				if (!isPane(x + dx, y + dy)) continue;
+				const r = Math.max(Math.abs(dx), Math.abs(dy));
+				if (r < d) {
+					d = r;
+					sx = dx;
+					sy = dy;
+				} else if (r === d) {
+					sx += dx;
+					sy += dy;
+				}
+			}
+			if (d > 3) {
+				buf.setPixel(x, y, y % 9 === 8 ? t.hull[1] : along(t.hull, .5 - (x + y * 1.4) / 300));
+				continue;
+			}
+			const facing = d === 1 ? -(sx + sy) : d === 3 ? sx + sy : 0;
+			let c = d === 2 ? t.frame[4] : facing > 0 ? t.frame[5] : facing < 0 ? t.frame[2] : t.frame[3];
+			if (d === 2 && (Math.abs(sy) >= Math.abs(sx) ? x % 4 === 1 : y % 4 === 1)) c = t.bolt;
+			buf.setPixel(x, y, c);
+		}
+		for (let y = SILL; y < S$1; y++) buf.fillRect(0, y, S$1, 1, along(t.hull, y < 44 ? .62 - (y - SILL) * .03 : .4 - (y - SILL) / 90));
+		buf.fillRect(0, SILL, S$1, 1, t.frame[5]);
+		buf.fillRect(0, 39, S$1, 1, t.frame[3]);
+		buf.fillRect(0, 44, S$1, 1, t.hull[0]);
+		const cream = id === "cockpit5";
+		const lit = cream ? "#1a1410" : t.ink, dim = cream ? "#8a7c5c" : mix(t.face, t.ink, .38);
+		for (const left of [true, false]) {
+			const x0 = left ? 1 : 52;
+			buf.fillRect(x0, 26, 11, 12, t.steel[1]);
+			buf.fillRect(x0, 26, 11, 1, t.steel[5]);
+			buf.fillRect(x0, 27, 1, 11, t.steel[4]);
+			buf.fillRect(x0 + 10, 27, 1, 11, t.steel[2]);
+			buf.fillRect(x0 + 1, 27, 9, 8, t.face);
+			if (left) {
+				for (const [px, py] of [
+					[4, 28],
+					[3, 29],
+					[5, 29],
+					[3, 30],
+					[6, 30],
+					[2, 31],
+					[7, 31],
+					[2, 32],
+					[3, 32],
+					[4, 32],
+					[5, 32],
+					[6, 32],
+					[7, 32]
+				]) buf.setPixel(x0 + px, py, lit);
+				buf.fillRect(x0 + 2, 34, 3, 1, dim);
+				buf.fillRect(x0 + 6, 34, 2, 1, dim);
+			} else for (let row = 0; row < 4; row++) {
+				const len = 2 + Math.floor(hash2(row, 21, seed) * 5);
+				buf.fillRect(x0 + 2, 28 + row * 2, 1, 1, dim);
+				buf.fillRect(x0 + 4, 28 + row * 2, len, 1, row === 3 && hash2(9, 21, seed) > .6 ? cream ? "#b02010" : "#ff4a3a" : lit);
+			}
+			if (!cream) buf.fillRect(x0 + 1, 27, 9, 8, t.ink, .1);
+			for (let i = 0; i < 4; i++) buf.setPixel(x0 + 2 + i * 2, 36, t.steel[5]);
+		}
+		for (let i = 0; i < 10; i++) {
+			const x = 2 + i * 6 + (i > 4 ? 3 : 0), r = hash2(i, 31, seed);
+			buf.fillRect(x, 41, 3, 2, t.hull[0]);
+			buf.fillRect(x, 41, 2, 1, r > .86 ? "#ff4a3a" : r > .2 ? t.ink : mix(t.hull[2], t.ink, .3));
+		}
+		if (id === "cockpit4") for (let x = 0; x < S$1; x++) for (let y = 45; y < 47; y++) buf.setPixel(x, y, (x + y) % 6 < 3 ? "#e89a20" : "#0b090a");
+		else if (id === "cockpit5") {
+			buf.fillRect(0, SILL, S$1, 1, t.steel[5]);
+			buf.fillRect(0, 45, S$1, 1, t.steel[4]);
+		} else if (id === "cockpit6") for (let x = 1; x < S$1; x += 4) buf.setPixel(x, 39, t.frame[1]);
+		else buf.fillRect(0, 45, S$1, 1, t.frame[2]);
+		vignette(buf, .24);
+	}
+	/** The PC-17's cockpit: copper frames about a bubble of rounded panes, amber instruments. */
+	function paintCockpit1(buf, seed) {
+		paintCanopy(buf, seed, "cockpit1");
+	}
+	/** The DE-32's cockpit: blue steel frames fanning from the nose, green instruments. */
+	function paintCockpit6(buf, seed) {
+		paintCanopy(buf, seed, "cockpit6");
+	}
+	/** The FF-37's cockpit: one long band of glass in sand frames, red instruments. */
+	function paintCockpit4(buf, seed) {
+		paintCanopy(buf, seed, "cockpit4");
+	}
+	/** The PG-27's cockpit: tall raked panes in silver and gold, cream dials. */
+	function paintCockpit5(buf, seed) {
+		paintCanopy(buf, seed, "cockpit5");
+	}
+	/**
+	* A rock standing on the ground row: columns from x0 to x1, each `height(x)` rows tall, in the colours of a face ramp.
+	* layered: the colours lie in level beds (a mesa); otherwise they run down the face in streaks (ice).
+	*/
+	function crag(buf, x0, x1, ground, height, face, rim, shadow, layered) {
+		for (let x = x0; x <= x1; x++) {
+			const h = Math.round(height(x));
+			if (h <= 0) continue;
+			const lit = height(x - 1) < h;
+			for (let i = 0; i < h; i++) {
+				const y = ground - h + i;
+				const strata = face[layered ? (Math.floor((ground - y) / 2) + (hash2(x >> 3, y >> 1, 77) > .8 ? 1 : 0)) % face.length : (x + (i >> 3)) % face.length];
+				buf.setPixel(x, y, i === 0 ? rim : lit && i < h - 1 ? mix(strata, rim, .45) : height(x + 1) < h ? shadow : strata);
+			}
+		}
+	}
+	/** Dust: a desert world under a hard sun. Mesas, a mining camp's headframe and huts, dust on the wind. */
+	function paintDust(buf, seed) {
+		const HORIZON = 36;
+		for (let y = 0; y < HORIZON; y++) {
+			const t = y / HORIZON;
+			for (let x = 0; x < S$1; x++) buf.setPixel(x, y, along([
+				"#5f8a9c",
+				"#86a7a8",
+				"#c4bf9a",
+				"#ecd9a8"
+			], t + (bayer(x, y) - .5) * .09));
+		}
+		for (let dy = -9; dy <= 9; dy++) for (let dx = -9; dx <= 9; dx++) {
+			const r = Math.hypot(dx, dy);
+			if (r <= 2.3) buf.setPixel(52 + dx, 6 + dy, "#fffbe8");
+			else if (r <= 9) buf.setPixel(52 + dx, 6 + dy, "#fff0c0", (1 - r / 9) * .5);
+		}
+		const far = (x) => 3 + Math.floor(hash2(Math.floor(x / 7), 3, seed) * 3) * 2;
+		for (let x = 0; x < S$1; x++) {
+			const h = far(x);
+			buf.fillRect(x, HORIZON - h, 1, h, "#c9a777");
+			buf.setPixel(x, HORIZON - h, "#dcc08e");
+		}
+		for (let y = HORIZON; y < S$1; y++) for (let x = 0; x < S$1; x++) {
+			const n = hash2(x, y, seed + 7);
+			buf.setPixel(x, y, y < 38 ? "#b8935e" : n > .9 ? "#b8935e" : n < .1 ? "#99754a" : y > 52 ? "#94714a" : "#a98450");
+		}
+		for (const y of [
+			41,
+			47,
+			55
+		]) for (let x = 0; x < S$1; x++) if (hash2(x >> 2, y, seed) > .35) buf.setPixel(x, y + Math.round(Math.sin(x / 5 + y)), "#7f6a50", .7);
+		const RED = [
+			"#b47a50",
+			"#a56c44",
+			"#8f5a38",
+			"#a56c44",
+			"#7c4a2e",
+			"#8f5a38",
+			"#663a24"
+		];
+		const bump = hash2(1, 5, seed) > .5 ? 2 : 0;
+		crag(buf, 0, 15, 37, (x) => x < 0 ? 16 : x <= 5 ? 17 + bump : x <= 9 ? 13 : x <= 12 ? 8 : x <= 15 ? 3 : 0, RED, "#d09a6c", "#4a2a1a", true);
+		const D = "#4f3122", L = "#84553a";
+		for (let y = 12; y <= HORIZON; y++) {
+			const w = (y - 12) * .22;
+			buf.setPixel(Math.round(56 - w), y, D);
+			buf.setPixel(Math.round(58 + w), y, L);
+			if ((y - 12) % 6 === 5) for (let x = Math.round(56 - w); x <= Math.round(58 + w); x++) buf.setPixel(x, y, D);
+		}
+		for (let i = 0; i < 6; i++) {
+			buf.setPixel(52 + i, 23 + i, D, .9);
+			buf.setPixel(62 - i, 23 + i, L, .9);
+		}
+		buf.fillRect(55, 10, 5, 2, D);
+		buf.fillRect(56, 9, 3, 1, L);
+		buf.setPixel(57, 10, "#d09a6c");
+		for (let y = 12; y < 30; y += 2) buf.setPixel(57, y, "#2e1a10");
+		buf.setPixel(57, 8, hash2(2, 5, seed) > .3 ? "#ff5a30" : "#7c2a1a");
+		buf.fillRect(47, 31, 7, 5, "#c9a777");
+		buf.fillRect(47, 30, 7, 1, "#f0d9a8");
+		buf.fillRect(47, 35, 7, 1, "#7a5c3c");
+		buf.fillRect(49, 32, 2, 4, "#2b1a12");
+		buf.setPixel(52, 32, "#5f8a9c");
+		for (let i = 0; i < 4; i++) buf.fillRect(59 + i, 35 - (3 - Math.abs(i - 1)), 1, 4 - Math.abs(i - 1), i < 2 ? L : D);
+		buf.fillRect(54, 37, 6, 1, "#000000", .22);
+		buf.fillRect(16, 37, 3, 1, "#000000", .2);
+		for (let i = 0; i < 16; i++) {
+			const x = Math.floor(hash2(i, 41, seed) * S$1), y = 8 + Math.floor(hash2(i, 42, seed) * 50);
+			buf.fillRect(x, y, 3, 1, "#f0d9a8", .42);
+		}
+		vignette(buf, .2);
+	}
+	/** Frost: an ice world at polar dusk. Blue ice in spires, a station's lit dome and mast, snow falling. */
+	function paintFrost(buf, seed) {
+		const HORIZON = 35;
+		for (let y = 0; y < HORIZON; y++) {
+			const t = y / HORIZON;
+			for (let x = 0; x < S$1; x++) buf.setPixel(x, y, along([
+				"#0a1a2c",
+				"#0e2236",
+				"#16304a",
+				"#274a6c",
+				"#467cab",
+				"#8fbbd9"
+			], t * t * .55 + t * .45 + (bayer(x, y) - .5) * .07));
+		}
+		for (let i = 0; i < 14; i++) {
+			const x = Math.floor(hash2(i, 1, seed) * S$1), y = Math.floor(hash2(i, 2, seed) * 16);
+			buf.setPixel(x, y, "#d6eefb", .5 + hash2(i, 3, seed) * .5);
+		}
+		for (let x = 0; x < S$1; x++) {
+			const h = 2 + Math.floor(hash2(Math.floor(x / 6), 4, seed) * 3);
+			buf.fillRect(x, HORIZON - h, 1, h, "#5892c2");
+			buf.setPixel(x, HORIZON - h, "#9fd0ee");
+		}
+		for (let y = HORIZON; y < S$1; y++) for (let x = 0; x < S$1; x++) {
+			const n = hash2(x, y, seed + 7), drift = Math.sin(x / 7 + y / 3) > .55;
+			buf.setPixel(x, y, y === HORIZON ? "#dde6ee" : drift ? "#c4d2e0" : n > .93 ? "#dde6ee" : n < .08 ? "#8fa9c2" : "#aebfd2");
+		}
+		for (let x = 0; x < S$1; x++) if (x % 3) {
+			buf.setPixel(x, 46 + Math.round(x / 16), "#93a3b4", .6);
+			buf.setPixel(x, 50 + Math.round(x / 12), "#93a3b4", .6);
+		}
+		const ICE = [
+			"#9fd0ee",
+			"#7fb9e0",
+			"#6aa6d2",
+			"#7fb9e0",
+			"#5892c2",
+			"#6aa6d2",
+			"#467cab"
+		];
+		const lean = hash2(1, 6, seed) > .5 ? 1 : 0;
+		crag(buf, 48, 63, 36, (x) => {
+			const peaks = [
+				[51, 9],
+				[55 + lean, 21],
+				[60, 14],
+				[63, 17]
+			];
+			let h = 0;
+			for (const [px, ph] of peaks) h = Math.max(h, ph - Math.abs(x - px) * 2.6);
+			return x > 63 ? 12 : x < 48 ? 0 : h;
+		}, ICE, "#d6eefb", "#2f5f8a", false);
+		for (let y = 0; y < 8; y++) {
+			const w = Math.round(Math.sqrt(64 - (7 - y) * (7 - y)));
+			for (let x = 6 - w; x <= 6 + w; x++) buf.setPixel(x, 28 + y, x - 6 < -w * .4 ? "#b6d0e4" : x - 6 > w * .5 ? "#3f6f9c" : "#88abc8");
+		}
+		for (let x = 0; x <= 13; x++) buf.setPixel(x, 36, "#345f88");
+		for (const x of [
+			2,
+			6,
+			10
+		]) {
+			buf.fillRect(x, 32, 2, 2, "#ffd890");
+			buf.fillRect(x - 1, 31, 4, 4, "#ffd890", .16);
+		}
+		buf.fillRect(1, 37, 12, 2, "#ffd890", .14);
+		for (let y = 10; y < 28; y++) buf.setPixel(11, y, y % 5 === 0 ? "#b6d0e4" : "#4c80ae");
+		buf.fillRect(9, 16, 5, 1, "#4c80ae");
+		buf.setPixel(11, 9, hash2(2, 6, seed) > .3 ? "#ff5a30" : "#8a3020");
+		buf.fillRect(10, 8, 3, 3, "#ff5a30", .18);
+		buf.fillRect(2, 22, 4, 1, "#b6d0e4");
+		buf.fillRect(1, 21, 1, 1, "#b6d0e4");
+		buf.fillRect(6, 21, 1, 1, "#b6d0e4");
+		buf.fillRect(4, 23, 1, 5, "#4c80ae");
+		for (let i = 0; i < 26; i++) {
+			const x = Math.floor(hash2(i, 51, seed) * S$1), y = Math.floor(hash2(i, 52, seed) * 56);
+			buf.setPixel(x, y, "#ffffff", .55 + hash2(i, 53, seed) * .4);
+		}
+		vignette(buf, .26);
+	}
+	/** The hangar's own neutral steel, dark to light: the ramp cockpit-gen's dock is painted in. */
+	var DECK = [
+		"#05060a",
+		"#0b0d13",
+		"#12151d",
+		"#1a1e28",
+		"#242a36",
+		"#313847",
+		"#454e60"
+	];
+	/**
+	* Freeport's Hangar Bay, the dock every ship is boarded from: plated wall, girders with warning lamps, warm ceiling
+	* lamps and the pools of light under them, a hazard stripe along the deck's edge, a hull parked on her legs far off.
+	*/
+	function paintHangarBay(buf, seed) {
+		const FLOOR = 40;
+		for (let y = 0; y < S$1; y++) for (let x = 0; x < S$1; x++) {
+			const t = y < FLOOR ? .3 + y / 110 - Math.abs(x - 32) / 230 : .62 - (y - FLOOR) / 34;
+			buf.setPixel(x, y, along(y < FLOOR ? DECK.slice(1, 5) : DECK.slice(0, 5), t + (bayer(x, y) - .5) * .12));
+		}
+		for (const y of [12, 25]) {
+			buf.fillRect(0, y, S$1, 1, DECK[0]);
+			buf.fillRect(0, y + 1, S$1, 1, DECK[4]);
+		}
+		for (let i = 0; i < 26; i++) buf.setPixel(Math.floor(hash2(i, 62, seed) * S$1), 5 + Math.floor(hash2(i, 63, seed) * 34), DECK[hash2(i, 64, seed) < .5 ? 1 : 3]);
+		for (const lx of [
+			10,
+			32,
+			54
+		]) {
+			for (let y = 4; y < FLOOR; y++) {
+				const w = 3 + (y - 4) * .34;
+				for (let x = Math.floor(lx - w); x <= lx + w; x++) {
+					const e = Math.abs(x - lx) / w, a = .62 * (1 - (y - 4) / 54) * (1 - e * e * e);
+					buf.setPixel(x, y, "#d8b060", a * .16);
+					if (a > bayer(x, y) * .9) buf.setPixel(x, y, y < 16 ? "#ffe9b0" : "#d8b060", .06 + a * .22);
+				}
+			}
+			buf.fillRect(lx - 4, 1, 9, 1, DECK[0]);
+			buf.fillRect(lx - 4, 2, 9, 1, "#fff0c8");
+			buf.fillRect(lx - 3, 3, 7, 1, "#e6c88c");
+			buf.fillRect(lx - 4, 4, 9, 1, DECK[0]);
+		}
+		for (const gx of [
+			2,
+			20,
+			42,
+			60
+		]) for (let y = 0; y < FLOOR; y++) {
+			buf.setPixel(gx - 1, y, DECK[0]);
+			buf.setPixel(gx, y, DECK[6]);
+			buf.setPixel(gx + 1, y, DECK[4]);
+			buf.setPixel(gx + 2, y, DECK[0]);
+			if (y % 6 === 3) buf.setPixel(gx + 1, y, DECK[2]);
+		}
+		for (const [gx, n] of [[2, 0], [60, 1]]) {
+			const on = hash2(n, 61, seed) > .35;
+			buf.fillRect(gx - 1, 18, 4, 3, DECK[0]);
+			buf.fillRect(gx, 19, 2, 1, on ? "#ff5a30" : "#46140c");
+			if (on) buf.fillRect(gx - 2, 17, 6, 5, "#ff5a30", .14);
+		}
+		const HULL = hash2(3, 61, seed) > .5 ? {
+			dark: "#47221a",
+			mid: "#9f5f4d",
+			hi: "#c49186"
+		} : {
+			dark: "#34405a",
+			mid: "#5c6d91",
+			hi: "#8494b6"
+		};
+		buf.fillRect(5, 29, 11, 4, HULL.mid);
+		buf.fillRect(6, 28, 9, 1, HULL.hi);
+		buf.fillRect(6, 33, 9, 1, HULL.dark);
+		buf.fillRect(4, 30, 1, 2, HULL.dark);
+		buf.fillRect(16, 30, 1, 2, HULL.mid);
+		buf.setPixel(17, 31, HULL.dark);
+		buf.fillRect(5, 26, 2, 2, HULL.mid);
+		buf.setPixel(5, 25, HULL.dark);
+		buf.fillRect(5, 31, 11, 1, HULL.dark);
+		buf.fillRect(13, 29, 2, 1, "#80c8e0");
+		buf.setPixel(9, 30, DECK[0]);
+		buf.setPixel(9, 31, DECK[0]);
+		for (const lx of [7, 14]) {
+			buf.fillRect(lx, 34, 1, 5, DECK[1]);
+			buf.setPixel(lx - 1, 39, DECK[1]);
+			buf.setPixel(lx + 1, 39, DECK[1]);
+		}
+		buf.fillRect(4, 39, 14, 1, "#000000", .3);
+		buf.fillRect(0, FLOOR, S$1, 1, DECK[6]);
+		buf.fillRect(0, 41, S$1, 1, DECK[0]);
+		for (let x = 0; x < S$1; x++) for (let y = 42; y < 45; y++) buf.setPixel(x, y, (x + y) % 8 < 4 ? "#c8962a" : DECK[0]);
+		for (let x = -16; x < 88; x += 12) for (let y = 45; y < S$1; y++) buf.setPixel(x + Math.round((y - FLOOR) * (x - 32) / 40), y, DECK[0]);
+		vignette(buf, .3);
+	}
+	/** The Mercenaries' grey, the one colour the list knows them by, and its shades. */
+	var MERC = {
+		ink: "#7a8490",
+		hi: "#a8b0ba",
+		lo: "#4a525c",
+		night: "#14161a"
+	};
+	/**
+	* Freeport's concourse: the station's long hall under strip lights, hung with the Mercenaries' grey banners and
+	* their patch, a board of berths over the way through.
+	*/
+	function paintFreeport(buf, seed) {
+		fill(buf, "#12161d");
+		for (let y = 9; y < 54; y++) buf.fillRect(0, y, S$1, 1, along([
+			"#161b24",
+			"#1c222c",
+			"#141820"
+		], (y - 9) / 45));
+		buf.fillRect(0, 0, S$1, 9, "#1c222c");
+		buf.fillRect(0, 8, S$1, 1, "#2a323c");
+		for (let x = 3; x < S$1; x += 15) {
+			buf.fillRect(x, 1, 10, 2, "#d0d8e0", .7);
+			buf.fillRect(x + 1, 3, 8, 5, "#d0d8e0", .09);
+		}
+		buf.fillRect(21, 4, 22, 7, "#0a0c10");
+		buf.fillRect(21, 4, 22, 1, "#3a4450");
+		for (let i = 0; i < 6; i++) {
+			const open = hash2(i, 71, seed) > .4, x = 23 + i % 3 * 7, y = 6 + Math.floor(i / 3) * 2;
+			buf.fillRect(x, y, 2, 1, open ? "#38c070" : "#c8a040");
+			buf.fillRect(x + 3, y, 2, 1, "#5a6470");
+		}
+		for (const x of [0, 62]) {
+			buf.fillRect(x, 9, 2, 46, "#2a323c");
+			buf.fillRect(x, 9, 1, 46, "#3a4450");
+		}
+		buf.fillRect(16, 9, 1, 40, "#2a323c");
+		buf.fillRect(47, 9, 1, 40, "#2a323c");
+		buf.fillRect(0, 38, 16, 2, MERC.ink, .75);
+		buf.fillRect(48, 38, 16, 2, MERC.ink, .75);
+		buf.fillRect(0, 40, 16, 1, MERC.night);
+		buf.fillRect(48, 40, 16, 1, MERC.night);
+		for (const x0 of [3, 50]) {
+			buf.fillRect(x0 - 1, 11, 13, 1, "#5a6470");
+			for (let y = 12; y < 34; y++) {
+				const cut = y > 28 ? y - 28 : 0;
+				for (let x = x0 + cut; x < x0 + 11 - cut; x++) buf.setPixel(x, y, x === x0 + cut ? MERC.hi : x === x0 + 10 - cut ? MERC.lo : (x + y * 3) % 7 === 0 ? MERC.lo : MERC.ink);
+			}
+			buf.fillRect(x0 + 2, 15, 7, 7, MERC.hi);
+			buf.fillRect(x0 + 3, 16, 5, 5, MERC.night);
+			for (let i = 0; i < 5; i++) {
+				buf.setPixel(x0 + 3 + i, 16 + i, "#d8dee6");
+				buf.setPixel(x0 + 7 - i, 16 + i, "#d8dee6");
+			}
+			buf.fillRect(x0 + 2, 24, 7, 1, MERC.night, .6);
+		}
+		buf.fillRect(1, 44, 3, 2, hash2(1, 72, seed) > .5 ? "#40a0c8" : "#38c070", .7);
+		buf.fillRect(60, 44, 3, 2, "#40a0c8", .5);
+		buf.fillRect(0, 55, S$1, 9, "#0e1116");
+		buf.fillRect(0, 55, S$1, 1, "#3a4450");
+		buf.fillRect(0, 57, S$1, 2, MERC.ink, .5);
 		vignette(buf, .3);
 	}
 	// src/config/space.ts
@@ -2989,7 +4240,25 @@ var AvatarGen = (function(exports) {
 			planet: paintPlanet,
 			bridge: paintBridge,
 			cargo: paintCargo,
-			nightcity: paintNightcity
+			nightcity: paintNightcity,
+			cockpit1: paintCockpit1,
+			cockpit6: paintCockpit6,
+			cockpit4: paintCockpit4,
+			cockpit5: paintCockpit5,
+			dust: paintDust,
+			frost: paintFrost,
+			hangarbay: paintHangarBay,
+			freeport: paintFreeport
+		},
+		sceneLabels: {
+			cockpit1: `${COCKPITS.cockpit1.name} cockpit`,
+			cockpit6: `${COCKPITS.cockpit6.name} cockpit`,
+			cockpit4: `${COCKPITS.cockpit4.name} cockpit`,
+			cockpit5: `${COCKPITS.cockpit5.name} cockpit`,
+			dust: PLACES.dust.name,
+			frost: PLACES.frost.name,
+			hangarbay: PLACES.hangar.name,
+			freeport: PLACES.freeport.name
 		},
 		colorways: [
 			{
@@ -3504,7 +4773,13 @@ var AvatarGen = (function(exports) {
 				...config.civilian.backgrounds,
 				...jobs.flatMap((j) => j.backgrounds),
 				...BUILTIN_BACKGROUNDS
-			]),
+			]).map((o) => {
+				const label = config.sceneLabels && Object.prototype.hasOwnProperty.call(config.sceneLabels, o.value) ? config.sceneLabels[o.value] : void 0;
+				return label ? {
+					value: o.value,
+					label
+				} : o;
+			}),
 			genders: asOptions(Object.keys(config.genders)),
 			skinTones: withLabels(config.options.skin, Object.keys(config.skinTones)),
 			hairStyles: asOptions([...Object.values(config.hairStyles).flat(), ...Object.values(config.hairStylesExtra ?? {}).flat()]),
@@ -3532,573 +4807,6 @@ var AvatarGen = (function(exports) {
 			])
 		};
 	}
-	// src/universe/universe.mjs
-	/** Bumped by one on every change to this file's data. A copy says which it is. */
-	var VERSION = 1;
-	/**
-	* The six factions. colour: the one colour a side is known by everywhere (flags, names, standings). emblem: its sign in
-	* words. mark: the shape it wears on the chest. home: its home station. family, glass, door: how it builds its ships
-	* (rounded or straight hulls, the canopy's cut, how the airlock opens).
-	*/
-	var FACTIONS = {
-		settlers: {
-			name: "Settlers",
-			short: "SET",
-			colour: "#6ecf7a",
-			emblem: "shield and sprout",
-			mark: "leaf",
-			motto: "WE CAME TO BUILD. WE STAY TO KEEP IT.",
-			home: "Settlers Home",
-			family: "round",
-			glass: "bubble",
-			door: "plug"
-		},
-		corp: {
-			name: "Corp",
-			short: "CORP",
-			colour: "#3d8fd4",
-			emblem: "hexagon and chevrons",
-			mark: "rank",
-			motto: "EVERY SECTOR IS AN ASSET.",
-			home: "Corp Home",
-			family: "straight",
-			glass: "raked",
-			door: "blast"
-		},
-		pirates: {
-			name: "Pirates",
-			short: "PIR",
-			colour: "#c83a48",
-			emblem: "triangle and skull",
-			mark: "sash",
-			motto: "TAKE WHAT FLIES. BURN WHAT DOES NOT.",
-			home: "Pirates Home",
-			family: "round",
-			glass: "bands",
-			door: "iris"
-		},
-		cult: {
-			name: "Cult",
-			short: "CULT",
-			colour: "#8a4ec8",
-			emblem: "triangle and eye",
-			mark: "medallion",
-			motto: "THE GATE WATCHES. WE ANSWER.",
-			home: "Cult Home",
-			family: "round",
-			glass: "slit",
-			door: "iris"
-		},
-		nomads: {
-			name: "Nomads",
-			short: "NOM",
-			colour: "#d4893a",
-			emblem: "diamond and compass star",
-			mark: "wrap",
-			motto: "NO HOME BUT THE WAY.",
-			home: "Nomads Home",
-			family: "straight",
-			glass: "bomber",
-			door: "blast"
-		},
-		independent: {
-			name: "Mercenaries",
-			short: "MERC",
-			colour: "#7a8490",
-			emblem: "square and crossed blades",
-			mark: "patch",
-			motto: "FREEPORT IS OURS. THE REST IS PAY.",
-			home: "Freeport",
-			family: "straight",
-			glass: "plain",
-			door: "double"
-		}
-	};
-	/** Other ids the sixth faction goes by. Resolve any id through factionId(). */
-	var FACTION_ALIAS = {
-		merc: "independent",
-		mercenaries: "independent"
-	};
-	/** Paint a ship wears over a faction's lines without being a faction of its own. The police fly Corp hulls. */
-	var LIVERIES = { police: {
-		name: "Police",
-		short: "POL",
-		colour: "#1e5aff",
-		base: "corp"
-	} };
-	/** What a ship is for. The word is what a register prints. */
-	var ROLES = {
-		trade: "Merchant",
-		war: "Warship",
-		law: "Patrol"
-	};
-	/** The cuts of cockpit glass, the ways an airlock opens, the two families of hull lines, the four cockpit trims. */
-	var GLASS = [
-		"bubble",
-		"raked",
-		"plain",
-		"bands",
-		"slit",
-		"bomber"
-	];
-	var DOORS = [
-		"plug",
-		"blast",
-		"iris",
-		"double"
-	];
-	var FAMILIES = ["round", "straight"];
-	var TRIMS = [
-		"civilian",
-		"utility",
-		"military",
-		"luxury"
-	];
-	/** The rooms a ship is made of, and what a panel calls each. crewed: it needs a crew, and so air, to work. */
-	var ROOMS = {
-		bridge: {
-			name: "Bridge",
-			label: "BRIDGE",
-			crewed: true
-		},
-		reactor: {
-			name: "Reactor",
-			label: "REACTOR",
-			crewed: false
-		},
-		engine: {
-			name: "Engine",
-			label: "ENGINE",
-			crewed: false
-		},
-		weapons: {
-			name: "Weapons",
-			label: "GUNS",
-			crewed: true
-		},
-		fuel: {
-			name: "Fuel",
-			label: "FUEL",
-			crewed: false
-		},
-		cargo: {
-			name: "Cargo",
-			label: "CARGO",
-			crewed: false
-		},
-		crew: {
-			name: "Crew",
-			label: "CREW",
-			crewed: true
-		}
-	};
-	/**
-	* The four cockpit ships: each cockpit is one ship with one hull. name: her designation (the type's letters and her
-	* length in metres). type: the designation spelled out. trim: her cockpit's fit. hull: her hull's id in ship-gen. len:
-	* metres. family, glass, door: as a faction's. ink: the colour of her instruments. maker: whose lines she has.
-	* field: who flies her. In the order a ship picker shows them.
-	*/
-	var COCKPITS = {
-		cockpit1: {
-			name: "PC-17",
-			type: "Patrol Craft",
-			trim: "civilian",
-			hull: "civix",
-			len: 17.7,
-			family: "round",
-			glass: "bubble",
-			door: "plug",
-			ink: "#ffb030",
-			role: "war",
-			maker: "settlers",
-			field: ["settlers", "independent"]
-		},
-		cockpit6: {
-			name: "DE-32",
-			type: "Destroyer Escort",
-			trim: "utility",
-			hull: "takoma",
-			len: 32.3,
-			family: "straight",
-			glass: "bomber",
-			door: "blast",
-			ink: "#3cdc64",
-			role: "war",
-			maker: "nomads",
-			field: ["nomads", "settlers"]
-		},
-		cockpit4: {
-			name: "FF-37",
-			type: "Frigate",
-			trim: "military",
-			hull: "silvrado",
-			len: 37.4,
-			family: "round",
-			glass: "bands",
-			door: "iris",
-			ink: "#ff5040",
-			role: "war",
-			maker: "pirates",
-			field: ["pirates", "cult"]
-		},
-		cockpit5: {
-			name: "PG-27",
-			type: "Patrol Gunboat",
-			trim: "luxury",
-			hull: "aurum",
-			len: 27.4,
-			family: "straight",
-			glass: "raked",
-			door: "double",
-			ink: "#ffd890",
-			role: "war",
-			maker: "corp",
-			field: ["corp", "independent"]
-		}
-	};
-	/**
-	* The ship types, smallest first. len: metres. role: a key of ROLES. maker: who builds her (the paint and lines she
-	* wears unless someone else flies her). field: who flies her, the maker first. livery: paint she always wears.
-	*/
-	var SHIP_TYPES = {
-		shuttle: {
-			name: "Shuttle",
-			len: 8,
-			role: "trade",
-			maker: "settlers",
-			field: ["settlers", "independent"]
-		},
-		courier: {
-			name: "Courier",
-			len: 10,
-			role: "trade",
-			maker: "nomads",
-			field: ["nomads", "independent"]
-		},
-		tug: {
-			name: "Tug",
-			len: 13,
-			role: "trade",
-			maker: "pirates",
-			field: ["pirates", "nomads"]
-		},
-		fighter: {
-			name: "Fighter",
-			len: 15,
-			role: "war",
-			maker: "pirates",
-			field: [
-				"pirates",
-				"cult",
-				"corp"
-			]
-		},
-		cutter: {
-			name: "Cutter",
-			len: 15,
-			role: "law",
-			maker: "corp",
-			field: ["corp"],
-			livery: "police"
-		},
-		interceptor: {
-			name: "Interceptor",
-			len: 19,
-			role: "law",
-			maker: "corp",
-			field: ["corp"],
-			livery: "police"
-		},
-		hauler: {
-			name: "Hauler",
-			len: 20,
-			role: "trade",
-			maker: "pirates",
-			field: [
-				"pirates",
-				"nomads",
-				"settlers"
-			]
-		},
-		gunship: {
-			name: "Gunship",
-			len: 21,
-			role: "war",
-			maker: "pirates",
-			field: [
-				"pirates",
-				"corp",
-				"cult"
-			]
-		},
-		freighter: {
-			name: "Freighter",
-			len: 26,
-			role: "trade",
-			maker: "nomads",
-			field: ["nomads", "settlers"]
-		},
-		corvette: {
-			name: "Corvette",
-			len: 27,
-			role: "war",
-			maker: "corp",
-			field: ["corp", "cult"]
-		},
-		destroyer: {
-			name: "Destroyer",
-			len: 30,
-			role: "war",
-			maker: "corp",
-			field: ["corp", "cult"]
-		},
-		tanker: {
-			name: "Tanker",
-			len: 30,
-			role: "trade",
-			maker: "nomads",
-			field: ["nomads", "corp"]
-		},
-		bulker: {
-			name: "Bulker",
-			len: 33,
-			role: "trade",
-			maker: "settlers",
-			field: ["settlers", "nomads"]
-		},
-		frigate: {
-			name: "Frigate",
-			len: 35,
-			role: "war",
-			maker: "corp",
-			field: ["corp", "cult"]
-		},
-		cruiser: {
-			name: "Cruiser",
-			len: 42,
-			role: "war",
-			maker: "cult",
-			field: ["cult", "corp"]
-		}
-	};
-	/** Every ship there is: the types, then the four cockpit ships (by cockpit id). */
-	var SHIP_IDS = [...Object.keys(SHIP_TYPES), ...Object.keys(COCKPITS)];
-	/** The kinds of place. A region, a station and a planet are flown to; a deck is walked. */
-	var PLACE_KINDS = [
-		"region",
-		"station",
-		"planet",
-		"deck"
-	];
-	/**
-	* The atlas: every place, by id. kind: a PLACE_KINDS word. in: the place it stands in (a deck on its station, a
-	* station in its region), or null. owner: the faction whose it is, or null. ships: the ships a deck is set aboard.
-	* about: one line on what it is.
-	*/
-	var PLACES = {
-		deep: {
-			name: "Open Space",
-			kind: "region",
-			in: null,
-			owner: null,
-			about: "Empty space between the lanes."
-		},
-		lane: {
-			name: "Shipping Lane",
-			kind: "region",
-			in: null,
-			owner: null,
-			about: "Traffic, advertising boards and the law."
-		},
-		belt: {
-			name: "Asteroid Belt",
-			kind: "region",
-			in: null,
-			owner: null,
-			about: "Rock and ore, and the mines cut into it."
-		},
-		yard: {
-			name: "Scrapyard",
-			kind: "region",
-			in: null,
-			owner: null,
-			about: "Dead ships waiting for the breakers."
-		},
-		depot: {
-			name: "Fuel Depot",
-			kind: "region",
-			in: null,
-			owner: null,
-			about: "Tank farms adrift: one spark sets off the lot."
-		},
-		field: {
-			name: "Minefield",
-			kind: "region",
-			in: null,
-			owner: null,
-			about: "Mines left over from an old war."
-		},
-		freeport: {
-			name: "Freeport",
-			kind: "station",
-			in: "lane",
-			owner: "independent",
-			about: "The mercenaries' port on the lane, open to anyone who pays the berth."
-		},
-		dust: {
-			name: "Dust",
-			kind: "planet",
-			in: null,
-			owner: null,
-			about: "A desert world of ore camps under a hard sun."
-		},
-		frost: {
-			name: "Frost",
-			kind: "planet",
-			in: null,
-			owner: null,
-			about: "An ice world: stations in the polar dusk."
-		},
-		hangar: {
-			name: "Hangar Bay",
-			kind: "deck",
-			in: "freeport",
-			owner: null,
-			about: "Freeport's dock, where every ship is boarded."
-		},
-		arrivals: {
-			name: "Arrivals Hall",
-			kind: "deck",
-			in: "freeport",
-			owner: null,
-			about: "Freeport's passenger hall."
-		},
-		admin: {
-			name: "Admin Deck",
-			kind: "deck",
-			in: "freeport",
-			owner: null,
-			about: "Freeport's offices, over the long drop."
-		},
-		brig: {
-			name: "The Brig",
-			kind: "deck",
-			in: "freeport",
-			owner: null,
-			about: "Freeport's cells."
-		},
-		boarding: {
-			name: "Boarding Action",
-			kind: "deck",
-			in: "lane",
-			owner: null,
-			ships: ["cockpit4", "cockpit6"],
-			about: "Two ships alongside in the lane, joined by airlock tubes."
-		},
-		shipbreakers: {
-			name: "Shipbreakers",
-			kind: "deck",
-			in: "yard",
-			owner: null,
-			about: "A hulk in the scrapyard, half stripped."
-		},
-		tankfarm: {
-			name: "Tank Farm",
-			kind: "deck",
-			in: "depot",
-			owner: null,
-			about: "The tank deck of a fuel depot."
-		},
-		rockmine: {
-			name: "Rock Mine",
-			kind: "deck",
-			in: "belt",
-			owner: null,
-			about: "A mine cut into a rock of the belt."
-		},
-		dustworks: {
-			name: "Dustworks",
-			kind: "deck",
-			in: "dust",
-			owner: null,
-			about: "A mining camp on Dust."
-		},
-		icestation: {
-			name: "Ice Station",
-			kind: "deck",
-			in: "frost",
-			owner: null,
-			about: "A station on Frost."
-		}
-	};
-	/** A name in capitals, as a game with a capitals-only font prints it. */
-	var upper = (name) => String(name).toUpperCase();
-	/** The faction id for any id or alias ("merc" gives "independent"); null when there is no such faction. */
-	function factionId(key) {
-		const k = String(key || "").toLowerCase();
-		return Object.prototype.hasOwnProperty.call(FACTIONS, k) ? k : Object.prototype.hasOwnProperty.call(FACTION_ALIAS, k) ? FACTION_ALIAS[k] : null;
-	}
-	/** A faction by any id or alias, with its id: { id, name, short, colour, ... }; null when there is none. */
-	function factionOf(key) {
-		const id = factionId(key);
-		return id ? {
-			id,
-			...FACTIONS[id]
-		} : null;
-	}
-	/**
-	* A ship by any of her names: a type id ("corvette"), a cockpit id ("cockpit4"), her hull id ("silvrado") or her
-	* designation ("FF-37"). Returns { id, kind: "type" | "cockpit", ...her record }; null when there is no such ship.
-	*/
-	function shipOf(key) {
-		const low = String(key || "").toLowerCase();
-		if (Object.prototype.hasOwnProperty.call(SHIP_TYPES, low)) return {
-			id: low,
-			kind: "type",
-			...SHIP_TYPES[low]
-		};
-		for (const id of Object.keys(COCKPITS)) {
-			const c = COCKPITS[id];
-			if (id === low || c.hull === low || c.name.toLowerCase() === low) return {
-				id,
-				kind: "cockpit",
-				...c
-			};
-		}
-		return null;
-	}
-	/** The ids of the places of a kind, in atlas order. */
-	var placesOf = (kind) => Object.keys(PLACES).filter((id) => PLACES[id].kind === kind);
-	/** The ids of the decks that stand in a place (straight in it, not deeper). */
-	var decksIn = (place) => Object.keys(PLACES).filter((id) => PLACES[id].kind === "deck" && PLACES[id].in === place);
-	/** Where a place is: its own id, then what it stands in, outward. whereIs("hangar") is ["hangar", "freeport", "lane"]. */
-	function whereIs(place) {
-		const out = [];
-		for (let id = place; id && PLACES[id] && !out.includes(id); id = PLACES[id].in) out.push(id);
-		return out;
-	}
-	/** The region of space a place is in (itself when it is one); null for a place on a planet or with none. */
-	function regionOf(place) {
-		return whereIs(place).find((p) => PLACES[p].kind === "region") || null;
-	}
-	/** Everything in one object, for a caller that wants to walk it. */
-	var UNIVERSE = {
-		VERSION: 1,
-		FACTIONS,
-		FACTION_ALIAS,
-		LIVERIES,
-		ROLES,
-		GLASS,
-		DOORS,
-		FAMILIES,
-		TRIMS,
-		ROOMS,
-		COCKPITS,
-		SHIP_TYPES,
-		SHIP_IDS,
-		PLACE_KINDS,
-		PLACES
-	};
 	// src/factions/factions.ts
 	/**
 	* Factions (creeds): ink colours that trim an avatar's clothing, bust and
@@ -4120,7 +4828,7 @@ var AvatarGen = (function(exports) {
 		nights: ["#14161a"],
 		mark: "patch"
 	};
-	function own(rec, key) {
+	function own$1(rec, key) {
 		return Object.prototype.hasOwnProperty.call(rec, key) ? rec[key] : void 0;
 	}
 	/**
@@ -4131,13 +4839,13 @@ var AvatarGen = (function(exports) {
 	*/
 	function factionKey(archetype) {
 		const factions = getAvatarConfig().factions;
-		if (own(factions, archetype)) return archetype;
+		if (own$1(factions, archetype)) return archetype;
 		const id = factionId(archetype);
-		return id && own(factions, id) ? id : archetype;
+		return id && own$1(factions, id) ? id : archetype;
 	}
 	/** The active config's faction, a plain grey patch when it has no such faction. */
 	function factionLook(archetype) {
-		return own(getAvatarConfig().factions, factionKey(archetype)) ?? FALLBACK;
+		return own$1(getAvatarConfig().factions, factionKey(archetype)) ?? FALLBACK;
 	}
 	/** Faction keys of the active config, in order. */
 	function factionNames() {
@@ -4163,7 +4871,7 @@ var AvatarGen = (function(exports) {
 		return names[(n >>> 0) % names.length];
 	}
 	function isFactionArchetype(s) {
-		return !!s && !!own(getAvatarConfig().factions, factionKey(s));
+		return !!s && !!own$1(getAvatarConfig().factions, factionKey(s));
 	}
 	/** The faction whose `colorways` include this clothing palette key (job colorways stay untagged). */
 	function factionFromColorway(key) {
@@ -4737,6 +5445,64 @@ var AvatarGen = (function(exports) {
 			default:
 				buf.fillRect(2, 2, 5, 4, jewel, .45);
 				buf.fillRect(57, 2, 5, 4, jewel, .45);
+		}
+	}
+	// src/universe/sceneFor.ts
+	/**
+	* sceneFor: the backdrop for a ship or a place of the shared list (universe.mjs, beside this file).
+	*
+	*   portraitParamsOf(id)                                        // the backdrop the seed rolls, as ever
+	*   { ...portraitParamsOf(id), backgroundType: sceneFor({ cockpit: 'FF-37' }) }   // in her cockpit
+	*   { ...portraitParamsOf(id), backgroundType: sceneFor({ place: 'dustworks' }) } // on Dust
+	*
+	* The scenes it names are never rolled by a seed: asking is the only way to them.
+	*/
+	/**
+	* The scenes a place of the atlas is painted as, the best first. A place not here (a deck, mostly) takes the scene of
+	* what it stands in: the Dustworks is on Dust, the Brig is aboard Freeport.
+	*/
+	var PLACE_SCENES = {
+		dust: ["dust", "planet"],
+		frost: ["frost", "planet"],
+		hangar: ["hangarbay", "hangar"],
+		freeport: ["freeport", "station"]
+	};
+	/** Open space, whichever region of it. */
+	var REGION_SCENES = ["nebula"];
+	/** A cockpit that is not one of the four. */
+	var ANY_COCKPIT = "cockpit";
+	/** The scenes painted for the ships and places of the list, none of them rolled by a seed. */
+	var UNIVERSE_SCENES = [
+		...Object.keys(COCKPITS),
+		"dust",
+		"frost",
+		"hangarbay",
+		"freeport"
+	];
+	var own = (rec, key) => Object.prototype.hasOwnProperty.call(rec, key);
+	/**
+	* The scene name for a cockpit ship or a place of the shared list, to pass as backgroundType.
+	*
+	* cockpit: one of the four cockpit ships gives her own cockpit; any other ship gives the plain cockpit.
+	* place: a planet, the station or the hangar gives its own scene; a deck gives the scene of what it stands in
+	* (dustworks is dust, arrivals is freeport); a region of space, or a deck out in one, gives nebula.
+	* With both, the cockpit wins: the sitter is aboard.
+	*
+	* It only names what the active config can paint, falling back to a plainer scene of the same kind (planet for
+	* dust, station for freeport). It gives undefined when the list has no such ship or place, or the config no scene
+	* for it; as a backgroundType that leaves the seed's own backdrop.
+	*/
+	function sceneFor(ask = {}) {
+		const scenes = getAvatarConfig().scenes;
+		const can = (name) => BUILTIN_BACKGROUNDS.includes(name) || own(scenes, name) && typeof scenes[name] === "function";
+		if (ask.cockpit) {
+			const ship = shipOf(ask.cockpit);
+			if (ship && ship.kind === "cockpit" && can(ship.id)) return ship.id;
+			if (ship && can(ANY_COCKPIT)) return ANY_COCKPIT;
+		}
+		if (ask.place && own(PLACES, ask.place)) for (const id of whereIs(ask.place)) {
+			const scene = (PLACE_SCENES[id] ?? (PLACES[id].kind === "region" ? REGION_SCENES : [])).find(can);
+			if (scene) return scene;
 		}
 	}
 	// src/core/perf.ts
@@ -8100,8 +8866,14 @@ var AvatarGen = (function(exports) {
 		if (down) buf.setPixel(cx, bottom, pal.pupil);
 	}
 	// src/portrait/layers/PortraitBackgrounds.ts
-	/** The space scene names (SPACE_CONFIG); the active list is Object.keys(getAvatarConfig().scenes). */
-	var SCENE_BACKGROUNDS = Object.keys(SPACE_CONFIG.scenes);
+	/**
+	* The space scenes a seed can roll (SPACE_CONFIG): the ones in a job's or the civilian `backgrounds`. The scenes
+	* picked only by name are in UNIVERSE_SCENES; the active list of all is Object.keys(getAvatarConfig().scenes).
+	*/
+	var SCENE_BACKGROUNDS = (() => {
+		const rolled = /* @__PURE__ */ new Set([...SPACE_CONFIG.civilian.backgrounds, ...Object.values(SPACE_CONFIG.jobs).flatMap((j) => j.backgrounds)]);
+		return Object.keys(SPACE_CONFIG.scenes).filter((s) => rolled.has(s));
+	})();
 	/** Seed-stable scene pick used when no backgroundType is passed. */
 	function defaultBackgroundFor(seed, job) {
 		const cfg = getAvatarConfig();
@@ -10236,6 +11008,7 @@ var AvatarGen = (function(exports) {
 	exports.SeededRNG = SeededRNG;
 	exports.TOUCH_HOLD_MS = TOUCH_HOLD_MS;
 	exports.UNIVERSE = UNIVERSE;
+	exports.UNIVERSE_SCENES = UNIVERSE_SCENES;
 	exports.UNIVERSE_VERSION = VERSION;
 	exports.WarmQueue = WarmQueue;
 	exports.applyGearVisual = applyGearVisual;
@@ -10307,6 +11080,7 @@ var AvatarGen = (function(exports) {
 	exports.resetAvatarStats = resetAvatarStats;
 	exports.resolveIdentity = resolveIdentity;
 	exports.rgbToHex = rgbToHex;
+	exports.sceneFor = sceneFor;
 	exports.seedFromName = seedFromName;
 	exports.setAvatarConfig = setAvatarConfig;
 	exports.setAvatarPerf = setAvatarPerf;

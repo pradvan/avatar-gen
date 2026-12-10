@@ -7,6 +7,8 @@
  * Space flavour lives in: jobs (pirate, smuggler, bounty hunter...), scenes
  * (hangar, cockpit, nebula...), factions (corp, cult, pirates...) and the
  * colorway names. The face pools (hair, skin, eyes, noses) are not themed.
+ * The factions, and the scenes named after a ship or a place, are those of
+ * the shared list in src/universe (the same in ship-gen and cockpit-gen).
  *
  * Every list and weight table is walked in order by the seed: reordering or
  * inserting changes which face an existing seed rolls (test PP4 catches it).
@@ -18,6 +20,10 @@ import {
   paintBridge, paintCantina, paintCargo, paintCockpit, paintEngine, paintHangar, paintNebula,
   paintNightcity, paintPlanet, paintStation,
 } from '../portrait/layers/scenes';
+import {
+  paintCockpit1, paintCockpit4, paintCockpit5, paintCockpit6, paintDust, paintFreeport, paintFrost, paintHangarBay,
+} from '../portrait/layers/scenesUniverse';
+import { COCKPITS, PLACES } from '../universe/universe.mjs';
 
 export const SPACE_CONFIG: AvatarConfig = {
   name: 'Space',
@@ -190,6 +196,27 @@ export const SPACE_CONFIG: AvatarConfig = {
     bridge: paintBridge,
     cargo: paintCargo,
     nightcity: paintNightcity,
+    // The ships and places of the shared list (src/universe). No job and no civilian rolls these: they are
+    // picked by name, or through sceneFor({ cockpit, place }). Keep them out of every `backgrounds` pool
+    // above, or the seeds that roll a backdrop there roll another.
+    cockpit1: paintCockpit1,
+    cockpit6: paintCockpit6,
+    cockpit4: paintCockpit4,
+    cockpit5: paintCockpit5,
+    dust: paintDust,
+    frost: paintFrost,
+    hangarbay: paintHangarBay,
+    freeport: paintFreeport,
+  },
+  sceneLabels: {
+    cockpit1: `${COCKPITS.cockpit1.name} cockpit`,
+    cockpit6: `${COCKPITS.cockpit6.name} cockpit`,
+    cockpit4: `${COCKPITS.cockpit4.name} cockpit`,
+    cockpit5: `${COCKPITS.cockpit5.name} cockpit`,
+    dust: PLACES.dust.name,
+    frost: PLACES.frost.name,
+    hangarbay: PLACES.hangar.name,
+    freeport: PLACES.freeport.name,
   },
 
   colorways: [
