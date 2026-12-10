@@ -18,7 +18,7 @@ I'm releasing it so other people can use it in their own projects, and so we can
 ## What it does
 
 - **Deterministic.** The same seed and choices always give the same pixels, on every machine. Save a number, not an image.
-- **Portraits:** face shape, skin, five eye shapes, nose, mouth, age, freckles and marks, 29 hair styles, beards, hats and head coverings (hijab, turban, hood), glasses and other accessories, outfits and colours, job and faction looks, ten painted backdrops, damage marks (0 to 3) and expressions.
+- **Portraits:** face shape, skin, five eye shapes, nose, mouth, age, freckles and marks, 29 hair styles, beards, hats and head coverings (hijab, turban, hood), glasses and other accessories, outfits and colours, job and faction looks, ten painted backdrops a seed can roll and eight more to pick (four cockpits, two planets, a hangar bay, a station), damage marks (0 to 3) and expressions.
 - **Living faces:** blinks, glances, head drift, breathing, passing expressions, a flinch when hit, a wink, looking down, sleeping, lip sync from text, eyes that follow the pointer. A pure function of the seed and the clock, so it is testable and the same on every screen. Many faces can be alive at once.
 - **A tiny doll:** the same person in 6x16 pixels (and 3x8 for crowds), with four facings, a walk, a crawl, blinks and breath, and an optional body model that lets it be shot apart pixel by pixel.
 - **Full body:** a 24x28 sprite from the same identity, with idle, a smooth eight frame walk, sitting, leaning, working, sleeping, cheering, combat moves, and front, side, back and top views.
@@ -50,6 +50,12 @@ Nine skin tones, hair textures from coils and locs to cornrows and braids, head 
 ### Ten painted backdrops
 
 ![One face in front of each backdrop](docs/scenes.png)
+
+### Ships and places to sit in
+
+Eight more backdrops that no seed rolls: you pick them. The cockpits of four ships, each in her own frames and instrument colour, two planets from the ground, a hangar bay and a station concourse. They are the ships and places of [one list shared with the other kits](#one-list-with-the-other-kits).
+
+![Eight faces: in the cockpits of the PC-17, DE-32, FF-37 and PG-27, on Dust, on Frost, in the Hangar Bay and in Freeport](docs/universe.png)
 
 ### Faces that feel alive
 
@@ -208,7 +214,7 @@ Measured in Chromium as a phone (844x390 at 3 pixels a pixel, the processor slow
 
 - A job changes only the job's own look (outfit, colours, its hat, beard and accessory pools); the rest is the seed's own face.
 - A `factionArchetype` dyes the clothes in one of the faction's colours, after every roll; a `clothingColor` you pass wins.
-- Portrait-only params: `backgroundType`, `backgroundColor` (for `solid` and `gradient`), `damage` (0 to 3).
+- Portrait-only params: `backgroundType` (a scene name; left out, the seed rolls one of its job's), `backgroundColor` (for `solid` and `gradient`), `damage` (0 to 3). `sceneFor({ cockpit, place })` names the scene for a ship or a place (see [One list with the other kits](#one-list-with-the-other-kits)).
 - Gear: `applyGearVisual(identity, { suit, head, accessory })` puts on equipped items.
 
 Helpers for building an editor: `eyewearOf` / `extraOf` / `withAccessories(rolled, { eyewear, extra })` offer one thing on the eyes and one other accessory; `FACE_WIDTHS` / `FACE_LENGTHS` / `widthName` / `lengthName` name the head's stretch; `seedFromName(name)` gives a name its own face (trimmed, case blind); `attributeChoices(cfg)` lists every value for a config, labelled.
@@ -217,7 +223,7 @@ Bodies: `generateFrames(look)` gives every pose (`walk` is the four key frames);
 
 ## Make it your own
 
-Every "what can a face be" choice sits in one object, `SPACE_CONFIG` in [`src/config/space.ts`](src/config/space.ts): gender and colour weights, hair and facial-hair pools, noses, eye shapes, ages, skin marks, head coverings, hats, accessories, roll chances, jobs (garments, colours, backdrops and the job's own hat, beard and accessory pools), civilian sets, factions (colours and creed mark), scenes (name to painter function), colour names, extra palettes, name pools and editor option lists.
+Every "what can a face be" choice sits in one object, `SPACE_CONFIG` in [`src/config/space.ts`](src/config/space.ts): gender and colour weights, hair and facial-hair pools, noses, eye shapes, ages, skin marks, head coverings, hats, accessories, roll chances, jobs (garments, colours, backdrops and the job's own hat, beard and accessory pools), civilian sets, factions (colours and creed mark), scenes (name to painter function, and a display name where it wants one), colour names, extra palettes, name pools and editor option lists.
 
 Edit that file in your copy, or pass your own config once at start-up, before drawing:
 
@@ -240,7 +246,29 @@ Rules a config follows:
 - **New attributes roll on a side stream**, so adding them moves nothing else (see `resolveIdentity`).
 - **One look per page.** The config is global: set it before drawing anything.
 
-What is space flavour in the default: the jobs (pirate, bounty hunter, patrol guard, escort, trader, miner, salvager, smuggler, pilot), the scenes (hangar, nebula, cockpit, cantina, station, engine, planet, bridge, cargo, nightcity), the factions and some colours (cyan, purple and pink hair; red, gold and cybernetic eyes). The face pools themselves are neutral.
+What is space flavour in the default: the jobs (pirate, bounty hunter, patrol guard, escort, trader, miner, salvager, smuggler, pilot), the scenes (hangar, nebula, cockpit, cantina, station, engine, planet, bridge, cargo, nightcity, and the eight picked by name: cockpit1, cockpit6, cockpit4, cockpit5, dust, frost, hangarbay, freeport), the factions and some colours (cyan, purple and pink hair; red, gold and cybernetic eyes). The face pools themselves are neutral.
+
+## One list with the other kits
+
+The six factions, the four cockpit ships and the places a face can be seen in are not this kit's own invention: they come from [universe-gen](https://github.com/pradvan/universe-gen), one small file that [ship-gen](https://github.com/pradvan/ship-gen), [cockpit-gen](https://github.com/pradvan/cockpit-gen) and this kit all carry a copy of (`src/universe/universe.mjs`, stamped in `src/universe/UNIVERSE-VERSION`). A test holds the tables here to it, so the Pirates wear the same red and the FF-37 is the same frigate in every kit and every game.
+
+- **Factions.** `SPACE_CONFIG.factions` has the list's six ids in the list's order. Each one's first colour is the one colour the list knows that side by, its chest mark is the list's mark and its label the list's name. The sixth faction's id is `independent` and its name is Mercenaries; `merc` and `mercenaries` are taken wherever a faction key is, and paint the same pixels.
+- **Scenes.** Eight backdrops for the list's ships and places: `cockpit1`, `cockpit6`, `cockpit4` and `cockpit5` (the inside of the PC-17, DE-32, FF-37 and PG-27, each with her own cut of glass and the frame, hull and instrument colours cockpit-gen paints her in), `dust` and `frost` (the two planets, from the ground), `hangarbay` (Freeport's dock) and `freeport` (its concourse, hung with the Mercenaries' grey). No job and no civilian rolls them, so every seed keeps the backdrop it had: pass one as `backgroundType`, or ask for it.
+- **`sceneFor({ cockpit, place })`** gives the scene name for a cockpit ship (by cockpit id, hull id or designation) or for a place id. A deck gives the scene of what it stands in (`dustworks` is `dust`, `brig` is `freeport`), open space gives `nebula`, any other ship the plain `cockpit`. It only names a scene the active config can paint, and gives `undefined` when there is none: as a `backgroundType` that leaves the seed's own backdrop.
+
+```ts
+import { resolveIdentity, portraitParamsOf, CharacterPortraitGenerator, sceneFor } from './avatar/face';
+
+const id = resolveIdentity(1337, { job: 'pilot', factionArchetype: 'merc' });                // painted as independent
+const params = { ...portraitParamsOf(id), backgroundType: sceneFor({ cockpit: 'FF-37' }) };  // 'cockpit4'
+const face = new CharacterPortraitGenerator(id.seed).generateCanvas(params);
+
+sceneFor({ place: 'dustworks' });  // 'dust'
+sceneFor({ place: 'hangar' });     // 'hangarbay'
+sceneFor({ place: 'belt' });       // 'nebula'
+```
+
+The list itself is exported too: `UNIVERSE`, `UNIVERSE_VERSION`, `FACTIONS`, `FACTION_ALIAS`, `COCKPITS`, `SHIP_TYPES`, `SHIP_IDS`, `PLACES`, and the helpers `factionId("merc")`, `factionOf`, `shipOf("FF-37")`, `placesOf`, `decksIn`, `whereIs("hangar")`, `regionOf` and `upper`. `UNIVERSE_SCENES` lists the eight scenes. Do not edit the copy: change the list in universe-gen, then copy it again.
 
 ## The Avatar Studio
 
@@ -259,6 +287,7 @@ src/
   body/       AvatarWalkerGenerator (full-body frames)
   doll/       the 6x16 doll: grid, look, poses and clock, drawing; wounds, held items, the pixel font
   factions/   archetypes, faction colours, creed dressing
+  universe/   the list shared with ship-gen and cockpit-gen (a stamped copy), and sceneFor
   damage/     damage levels and face marks
   core/       SeededRNG, PixelBuffer
   data/       bundled JSON (face templates, names, palettes, hair)
@@ -287,9 +316,9 @@ npm run build        # dist/ (JS and type declarations)
 
 The cost is measured by `node scripts/perf/lab.cjs` (the bundle in real Chromium as a slowed phone; the head of the file lists its modes: `bench`, `show`, `pool`, `match`, `frame`, `alloc`, `load`, `prof`, `picture`). `test/perf.test.ts` holds the counts (canvases made, faces built, pieces a frame) and `test/picture.test.ts` the pixels, with the shortcuts on and off.
 
-Looking at art changes: `node scripts/sheet.mjs out.png` (a crew), `node scripts/catalog.mjs out.png hair` (one face per value: also `hat`, `garment`, `facial`, `accessory`, `face`, `eyes`, `marks`), `node scripts/body-sheet.mjs out.png hair` (bodies), `node scripts/live-sheet.mjs out.png` (living face states), `node scripts/walk-sheet.mjs out.png` (the walk), `node scripts/doll-sheet.mjs out.png` (dolls in every facing and pose). They read the bundle, so run `npm run bundle` first.
+Looking at art changes: `node scripts/sheet.mjs out.png` (a crew), `node scripts/catalog.mjs out.png hair` (one face per value: also `hat`, `garment`, `facial`, `accessory`, `face`, `eyes`, `marks`), `node scripts/body-sheet.mjs out.png hair` (bodies), `node scripts/live-sheet.mjs out.png` (living face states), `node scripts/walk-sheet.mjs out.png` (the walk), `node scripts/doll-sheet.mjs out.png` (dolls in every facing and pose), `node scripts/scene-sheet.mjs out.png` (backdrops alone and behind faces: the ones picked by name, or `all`, `rolled`, or a list of names). They read the bundle, so run `npm run bundle` first.
 
-The identity rolls, body sprites and dolls are pinned by pixel-hash goldens (`test/portraitSelfTest.ts`, `test/doll.test.ts`). If you change a roll pool or a painter on purpose, those tests fail: check the change on a sheet, then regenerate the goldens and say why in the pull request.
+The identity rolls, body sprites and dolls are pinned by pixel-hash goldens (`test/portraitSelfTest.ts`, `test/doll.test.ts`), the backdrops picked by name by `test/universeScenes.test.ts`. If you change a roll pool or a painter on purpose, those tests fail: check the change on a sheet, then regenerate the goldens and say why in the pull request.
 
 ## Contributing
 

@@ -5,6 +5,7 @@
 //   docs/living.png   one face through the LivingFace cues
 //   docs/walk.png     the stride frame by frame
 //   docs/hair.png, docs/hats.png, docs/scenes.png, docs/skin.png   one face per value
+//   docs/universe.png the backdrops of the shared list: the four cockpits, Dust, Frost, the Hangar Bay, Freeport
 //   docs/worlds.png   the same seeds in the space config and the village example
 //   docs/doll.png     the 6 x 16 doll beside its portrait: four facings, a step, shot apart, crawling
 //   docs/crowd.png    the 3 x 8 crowd doll: a crowd, one lying down, one crawling, two armed
@@ -144,7 +145,16 @@ const plain = { backgroundType: 'gradient' };
 const hairColors = ['black', 'brown', 'auburn', 'blonde', 'ginger', 'gray'];
 save('hair.png', sheet(per(A.drawableHairStyles(), (h, i) => portrait(300 + i, { hairStyle: h, hairColor: hairColors[i % hairColors.length], headwear: 'none', facialHair: 'none', accessories: [] }, plain)), 10, 96, 96, 6, 18));
 save('hats.png', sheet(per(A.DRAWABLE_HEADWEAR.filter((h) => h !== 'none'), (h, i) => portrait(500 + i, { headwear: h, accessories: [] }, plain)), 10, 96, 96, 6, 18));
-save('scenes.png', sheet(per(Object.keys(A.getAvatarConfig().scenes), (s) => portrait(2024, {}, { backgroundType: s })), 5, 128, 128, 6, 18));
+save('scenes.png', sheet(per(A.SCENE_BACKGROUNDS, (s) => portrait(2024, {}, { backgroundType: s })), 5, 128, 128, 6, 18));
+// the ships and places of the shared list, each behind someone who would be there
+{
+  const cast = {
+    cockpit1: [808, { job: 'pilot' }], cockpit6: [4242, { job: 'salvager' }], cockpit4: [31337, { job: 'pirate' }], cockpit5: [303, { job: 'patrol_guard' }],
+    dust: [2024, { job: 'miner' }], frost: [90210, { job: 'salvager' }], hangarbay: [777, { job: 'escort' }], freeport: [5150, { job: 'trader', factionArchetype: 'merc' }],
+  };
+  const labels = A.getAvatarConfig().sceneLabels ?? {};
+  save('universe.png', sheet(A.UNIVERSE_SCENES.map((s) => [labels[s] ?? s, portrait(cast[s][0], cast[s][1], { backgroundType: A.sceneFor({ cockpit: s, place: s === 'hangarbay' ? 'hangar' : s }) })]), 4, 192, 192, 6, 18));
+}
 save('skin.png', sheet(per(['pale', 'fair', 'light', 'olive', 'medium', 'tan', 'brown', 'dark', 'deep'], (t, i) => portrait(4242, { skinTone: t, headwear: 'none', accessories: [], facialHair: 'none', hairStyle: ['curly', 'locs', 'bun', 'afro', 'wavy', 'braids', 'coils', 'long', 'cornrows'][i] }, plain)), 9, 96, 96, 6, 18));
 
 // the same seeds, two worlds
