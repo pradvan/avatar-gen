@@ -2,12 +2,15 @@
  * Factions (creeds): ink colours that trim an avatar's clothing, bust and
  * portrait backdrop, plus the mark shape each one stamps. The roster comes
  * from the active AvatarConfig (`factions`); space has settlers, corp,
- * pirates, cult, nomads and independent.
+ * pirates, cult, nomads and independent: the six of the shared list
+ * (src/universe/universe.mjs), under the same ids. A name the list knows a
+ * faction by ("merc", "mercenaries") is taken wherever a faction key is.
  */
 
 import { getAvatarConfig } from '../config/active';
 import { SPACE_CONFIG } from '../config/space';
 import type { CreedMark, FactionLook } from '../config/types';
+import { factionId } from '../universe/universe.mjs';
 
 export type SpaceFaction = 'settlers' | 'corp' | 'pirates' | 'cult' | 'nomads' | 'independent';
 /** A faction key of the active config (the space names autocomplete). */
@@ -27,9 +30,22 @@ function own<T>(rec: Record<string, T>, key: string): T | undefined {
   return Object.prototype.hasOwnProperty.call(rec, key) ? rec[key] : undefined;
 }
 
+/**
+ * The active config's key for a faction key. A key the config has is itself;
+ * another name the shared list knows a faction by ("merc" and "mercenaries"
+ * are independent) gives that faction when the config has it. Anything else
+ * comes back as it was.
+ */
+export function factionKey(archetype: FactionArchetype): FactionArchetype {
+  const factions = getAvatarConfig().factions;
+  if (own(factions, archetype)) return archetype;
+  const id = factionId(archetype);
+  return id && own(factions, id) ? id : archetype;
+}
+
 /** The active config's faction, a plain grey patch when it has no such faction. */
 export function factionLook(archetype: FactionArchetype): FactionLook {
-  return own(getAvatarConfig().factions, archetype) ?? FALLBACK;
+  return own(getAvatarConfig().factions, factionKey(archetype)) ?? FALLBACK;
 }
 
 /** Faction keys of the active config, in order. */
@@ -61,7 +77,7 @@ export function factionFromSeed(seed: number): FactionArchetype | undefined {
 }
 
 export function isFactionArchetype(s: string | undefined | null): s is FactionArchetype {
-  return !!s && !!own(getAvatarConfig().factions, s);
+  return !!s && !!own(getAvatarConfig().factions, factionKey(s));
 }
 
 /** The faction whose `colorways` include this clothing palette key (job colorways stay untagged). */
@@ -76,6 +92,6 @@ export function factionFromColorway(key: string | undefined): FactionArchetype |
 /** Clothing palette key dyed in a faction's colours (shade 1 = its second colorway, when it has one). */
 export function factionColorwayKey(archetype: FactionArchetype, shade = 0): string {
   const ways = factionLook(archetype).colorways;
-  if (!ways?.length) return `faction_${archetype}`;
+  if (!ways?.length) return `faction_${factionKey(archetype)}`;
   return ways[Math.min(shade, ways.length - 1)]!;
 }

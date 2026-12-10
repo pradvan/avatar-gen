@@ -62,7 +62,7 @@
   ],
   "scripts": {
     "dev": "vite",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-universe.mjs",
     "build:demo": "vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

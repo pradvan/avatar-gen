@@ -168,13 +168,15 @@ export const SPACE_CONFIG: AvatarConfig = {
     },
   },
 
+  // The six factions of the shared list (src/universe/universe.mjs), under its ids and in its order: each one's
+  // first jewel is the colour the list knows it by, its mark and its name are the list's (test/universe.test.ts).
   factions: {
-    settlers: { jewels: ['#6ecf7a', '#b8c86a'], nights: ['#14301c', '#2a3014'], mark: 'leaf', colorways: ['faction_settlers', 'faction_settlers_b'] },
-    corp: { jewels: ['#3d8fd4', '#5a6ec8'], nights: ['#0c2234', '#14182e'], mark: 'rank', colorways: ['faction_corp', 'faction_corp_b'] },
-    pirates: { jewels: ['#c83a48'], nights: ['#2a1014'], mark: 'sash', colorways: ['faction_pirates'] },
-    cult: { jewels: ['#8a4ec8'], nights: ['#1a1028'], mark: 'medallion', colorways: ['faction_cult'] },
-    nomads: { jewels: ['#d4893a'], nights: ['#2a180c'], mark: 'wrap', colorways: ['faction_nomads'] },
-    independent: { jewels: ['#7a8490'], nights: ['#14161a'], mark: 'patch', colorways: ['faction_independent'] },
+    settlers: { label: 'Settlers', jewels: ['#6ecf7a', '#b8c86a'], nights: ['#14301c', '#2a3014'], mark: 'leaf', colorways: ['faction_settlers', 'faction_settlers_b'] },
+    corp: { label: 'Corp', jewels: ['#3d8fd4', '#5a6ec8'], nights: ['#0c2234', '#14182e'], mark: 'rank', colorways: ['faction_corp', 'faction_corp_b'] },
+    pirates: { label: 'Pirates', jewels: ['#c83a48'], nights: ['#2a1014'], mark: 'sash', colorways: ['faction_pirates'] },
+    cult: { label: 'Cult', jewels: ['#8a4ec8'], nights: ['#1a1028'], mark: 'medallion', colorways: ['faction_cult'] },
+    nomads: { label: 'Nomads', jewels: ['#d4893a'], nights: ['#2a180c'], mark: 'wrap', colorways: ['faction_nomads'] },
+    independent: { label: 'Mercenaries', jewels: ['#7a8490'], nights: ['#14161a'], mark: 'patch', colorways: ['faction_independent'] },
   },
 
   scenes: {

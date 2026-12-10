@@ -19,7 +19,7 @@
 
 import { SeededRNG } from '../core/SeededRNG';
 import type { JawCurve, PortraitParams } from '../portrait/PortraitTypes';
-import type { FactionArchetype } from '../factions/factions';
+import { factionKey, type FactionArchetype } from '../factions/factions';
 import { getAvatarConfig, jobFacePools } from '../config/active';
 import { EYEWEAR } from './slots'; // accessories that already sit on the eyes (no glasses on top of these)
 
@@ -297,7 +297,7 @@ export function resolveIdentity(seed: number, overrides: IdentityOverrides = {})
     : jobLook?.colorway;
   // A faction dyes the clothes in its colours: taken after every roll, so nothing else moves;
   // a colour picked by hand wins. A faction with two colorways wears either (side stream).
-  const arch = overrides.factionArchetype;
+  const arch = overrides.factionArchetype && factionKey(overrides.factionArchetype);
   const factionWays = arch && Object.prototype.hasOwnProperty.call(cfg.factions, arch) ? cfg.factions[arch]!.colorways ?? [] : [];
   const factionColorway = factionWays.length ? pickAt(factionWays, sFaction) : undefined;
   const clothingColor = overrides.clothingColor || factionColorway || (jobLook ? jobColorway! : civilianColorway);

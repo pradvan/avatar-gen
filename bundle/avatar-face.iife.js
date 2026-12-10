@@ -2937,36 +2937,42 @@ var AvatarGen = (function(exports) {
 		},
 		factions: {
 			settlers: {
+				label: "Settlers",
 				jewels: ["#6ecf7a", "#b8c86a"],
 				nights: ["#14301c", "#2a3014"],
 				mark: "leaf",
 				colorways: ["faction_settlers", "faction_settlers_b"]
 			},
 			corp: {
+				label: "Corp",
 				jewels: ["#3d8fd4", "#5a6ec8"],
 				nights: ["#0c2234", "#14182e"],
 				mark: "rank",
 				colorways: ["faction_corp", "faction_corp_b"]
 			},
 			pirates: {
+				label: "Pirates",
 				jewels: ["#c83a48"],
 				nights: ["#2a1014"],
 				mark: "sash",
 				colorways: ["faction_pirates"]
 			},
 			cult: {
+				label: "Cult",
 				jewels: ["#8a4ec8"],
 				nights: ["#1a1028"],
 				mark: "medallion",
 				colorways: ["faction_cult"]
 			},
 			nomads: {
+				label: "Nomads",
 				jewels: ["#d4893a"],
 				nights: ["#2a180c"],
 				mark: "wrap",
 				colorways: ["faction_nomads"]
 			},
 			independent: {
+				label: "Mercenaries",
 				jewels: ["#7a8490"],
 				nights: ["#14161a"],
 				mark: "patch",
@@ -3526,6 +3532,650 @@ var AvatarGen = (function(exports) {
 			])
 		};
 	}
+	// src/universe/universe.mjs
+	/** Bumped by one on every change to this file's data. A copy says which it is. */
+	var VERSION = 1;
+	/**
+	* The six factions. colour: the one colour a side is known by everywhere (flags, names, standings). emblem: its sign in
+	* words. mark: the shape it wears on the chest. home: its home station. family, glass, door: how it builds its ships
+	* (rounded or straight hulls, the canopy's cut, how the airlock opens).
+	*/
+	var FACTIONS = {
+		settlers: {
+			name: "Settlers",
+			short: "SET",
+			colour: "#6ecf7a",
+			emblem: "shield and sprout",
+			mark: "leaf",
+			motto: "WE CAME TO BUILD. WE STAY TO KEEP IT.",
+			home: "Settlers Home",
+			family: "round",
+			glass: "bubble",
+			door: "plug"
+		},
+		corp: {
+			name: "Corp",
+			short: "CORP",
+			colour: "#3d8fd4",
+			emblem: "hexagon and chevrons",
+			mark: "rank",
+			motto: "EVERY SECTOR IS AN ASSET.",
+			home: "Corp Home",
+			family: "straight",
+			glass: "raked",
+			door: "blast"
+		},
+		pirates: {
+			name: "Pirates",
+			short: "PIR",
+			colour: "#c83a48",
+			emblem: "triangle and skull",
+			mark: "sash",
+			motto: "TAKE WHAT FLIES. BURN WHAT DOES NOT.",
+			home: "Pirates Home",
+			family: "round",
+			glass: "bands",
+			door: "iris"
+		},
+		cult: {
+			name: "Cult",
+			short: "CULT",
+			colour: "#8a4ec8",
+			emblem: "triangle and eye",
+			mark: "medallion",
+			motto: "THE GATE WATCHES. WE ANSWER.",
+			home: "Cult Home",
+			family: "round",
+			glass: "slit",
+			door: "iris"
+		},
+		nomads: {
+			name: "Nomads",
+			short: "NOM",
+			colour: "#d4893a",
+			emblem: "diamond and compass star",
+			mark: "wrap",
+			motto: "NO HOME BUT THE WAY.",
+			home: "Nomads Home",
+			family: "straight",
+			glass: "bomber",
+			door: "blast"
+		},
+		independent: {
+			name: "Mercenaries",
+			short: "MERC",
+			colour: "#7a8490",
+			emblem: "square and crossed blades",
+			mark: "patch",
+			motto: "FREEPORT IS OURS. THE REST IS PAY.",
+			home: "Freeport",
+			family: "straight",
+			glass: "plain",
+			door: "double"
+		}
+	};
+	/** Other ids the sixth faction goes by. Resolve any id through factionId(). */
+	var FACTION_ALIAS = {
+		merc: "independent",
+		mercenaries: "independent"
+	};
+	/** Paint a ship wears over a faction's lines without being a faction of its own. The police fly Corp hulls. */
+	var LIVERIES = { police: {
+		name: "Police",
+		short: "POL",
+		colour: "#1e5aff",
+		base: "corp"
+	} };
+	/** What a ship is for. The word is what a register prints. */
+	var ROLES = {
+		trade: "Merchant",
+		war: "Warship",
+		law: "Patrol"
+	};
+	/** The cuts of cockpit glass, the ways an airlock opens, the two families of hull lines, the four cockpit trims. */
+	var GLASS = [
+		"bubble",
+		"raked",
+		"plain",
+		"bands",
+		"slit",
+		"bomber"
+	];
+	var DOORS = [
+		"plug",
+		"blast",
+		"iris",
+		"double"
+	];
+	var FAMILIES = ["round", "straight"];
+	var TRIMS = [
+		"civilian",
+		"utility",
+		"military",
+		"luxury"
+	];
+	/** The rooms a ship is made of, and what a panel calls each. crewed: it needs a crew, and so air, to work. */
+	var ROOMS = {
+		bridge: {
+			name: "Bridge",
+			label: "BRIDGE",
+			crewed: true
+		},
+		reactor: {
+			name: "Reactor",
+			label: "REACTOR",
+			crewed: false
+		},
+		engine: {
+			name: "Engine",
+			label: "ENGINE",
+			crewed: false
+		},
+		weapons: {
+			name: "Weapons",
+			label: "GUNS",
+			crewed: true
+		},
+		fuel: {
+			name: "Fuel",
+			label: "FUEL",
+			crewed: false
+		},
+		cargo: {
+			name: "Cargo",
+			label: "CARGO",
+			crewed: false
+		},
+		crew: {
+			name: "Crew",
+			label: "CREW",
+			crewed: true
+		}
+	};
+	/**
+	* The four cockpit ships: each cockpit is one ship with one hull. name: her designation (the type's letters and her
+	* length in metres). type: the designation spelled out. trim: her cockpit's fit. hull: her hull's id in ship-gen. len:
+	* metres. family, glass, door: as a faction's. ink: the colour of her instruments. maker: whose lines she has.
+	* field: who flies her. In the order a ship picker shows them.
+	*/
+	var COCKPITS = {
+		cockpit1: {
+			name: "PC-17",
+			type: "Patrol Craft",
+			trim: "civilian",
+			hull: "civix",
+			len: 17.7,
+			family: "round",
+			glass: "bubble",
+			door: "plug",
+			ink: "#ffb030",
+			role: "war",
+			maker: "settlers",
+			field: ["settlers", "independent"]
+		},
+		cockpit6: {
+			name: "DE-32",
+			type: "Destroyer Escort",
+			trim: "utility",
+			hull: "takoma",
+			len: 32.3,
+			family: "straight",
+			glass: "bomber",
+			door: "blast",
+			ink: "#3cdc64",
+			role: "war",
+			maker: "nomads",
+			field: ["nomads", "settlers"]
+		},
+		cockpit4: {
+			name: "FF-37",
+			type: "Frigate",
+			trim: "military",
+			hull: "silvrado",
+			len: 37.4,
+			family: "round",
+			glass: "bands",
+			door: "iris",
+			ink: "#ff5040",
+			role: "war",
+			maker: "pirates",
+			field: ["pirates", "cult"]
+		},
+		cockpit5: {
+			name: "PG-27",
+			type: "Patrol Gunboat",
+			trim: "luxury",
+			hull: "aurum",
+			len: 27.4,
+			family: "straight",
+			glass: "raked",
+			door: "double",
+			ink: "#ffd890",
+			role: "war",
+			maker: "corp",
+			field: ["corp", "independent"]
+		}
+	};
+	/**
+	* The ship types, smallest first. len: metres. role: a key of ROLES. maker: who builds her (the paint and lines she
+	* wears unless someone else flies her). field: who flies her, the maker first. livery: paint she always wears.
+	*/
+	var SHIP_TYPES = {
+		shuttle: {
+			name: "Shuttle",
+			len: 8,
+			role: "trade",
+			maker: "settlers",
+			field: ["settlers", "independent"]
+		},
+		courier: {
+			name: "Courier",
+			len: 10,
+			role: "trade",
+			maker: "nomads",
+			field: ["nomads", "independent"]
+		},
+		tug: {
+			name: "Tug",
+			len: 13,
+			role: "trade",
+			maker: "pirates",
+			field: ["pirates", "nomads"]
+		},
+		fighter: {
+			name: "Fighter",
+			len: 15,
+			role: "war",
+			maker: "pirates",
+			field: [
+				"pirates",
+				"cult",
+				"corp"
+			]
+		},
+		cutter: {
+			name: "Cutter",
+			len: 15,
+			role: "law",
+			maker: "corp",
+			field: ["corp"],
+			livery: "police"
+		},
+		interceptor: {
+			name: "Interceptor",
+			len: 19,
+			role: "law",
+			maker: "corp",
+			field: ["corp"],
+			livery: "police"
+		},
+		hauler: {
+			name: "Hauler",
+			len: 20,
+			role: "trade",
+			maker: "pirates",
+			field: [
+				"pirates",
+				"nomads",
+				"settlers"
+			]
+		},
+		gunship: {
+			name: "Gunship",
+			len: 21,
+			role: "war",
+			maker: "pirates",
+			field: [
+				"pirates",
+				"corp",
+				"cult"
+			]
+		},
+		freighter: {
+			name: "Freighter",
+			len: 26,
+			role: "trade",
+			maker: "nomads",
+			field: ["nomads", "settlers"]
+		},
+		corvette: {
+			name: "Corvette",
+			len: 27,
+			role: "war",
+			maker: "corp",
+			field: ["corp", "cult"]
+		},
+		destroyer: {
+			name: "Destroyer",
+			len: 30,
+			role: "war",
+			maker: "corp",
+			field: ["corp", "cult"]
+		},
+		tanker: {
+			name: "Tanker",
+			len: 30,
+			role: "trade",
+			maker: "nomads",
+			field: ["nomads", "corp"]
+		},
+		bulker: {
+			name: "Bulker",
+			len: 33,
+			role: "trade",
+			maker: "settlers",
+			field: ["settlers", "nomads"]
+		},
+		frigate: {
+			name: "Frigate",
+			len: 35,
+			role: "war",
+			maker: "corp",
+			field: ["corp", "cult"]
+		},
+		cruiser: {
+			name: "Cruiser",
+			len: 42,
+			role: "war",
+			maker: "cult",
+			field: ["cult", "corp"]
+		}
+	};
+	/** Every ship there is: the types, then the four cockpit ships (by cockpit id). */
+	var SHIP_IDS = [...Object.keys(SHIP_TYPES), ...Object.keys(COCKPITS)];
+	/** The kinds of place. A region, a station and a planet are flown to; a deck is walked. */
+	var PLACE_KINDS = [
+		"region",
+		"station",
+		"planet",
+		"deck"
+	];
+	/**
+	* The atlas: every place, by id. kind: a PLACE_KINDS word. in: the place it stands in (a deck on its station, a
+	* station in its region), or null. owner: the faction whose it is, or null. ships: the ships a deck is set aboard.
+	* about: one line on what it is.
+	*/
+	var PLACES = {
+		deep: {
+			name: "Open Space",
+			kind: "region",
+			in: null,
+			owner: null,
+			about: "Empty space between the lanes."
+		},
+		lane: {
+			name: "Shipping Lane",
+			kind: "region",
+			in: null,
+			owner: null,
+			about: "Traffic, advertising boards and the law."
+		},
+		belt: {
+			name: "Asteroid Belt",
+			kind: "region",
+			in: null,
+			owner: null,
+			about: "Rock and ore, and the mines cut into it."
+		},
+		yard: {
+			name: "Scrapyard",
+			kind: "region",
+			in: null,
+			owner: null,
+			about: "Dead ships waiting for the breakers."
+		},
+		depot: {
+			name: "Fuel Depot",
+			kind: "region",
+			in: null,
+			owner: null,
+			about: "Tank farms adrift: one spark sets off the lot."
+		},
+		field: {
+			name: "Minefield",
+			kind: "region",
+			in: null,
+			owner: null,
+			about: "Mines left over from an old war."
+		},
+		freeport: {
+			name: "Freeport",
+			kind: "station",
+			in: "lane",
+			owner: "independent",
+			about: "The mercenaries' port on the lane, open to anyone who pays the berth."
+		},
+		dust: {
+			name: "Dust",
+			kind: "planet",
+			in: null,
+			owner: null,
+			about: "A desert world of ore camps under a hard sun."
+		},
+		frost: {
+			name: "Frost",
+			kind: "planet",
+			in: null,
+			owner: null,
+			about: "An ice world: stations in the polar dusk."
+		},
+		hangar: {
+			name: "Hangar Bay",
+			kind: "deck",
+			in: "freeport",
+			owner: null,
+			about: "Freeport's dock, where every ship is boarded."
+		},
+		arrivals: {
+			name: "Arrivals Hall",
+			kind: "deck",
+			in: "freeport",
+			owner: null,
+			about: "Freeport's passenger hall."
+		},
+		admin: {
+			name: "Admin Deck",
+			kind: "deck",
+			in: "freeport",
+			owner: null,
+			about: "Freeport's offices, over the long drop."
+		},
+		brig: {
+			name: "The Brig",
+			kind: "deck",
+			in: "freeport",
+			owner: null,
+			about: "Freeport's cells."
+		},
+		boarding: {
+			name: "Boarding Action",
+			kind: "deck",
+			in: "lane",
+			owner: null,
+			ships: ["cockpit4", "cockpit6"],
+			about: "Two ships alongside in the lane, joined by airlock tubes."
+		},
+		shipbreakers: {
+			name: "Shipbreakers",
+			kind: "deck",
+			in: "yard",
+			owner: null,
+			about: "A hulk in the scrapyard, half stripped."
+		},
+		tankfarm: {
+			name: "Tank Farm",
+			kind: "deck",
+			in: "depot",
+			owner: null,
+			about: "The tank deck of a fuel depot."
+		},
+		rockmine: {
+			name: "Rock Mine",
+			kind: "deck",
+			in: "belt",
+			owner: null,
+			about: "A mine cut into a rock of the belt."
+		},
+		dustworks: {
+			name: "Dustworks",
+			kind: "deck",
+			in: "dust",
+			owner: null,
+			about: "A mining camp on Dust."
+		},
+		icestation: {
+			name: "Ice Station",
+			kind: "deck",
+			in: "frost",
+			owner: null,
+			about: "A station on Frost."
+		}
+	};
+	/** A name in capitals, as a game with a capitals-only font prints it. */
+	var upper = (name) => String(name).toUpperCase();
+	/** The faction id for any id or alias ("merc" gives "independent"); null when there is no such faction. */
+	function factionId(key) {
+		const k = String(key || "").toLowerCase();
+		return Object.prototype.hasOwnProperty.call(FACTIONS, k) ? k : Object.prototype.hasOwnProperty.call(FACTION_ALIAS, k) ? FACTION_ALIAS[k] : null;
+	}
+	/** A faction by any id or alias, with its id: { id, name, short, colour, ... }; null when there is none. */
+	function factionOf(key) {
+		const id = factionId(key);
+		return id ? {
+			id,
+			...FACTIONS[id]
+		} : null;
+	}
+	/**
+	* A ship by any of her names: a type id ("corvette"), a cockpit id ("cockpit4"), her hull id ("silvrado") or her
+	* designation ("FF-37"). Returns { id, kind: "type" | "cockpit", ...her record }; null when there is no such ship.
+	*/
+	function shipOf(key) {
+		const low = String(key || "").toLowerCase();
+		if (Object.prototype.hasOwnProperty.call(SHIP_TYPES, low)) return {
+			id: low,
+			kind: "type",
+			...SHIP_TYPES[low]
+		};
+		for (const id of Object.keys(COCKPITS)) {
+			const c = COCKPITS[id];
+			if (id === low || c.hull === low || c.name.toLowerCase() === low) return {
+				id,
+				kind: "cockpit",
+				...c
+			};
+		}
+		return null;
+	}
+	/** The ids of the places of a kind, in atlas order. */
+	var placesOf = (kind) => Object.keys(PLACES).filter((id) => PLACES[id].kind === kind);
+	/** The ids of the decks that stand in a place (straight in it, not deeper). */
+	var decksIn = (place) => Object.keys(PLACES).filter((id) => PLACES[id].kind === "deck" && PLACES[id].in === place);
+	/** Where a place is: its own id, then what it stands in, outward. whereIs("hangar") is ["hangar", "freeport", "lane"]. */
+	function whereIs(place) {
+		const out = [];
+		for (let id = place; id && PLACES[id] && !out.includes(id); id = PLACES[id].in) out.push(id);
+		return out;
+	}
+	/** The region of space a place is in (itself when it is one); null for a place on a planet or with none. */
+	function regionOf(place) {
+		return whereIs(place).find((p) => PLACES[p].kind === "region") || null;
+	}
+	/** Everything in one object, for a caller that wants to walk it. */
+	var UNIVERSE = {
+		VERSION: 1,
+		FACTIONS,
+		FACTION_ALIAS,
+		LIVERIES,
+		ROLES,
+		GLASS,
+		DOORS,
+		FAMILIES,
+		TRIMS,
+		ROOMS,
+		COCKPITS,
+		SHIP_TYPES,
+		SHIP_IDS,
+		PLACE_KINDS,
+		PLACES
+	};
+	// src/factions/factions.ts
+	/**
+	* Factions (creeds): ink colours that trim an avatar's clothing, bust and
+	* portrait backdrop, plus the mark shape each one stamps. The roster comes
+	* from the active AvatarConfig (`factions`); space has settlers, corp,
+	* pirates, cult, nomads and independent: the six of the shared list
+	* (src/universe/universe.mjs), under the same ids. A name the list knows a
+	* faction by ("merc", "mercenaries") is taken wherever a faction key is.
+	*/
+	/** Space ink table (SPACE_CONFIG). The active one is getAvatarConfig().factions. */
+	var FACTION_INK = Object.fromEntries(Object.entries(SPACE_CONFIG.factions).map(([k, f]) => [k, {
+		jewels: f.jewels,
+		nights: f.nights
+	}]));
+	/** Space roster (SPACE_CONFIG). The active one is factionNames(). */
+	var FACTION_ARCHETYPES = Object.keys(SPACE_CONFIG.factions);
+	var FALLBACK = {
+		jewels: ["#7a8490"],
+		nights: ["#14161a"],
+		mark: "patch"
+	};
+	function own(rec, key) {
+		return Object.prototype.hasOwnProperty.call(rec, key) ? rec[key] : void 0;
+	}
+	/**
+	* The active config's key for a faction key. A key the config has is itself;
+	* another name the shared list knows a faction by ("merc" and "mercenaries"
+	* are independent) gives that faction when the config has it. Anything else
+	* comes back as it was.
+	*/
+	function factionKey(archetype) {
+		const factions = getAvatarConfig().factions;
+		if (own(factions, archetype)) return archetype;
+		const id = factionId(archetype);
+		return id && own(factions, id) ? id : archetype;
+	}
+	/** The active config's faction, a plain grey patch when it has no such faction. */
+	function factionLook(archetype) {
+		return own(getAvatarConfig().factions, factionKey(archetype)) ?? FALLBACK;
+	}
+	/** Faction keys of the active config, in order. */
+	function factionNames() {
+		return Object.keys(getAvatarConfig().factions);
+	}
+	function factionMark(archetype) {
+		return factionLook(archetype).mark;
+	}
+	function factionJewel(archetype, shade = 0) {
+		const ink = factionLook(archetype);
+		return ink.jewels[Math.min(shade, ink.jewels.length - 1)];
+	}
+	function factionNight(archetype, shade = 0) {
+		const ink = factionLook(archetype);
+		return ink.nights[Math.min(shade, ink.nights.length - 1)];
+	}
+	/** Seed-stable creed pick, no RNG stream (identity goldens stay put). Undefined when the config has none. */
+	function factionFromSeed(seed) {
+		const names = factionNames();
+		if (!names.length) return void 0;
+		let n = Math.imul(seed | 0, 374761393) ^ (seed | 0) >>> 13;
+		n = Math.imul(n ^ n >>> 16, 1274126177);
+		return names[(n >>> 0) % names.length];
+	}
+	function isFactionArchetype(s) {
+		return !!s && !!own(getAvatarConfig().factions, factionKey(s));
+	}
+	/** The faction whose `colorways` include this clothing palette key (job colorways stay untagged). */
+	function factionFromColorway(key) {
+		if (!key) return void 0;
+		for (const [name, f] of Object.entries(getAvatarConfig().factions)) if (f.colorways?.includes(key)) return name;
+	}
+	/** Clothing palette key dyed in a faction's colours (shade 1 = its second colorway, when it has one). */
+	function factionColorwayKey(archetype, shade = 0) {
+		const ways = factionLook(archetype).colorways;
+		if (!ways?.length) return `faction_${factionKey(archetype)}`;
+		return ways[Math.min(shade, ways.length - 1)];
+	}
 	// src/identity/slots.ts
 	/**
 	* Editor helpers brought back from Scrapship's pilot editor. They sit over the identity
@@ -3751,7 +4401,7 @@ var AvatarGen = (function(exports) {
 		const scarSide = rng.chance(.5) ? "left" : "right";
 		const civilianColorway = rng.pick(cfg.civilian.colorways) || "neutral";
 		const jobColorway = jobLook && jobLook.colorways?.length && sColor >= .5 ? pickAt(jobLook.colorways, sColorPick) ?? jobLook.colorway : jobLook?.colorway;
-		const arch = overrides.factionArchetype;
+		const arch = overrides.factionArchetype && factionKey(overrides.factionArchetype);
 		const factionWays = arch && Object.prototype.hasOwnProperty.call(cfg.factions, arch) ? cfg.factions[arch].colorways ?? [] : [];
 		const factionColorway = factionWays.length ? pickAt(factionWays, sFaction) : void 0;
 		const clothingColor = overrides.clothingColor || factionColorway || (jobLook ? jobColorway : civilianColorway);
@@ -3933,69 +4583,6 @@ var AvatarGen = (function(exports) {
 	var SKIN_OPTIONS = SPACE_CONFIG.options.skin;
 	var HAIR_COLOR_OPTIONS = SPACE_CONFIG.options.hairColor;
 	var EYE_COLOR_OPTIONS = SPACE_CONFIG.options.eyeColor;
-	// src/factions/factions.ts
-	/**
-	* Factions (creeds): ink colours that trim an avatar's clothing, bust and
-	* portrait backdrop, plus the mark shape each one stamps. The roster comes
-	* from the active AvatarConfig (`factions`); space has settlers, corp,
-	* pirates, cult, nomads and independent.
-	*/
-	/** Space ink table (SPACE_CONFIG). The active one is getAvatarConfig().factions. */
-	var FACTION_INK = Object.fromEntries(Object.entries(SPACE_CONFIG.factions).map(([k, f]) => [k, {
-		jewels: f.jewels,
-		nights: f.nights
-	}]));
-	/** Space roster (SPACE_CONFIG). The active one is factionNames(). */
-	var FACTION_ARCHETYPES = Object.keys(SPACE_CONFIG.factions);
-	var FALLBACK = {
-		jewels: ["#7a8490"],
-		nights: ["#14161a"],
-		mark: "patch"
-	};
-	function own(rec, key) {
-		return Object.prototype.hasOwnProperty.call(rec, key) ? rec[key] : void 0;
-	}
-	/** The active config's faction, a plain grey patch when it has no such faction. */
-	function factionLook(archetype) {
-		return own(getAvatarConfig().factions, archetype) ?? FALLBACK;
-	}
-	/** Faction keys of the active config, in order. */
-	function factionNames() {
-		return Object.keys(getAvatarConfig().factions);
-	}
-	function factionMark(archetype) {
-		return factionLook(archetype).mark;
-	}
-	function factionJewel(archetype, shade = 0) {
-		const ink = factionLook(archetype);
-		return ink.jewels[Math.min(shade, ink.jewels.length - 1)];
-	}
-	function factionNight(archetype, shade = 0) {
-		const ink = factionLook(archetype);
-		return ink.nights[Math.min(shade, ink.nights.length - 1)];
-	}
-	/** Seed-stable creed pick, no RNG stream (identity goldens stay put). Undefined when the config has none. */
-	function factionFromSeed(seed) {
-		const names = factionNames();
-		if (!names.length) return void 0;
-		let n = Math.imul(seed | 0, 374761393) ^ (seed | 0) >>> 13;
-		n = Math.imul(n ^ n >>> 16, 1274126177);
-		return names[(n >>> 0) % names.length];
-	}
-	function isFactionArchetype(s) {
-		return !!s && !!own(getAvatarConfig().factions, s);
-	}
-	/** The faction whose `colorways` include this clothing palette key (job colorways stay untagged). */
-	function factionFromColorway(key) {
-		if (!key) return void 0;
-		for (const [name, f] of Object.entries(getAvatarConfig().factions)) if (f.colorways?.includes(key)) return name;
-	}
-	/** Clothing palette key dyed in a faction's colours (shade 1 = its second colorway, when it has one). */
-	function factionColorwayKey(archetype, shade = 0) {
-		const ways = factionLook(archetype).colorways;
-		if (!ways?.length) return `faction_${archetype}`;
-		return ways[Math.min(shade, ways.length - 1)];
-	}
 	// src/factions/factionDress.ts
 	function blob(plot, x, y, w, h, color) {
 		for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) plot(x + dx, y + dy, color);
@@ -9586,6 +10173,7 @@ var AvatarGen = (function(exports) {
 	exports.BUILTIN_BACKGROUNDS = BUILTIN_BACKGROUNDS;
 	exports.CIVILIAN_COLORWAYS = CIVILIAN_COLORWAYS;
 	exports.CIVILIAN_GARMENTS = CIVILIAN_GARMENTS;
+	exports.COCKPITS = COCKPITS;
 	exports.COLORWAYS = COLORWAYS;
 	exports.COLORWAY_KEYS = COLORWAY_KEYS;
 	exports.CREED_MARKS = CREED_MARKS;
@@ -9610,6 +10198,8 @@ var AvatarGen = (function(exports) {
 	exports.FACE_LENGTHS = FACE_LENGTHS;
 	exports.FACE_SHAPE_KEYS = FACE_SHAPE_KEYS;
 	exports.FACE_WIDTHS = FACE_WIDTHS;
+	exports.FACTIONS = FACTIONS;
+	exports.FACTION_ALIAS = FACTION_ALIAS;
 	exports.FACTION_ARCHETYPES = FACTION_ARCHETYPES;
 	exports.FACTION_INK = FACTION_INK;
 	exports.FLINCH_MS = FLINCH_MS;
@@ -9630,6 +10220,7 @@ var AvatarGen = (function(exports) {
 	exports.MOUTH_SHAPES = MOUTH_SHAPES;
 	exports.NOSE_TYPES = NOSE_TYPES;
 	exports.NPC_JOBS = NPC_JOBS;
+	exports.PLACES = PLACES;
 	exports.PORTRAIT_SIZE = PORTRAIT_SIZE;
 	exports.PixelBuffer = PixelBuffer;
 	exports.PortraitPalettesData = PortraitPalettesData;
@@ -9637,11 +10228,15 @@ var AvatarGen = (function(exports) {
 	exports.PortraitTemplatesData = PortraitTemplatesData;
 	exports.SCAR_CHANCE = SCAR_CHANCE;
 	exports.SCENE_BACKGROUNDS = SCENE_BACKGROUNDS;
+	exports.SHIP_IDS = SHIP_IDS;
+	exports.SHIP_TYPES = SHIP_TYPES;
 	exports.SKIN_OPTIONS = SKIN_OPTIONS;
 	exports.SKIN_TONE_WEIGHTS = SKIN_TONE_WEIGHTS;
 	exports.SPACE_CONFIG = SPACE_CONFIG;
 	exports.SeededRNG = SeededRNG;
 	exports.TOUCH_HOLD_MS = TOUCH_HOLD_MS;
+	exports.UNIVERSE = UNIVERSE;
+	exports.UNIVERSE_VERSION = VERSION;
 	exports.WarmQueue = WarmQueue;
 	exports.applyGearVisual = applyGearVisual;
 	exports.attributeChoices = attributeChoices;
@@ -9651,6 +10246,7 @@ var AvatarGen = (function(exports) {
 	exports.colorwayLabel = colorwayLabel;
 	exports.damageLevelFor = damageLevelFor;
 	exports.darkenColor = darkenColor;
+	exports.decksIn = decksIn;
 	exports.defaultBackgroundFor = defaultBackgroundFor;
 	exports.drawableFaceShapes = drawableFaceShapes;
 	exports.drawableFacialHair = drawableFacialHair;
@@ -9666,11 +10262,14 @@ var AvatarGen = (function(exports) {
 	exports.factionColorwayKey = factionColorwayKey;
 	exports.factionFromColorway = factionFromColorway;
 	exports.factionFromSeed = factionFromSeed;
+	exports.factionId = factionId;
 	exports.factionJewel = factionJewel;
+	exports.factionKey = factionKey;
 	exports.factionLook = factionLook;
 	exports.factionMark = factionMark;
 	exports.factionNames = factionNames;
 	exports.factionNight = factionNight;
+	exports.factionOf = factionOf;
 	exports.fill = fill;
 	exports.generatePortraitCanvas = generatePortraitCanvas;
 	exports.generatePortraitName = generatePortraitName;
@@ -9700,8 +10299,10 @@ var AvatarGen = (function(exports) {
 	exports.normalizeGarment = normalizeGarment;
 	exports.paintBlur = paintBlur;
 	exports.paintGradient = paintGradient;
+	exports.placesOf = placesOf;
 	exports.pointerLook = pointerLook;
 	exports.portraitParamsOf = portraitParamsOf;
+	exports.regionOf = regionOf;
 	exports.resetAvatarConfig = resetAvatarConfig;
 	exports.resetAvatarStats = resetAvatarStats;
 	exports.resolveIdentity = resolveIdentity;
@@ -9709,11 +10310,14 @@ var AvatarGen = (function(exports) {
 	exports.seedFromName = seedFromName;
 	exports.setAvatarConfig = setAvatarConfig;
 	exports.setAvatarPerf = setAvatarPerf;
+	exports.shipOf = shipOf;
 	exports.signatureFor = signatureFor;
 	exports.stars = stars;
 	exports.toStoredIdentity = toStoredIdentity;
+	exports.upper = upper;
 	exports.vignette = vignette;
 	exports.walkerAppearanceOf = walkerAppearanceOf;
+	exports.whereIs = whereIs;
 	exports.widthName = widthName;
 	exports.withAccessories = withAccessories;
 	return exports;

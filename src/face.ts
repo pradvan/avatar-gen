@@ -41,6 +41,16 @@ export { SKIN_OPTIONS, HAIR_COLOR_OPTIONS, EYE_COLOR_OPTIONS } from './identity/
 export * from './factions/factions';
 export { dressBustCreed, dressIconCreed, dressFactionBackdrop, type PlotPx } from './factions/factionDress';
 
+// the shared list this kit is held to (factions, cockpit ships, ship types, places), as every kit of the family exports it
+export {
+  UNIVERSE, VERSION as UNIVERSE_VERSION, FACTIONS, FACTION_ALIAS, COCKPITS, SHIP_TYPES, SHIP_IDS, PLACES,
+  factionId, factionOf, shipOf, placesOf, decksIn, whereIs, regionOf, upper,
+} from './universe/universe.mjs';
+export type {
+  FactionId, CockpitId, HullId, ShipTypeId, ShipId, PlaceId, PlaceKind, RegionId,
+  Faction as UniverseFaction, Cockpit as UniverseCockpit, ShipType as UniverseShipType, Place as UniversePlace,
+} from './universe/universe.mjs';
+
 // portrait
 export { CharacterPortraitGenerator, generatePortraitCanvas, generatePortraitName, type AnimatedPortraitBuild, type PortraitBuild } from './portrait/CharacterPortraitGenerator';
 export {
