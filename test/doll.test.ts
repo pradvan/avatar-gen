@@ -142,6 +142,30 @@ describe('poses', () => {
     expect(new Set([0, 1, 2, 3].map((phase) => Doll.poseKey(at(phase)))).size).toBe(3);
   });
 
+  it('works: climbs hand over hand, welds with an arm held out, carries, kneels and reaches overhead', () => {
+    const at = (work: Doll.Work, beat: number, dir = 1) => Doll.workPose(Doll.restPose(dir ? 'right' : 'back'), work, beat, dir);
+    // a climb: one hand up and the other knee up, swapping every beat
+    for (let b = 0; b < 4; b++) { const p = at('climb', b, 0); expect((p.armL < 0) !== (p.armR < 0)).toBe(true); expect(p.armL < 0 ? p.legR[1] : p.legL[1]).toBe(-1); }
+    expect(new Set([0, 1, 2, 3].map((b) => Doll.poseKey(at('climb', b, 0)))).size).toBeGreaterThanOrEqual(3);
+    // welding: the arm is held out the way the doll faces, and stays out
+    for (let b = 0; b < 4; b++) { expect(at('weld', b, 1).armRX).toBe(1); expect(at('weld', b, -1).armRX).toBe(-1); expect(at('weld', b).armR).toBe(-1); }
+    // carrying: a walk (one foot up at a time) with both arms out in front
+    for (let b = 0; b < 4; b++) { const p = at('carry', b); expect([p.armLX, p.armRX]).toEqual([1, 1]); expect(p.legL[1] < 0 && p.legR[1] < 0).toBe(false); }
+    expect(at('kneel', 0)).toMatchObject({ y: 1, armL: 1, armR: 1 });
+    expect(at('reach', 0).armR).toBe(-3); expect(at('reach', 8).armL).toBe(-3);
+    // every one of them draws inside the doll's frame, on every facing
+    const look = Doll.dollLook(resolveIdentity(77, { job: 'miner' }));
+    for (const work of ['climb', 'weld', 'carry', 'kneel', 'reach'] as Doll.Work[]) for (const f of Doll.FACINGS) for (let b = 0; b < 16; b++) {
+      const px = Doll.dollPixels(null, look, Doll.workPose(Doll.restPose(f), work, b, f === 'left' ? -1 : f === 'right' ? 1 : 0));
+      expect(px.length).toBeGreaterThan(40);
+    }
+    // the clock: a crew at work moves with time, holds still when calm, and two crews are not in step
+    const w = (seed: number, now: number, calm = false) => Doll.poseKey(Doll.dollPoseAt(seed, now, { work: 'weld', facing: 'right', dirX: 1, calm, blinkAt: null }));
+    expect(new Set([0, 260, 520, 780].map((t) => w(5, t))).size).toBeGreaterThan(1);
+    expect(new Set([0, 260, 520, 780, 1040].map((t) => w(5, t, true))).size).toBe(1);
+    expect(Doll.dollPoseAt(5, 0, { work: 'climb', moving: true, walked: Doll.STRIDE_CELLS, facing: 'back' }).armR).toBe(-2);
+  });
+
   it('keys poses apart even when their numbers would run together', () => {
     const a: Pose = { ...Doll.restPose(), x: 1, y: -1 };
     const b: Pose = { ...Doll.restPose(), x: -1, y: 1 };

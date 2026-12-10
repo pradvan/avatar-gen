@@ -90,6 +90,40 @@ export function crawlPose(pose: Pose, phase: number, dirX: number, moving: boole
   return pose;
 }
 
+/** What a doll at work is doing (a crew in a hangar, a deck hand). */
+export type Work = 'climb' | 'weld' | 'carry' | 'kneel' | 'reach';
+/** How long one beat of work lasts: a rung, a pass of the torch. */
+export const WORK_MS = 260;
+
+/**
+ * A frame of work. `beat` counts up (a rung climbed, a step taken, a pass of the torch); `dirX` is the way the doll
+ * faces or goes across.
+ *   climb: hand over hand, the opposite knee up; draw it facing 'back' on a ladder or side on on stairs.
+ *   weld:  the near arm held out and up at the work, a small dip every fourth beat.
+ *   carry: a walk with both arms held out in front (the host draws what is carried at gripOf).
+ *   kneel: down on one knee, both hands low at the work.
+ *   reach: one arm straight up at something overhead, swapping arms now and then.
+ */
+export function workPose(pose: Pose, work: Work, beat: number, dirX = 0): Pose {
+  const reach = dirX > 0.3 ? 1 : dirX < -0.3 ? -1 : 0, b = ((beat % 4) + 4) % 4;
+  if (work === 'climb') {
+    if (b % 2 === 0) { pose.armL = -2; pose.legR = [reach, -1]; } else { pose.armR = -2; pose.legL = [reach, -1]; }
+    pose.upperY = b === 3 ? 1 : 0;
+  } else if (work === 'weld') {
+    pose.armR = -1; pose.armRX = reach; pose.armL = reach ? 0 : -1; pose.armLX = reach;
+    pose.upperY = b === 3 ? 1 : 0;
+  } else if (work === 'carry') {
+    walkPose(pose, b, dirX); pose.armL = 0; pose.armR = 0; pose.armLX = reach; pose.armRX = reach;
+  } else if (work === 'kneel') {
+    pose.y += 1; pose.legL = [0, -1]; pose.legR = [reach, -1]; pose.armL = 1; pose.armR = 1; pose.armLX = reach; pose.armRX = reach;
+    pose.upperY = b === 1 ? 1 : 0;
+  } else {
+    if (Math.floor(beat / 8) % 2 === 0) pose.armR = -3; else pose.armL = -3;
+    pose.upperY = b === 0 ? 1 : 0;
+  }
+  return pose;
+}
+
 /** Cells walked for each quarter of a stride (four phases make one stride). */
 export const STRIDE_CELLS = 3.5;
 /** A breath: in and out, the body a pixel lower for the first 35% of it. */
@@ -119,6 +153,8 @@ export interface DollCue {
   hitAngle?: number;
   /** A blink on demand. */
   blinkAt?: number | null;
+  /** At work (a crew): which job. The beat runs with the clock, or with `walked` for a climb or a carry on the move. */
+  work?: Work;
   /** Holds still: no breath and no blinks (a reduced-motion setting). A walk still walks. */
   calm?: boolean;
 }
@@ -148,7 +184,10 @@ export function dollPoseAt(seed: number, now: number, cue: DollCue = {}): Pose {
   const pose = restPose(cue.facing ?? 'front');
   const phase = phaseOf(cue.walked ?? 0);
   const dirX = cue.dirX ?? 0;
-  if (cue.crawl) {
+  if (cue.work) {
+    const moved = cue.work === 'climb' || cue.work === 'carry';
+    workPose(pose, cue.work, moved ? (cue.moving ? phase : 0) : cue.calm ? 0 : Math.floor((now + noise(seed, -2) * WORK_MS * 4) / WORK_MS), dirX);
+  } else if (cue.crawl) {
     crawlPose(pose, phase, dirX, !!cue.moving);
   } else if (cue.moving) {
     walkPose(pose, phase, dirX);
