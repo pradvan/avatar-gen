@@ -1,6 +1,6 @@
 /* The house kit: six parts. Button (does something), Toggle (on or off), Tabs and Sub-tabs (where you are), Tile, Swatch. Needs tokens.css first.
-   Square corners, hull-block buttons, a monospace face, uppercase labels.
-   Every pseudo state also has an .is-* class so the kit sheet can show it standing still. */
+   The family's lab look: rounded cards, sans text, amber for what is picked; tabs are underlined words, sub-tabs a
+   segmented bar, toggles a chip with a light. Every pseudo state also has an .is-* class so the kit sheet can show it standing still. */
 
 /* ---- Base ---- */
 .k-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -8,61 +8,58 @@
 .k-page { margin: 0; background: var(--bg); color: var(--text); font: var(--fs-body)/var(--lh) var(--font); color-scheme: dark; overflow-x: hidden; }
 .k-page canvas { image-rendering: crisp-edges; image-rendering: pixelated; display: block; }
 .k-page [hidden] { display: none !important; }
-.k-page :focus-visible, .k-page .is-focus { outline: 3px solid var(--on); outline-offset: 3px; }
+.k-page :focus-visible, .k-page .is-focus { outline: 2px solid var(--on); outline-offset: 2px; }
 
-/* ---- Button: a hull block. Go (blue) for the main action, quiet for the rest. ---- */
-.k-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: var(--touch); padding: 9px 16px 12px; border: 0; background: var(--block); box-shadow: inset calc(-1 * var(--edge)) calc(-1 * var(--edge)) 0 var(--block-edge); color: var(--text-hi); font: inherit; letter-spacing: var(--track); text-transform: uppercase; cursor: pointer; white-space: nowrap; }
-.k-btn:hover, .k-btn.is-hover { background: var(--block-lit); }
-.k-btn:active, .k-btn.is-active { transform: translate(2px, 2px); }
-.k-btn.go { background: var(--go); box-shadow: inset calc(-1 * var(--edge)) calc(-1 * var(--edge)) 0 var(--go-edge); }
-.k-btn.go:hover, .k-btn.go.is-hover { background: var(--go-lit); }
-.k-btn.quiet { background: var(--panel); color: var(--text); box-shadow: inset -3px -3px 0 var(--panel-sunk), 0 0 0 1px var(--line); }
-.k-btn.quiet:hover, .k-btn.quiet.is-hover { color: var(--text-hi); background: var(--rule); }
-.k-btn.small { min-height: 36px; padding: 6px 12px 8px; font-size: var(--fs-label); }
-.k-btn[disabled] { opacity: 0.45; cursor: default; transform: none; }
+/* ---- Button. Go (amber) for the main action, quiet for the rest. ---- */
+.k-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: var(--touch); padding: 5px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); color: var(--text-hi); font: inherit; cursor: pointer; white-space: nowrap; }
+.k-btn:hover, .k-btn.is-hover { border-color: var(--on); }
+.k-btn:active, .k-btn.is-active { transform: translateY(1px); }
+.k-btn.go { background: var(--go); border-color: var(--go); color: var(--go-ink); font-weight: 600; }
+.k-btn.go:hover, .k-btn.go.is-hover { background: var(--go-lit); border-color: var(--go-lit); }
+.k-btn.quiet { background: transparent; color: var(--text); }
+.k-btn.quiet:hover, .k-btn.quiet.is-hover { color: var(--text-hi); }
+.k-btn.small { min-height: 28px; padding: 3px 10px; font-size: var(--fs-label); }
+.k-btn[disabled] { opacity: 0.4; cursor: default; transform: none; border-color: var(--line); }
 
-/* ---- Toggle: on or off, stays put. Flat (never a raised block), with a light that glows blue when on. ---- */
-.k-toggle { display: inline-flex; align-items: center; gap: var(--s2); min-height: 36px; padding: 6px 12px 7px 10px; border: 1px dashed var(--line); background: transparent; color: var(--text-mid); font: inherit; font-size: var(--fs-label); letter-spacing: var(--track); text-transform: uppercase; cursor: pointer; white-space: nowrap; }
-.k-toggle::before { content: ""; width: 10px; height: 10px; flex: none; background: var(--panel-sunk); box-shadow: inset 0 0 0 1px var(--text-dim); }
-.k-toggle:hover, .k-toggle.is-hover { color: var(--text-hi); border-color: var(--text-mid); }
-.k-toggle[aria-pressed="true"] { color: var(--text-hi); border-style: solid; border-color: var(--go); background: var(--on-bg); }
-.k-toggle[aria-pressed="true"]::before { background: var(--go-lit); box-shadow: 0 0 0 1px var(--go-lit), 0 0 8px var(--go-lit); }
+/* ---- Toggle: on or off, stays put. A round chip with a light that glows amber when on. ---- */
+.k-toggle { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 3px 11px 3px 9px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); color: var(--text-mid); font: inherit; font-size: var(--fs-label); cursor: pointer; white-space: nowrap; }
+.k-toggle::before { content: ""; width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--rule); box-shadow: inset 0 0 0 1px var(--text-dim); }
+.k-toggle:hover, .k-toggle.is-hover { color: var(--text-hi); border-color: var(--on); }
+.k-toggle[aria-pressed="true"] { color: var(--on-text); border-color: var(--on); background: var(--on-bg); }
+.k-toggle[aria-pressed="true"]::before { background: var(--on); box-shadow: 0 0 6px var(--on); }
 
-/* ---- Tabs: words on a line, not buttons. The open tab is white with a thick blue bar under it. ---- */
-.k-tabs { display: flex; gap: var(--s1); margin: 0; padding: 0; overflow-x: auto; scrollbar-width: none; box-shadow: inset 0 -1px 0 var(--line); }
+/* ---- Tabs: words on a line. The open tab is amber with a bar under it. ---- */
+.k-tabs { display: flex; margin: 0; padding: 0; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--rule); }
 .k-tabs::-webkit-scrollbar { display: none; }
-.k-tabs [role="tab"] { flex: none; min-height: var(--touch); padding: 10px 16px 12px; border: 0; background: none; box-shadow: none; color: var(--text-dim); font: inherit; font-size: var(--fs-body); letter-spacing: 2px; text-transform: uppercase; cursor: pointer; }
-.k-tabs [role="tab"]:hover, .k-tabs [role="tab"].is-hover { color: var(--text-hi); box-shadow: inset 0 -2px 0 var(--text-dim); }
-.k-tabs [role="tab"][aria-selected="true"] { color: var(--text-hi); box-shadow: inset 0 -4px 0 var(--go); }
+.k-tabs [role="tab"] { flex: 1 0 auto; min-height: 38px; padding: 9px 8px 7px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-mid); font: inherit; font-size: var(--fs-label); cursor: pointer; }
+.k-tabs [role="tab"]:hover, .k-tabs [role="tab"].is-hover { color: var(--text-hi); }
+.k-tabs [role="tab"][aria-selected="true"] { color: var(--on); border-bottom-color: var(--on); }
 
-/* ---- Sub-tabs: the rows of a tab. Smaller than tabs and boxed: joined cells in a sunken bar, the open one filled.
-   A row that is locked shows the toggle's blue light. On a phone the bar scrolls sideways inside itself. ---- */
-.k-subtabs { display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; background: var(--panel-sunk); box-shadow: 0 0 0 1px var(--line); }
-.k-subtabs [role="tab"] { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px 8px; border: 0; background: none; color: var(--text-mid); font: inherit; font-size: var(--fs-label); letter-spacing: var(--track); text-transform: uppercase; cursor: pointer; white-space: nowrap; box-shadow: 1px 0 0 var(--line); }
-.k-subtabs [role="tab"]:hover, .k-subtabs [role="tab"].is-hover { color: var(--text-hi); background: var(--panel); }
-.k-subtabs [role="tab"][aria-selected="true"] { color: var(--bg); background: var(--text); }
-.k-subtabs [role="tab"].locked::before { content: ""; width: 8px; height: 8px; flex: none; background: var(--go-lit); box-shadow: 0 0 6px var(--go-lit); }
-@media (max-width: 899px) { .k-subtabs { flex-wrap: nowrap; width: auto; overflow-x: auto; scrollbar-width: none; } .k-subtabs::-webkit-scrollbar { display: none; } }
+/* ---- Sub-tabs: the rows of a tab. A segmented bar, the open one filled amber.
+   A row that is locked shows the toggle's light. On a phone the bar scrolls sideways inside itself. ---- */
+.k-subtabs { display: flex; flex-wrap: wrap; gap: 5px; }
+.k-subtabs [role="tab"] { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); color: var(--text); font: inherit; font-size: var(--fs-label); cursor: pointer; white-space: nowrap; }
+.k-subtabs [role="tab"]:hover, .k-subtabs [role="tab"].is-hover { border-color: var(--on); color: var(--text-hi); }
+.k-subtabs [role="tab"][aria-selected="true"] { color: var(--go-ink); background: var(--on); border-color: var(--on); font-weight: 600; }
+.k-subtabs [role="tab"].locked::before { content: ""; width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--on); box-shadow: 0 0 5px var(--on); }
+.k-subtabs [role="tab"][aria-selected="true"].locked::before { background: var(--go-ink); box-shadow: none; }
+@media (max-width: 899px) { .k-subtabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .k-subtabs::-webkit-scrollbar { display: none; } }
 
-/* ---- Tile: the whole face with one thing changed, at a whole-number scale (2x desktop, 1x phone). ---- */
-.k-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--s2); }
-.k-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 6px 6px 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; font-size: var(--fs-small); letter-spacing: var(--track); text-transform: uppercase; cursor: pointer; }
-.k-tile canvas { width: 128px; height: 128px; background: var(--panel-sunk); }
+/* ---- Tile: the whole face with one thing changed, at a whole-number scale (1x and a half on desktop, 1x phone). ---- */
+.k-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.k-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 6px 4px 5px; border: 1px solid var(--rule); border-radius: var(--r-card); background: var(--card); color: var(--text); font: inherit; font-size: var(--fs-small); cursor: pointer; }
+.k-tile canvas { width: 64px; height: 64px; border-radius: 4px; background: var(--panel-sunk); }
 .k-tile .name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.k-tile:hover, .k-tile.is-hover { border-color: var(--text-mid); color: var(--text-hi); }
-.k-tile[aria-pressed="true"] { border-color: var(--on); color: var(--text-hi); box-shadow: 0 0 0 1px var(--on); }
-@media (max-width: 899px) {
-  .k-tiles { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
-  .k-tile { padding: 4px 4px 6px; font-size: 11px; letter-spacing: 0; }
-  .k-tile canvas { width: 64px; height: 64px; }
-}
+.k-tile:hover, .k-tile.is-hover { border-color: var(--line); color: var(--text-hi); background: var(--card-hi); }
+.k-tile[aria-pressed="true"] { border-color: var(--on); color: var(--on-text); background: var(--on-bg); box-shadow: inset 0 0 0 1px var(--on); }
+@media (max-width: 899px) { .k-tiles { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); } .k-tile { font-size: 11px; } }
 
 /* ---- Swatch: a colour and its name. Clothes show two colours. ---- */
-.k-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--s2); }
-.k-swatch { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 6px 6px 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; font-size: var(--fs-small); letter-spacing: var(--track); text-transform: uppercase; cursor: pointer; }
-.k-swatch .chip { height: 40px; background: var(--chip, #888); box-shadow: inset -4px -4px 0 rgba(0, 0, 0, 0.28), inset 4px 4px 0 rgba(255, 255, 255, 0.12); }
+.k-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.k-swatch { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 5px 5px 6px; border: 1px solid var(--rule); border-radius: var(--r-card); background: var(--card); color: var(--text); font: inherit; font-size: var(--fs-small); cursor: pointer; text-align: center; }
+.k-swatch .chip { height: 30px; border-radius: 4px; background: var(--chip, #888); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25); }
 .k-swatch .chip.split { background: linear-gradient(90deg, var(--chip) 0 60%, var(--chip2, var(--chip)) 60% 100%); }
 .k-swatch .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.k-swatch:hover, .k-swatch.is-hover { border-color: var(--text-mid); color: var(--text-hi); }
-.k-swatch[aria-pressed="true"] { border-color: var(--on); color: var(--text-hi); box-shadow: 0 0 0 1px var(--on); }
-@media (max-width: 899px) { .k-swatches { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; } .k-swatch { font-size: 11px; letter-spacing: 0; } .k-swatch .chip { height: 32px; } }
+.k-swatch:hover, .k-swatch.is-hover { border-color: var(--line); color: var(--text-hi); background: var(--card-hi); }
+.k-swatch[aria-pressed="true"] { border-color: var(--on); color: var(--on-text); background: var(--on-bg); box-shadow: inset 0 0 0 1px var(--on); }
+@media (max-width: 899px) { .k-swatches { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); } .k-swatch { font-size: 11px; } }

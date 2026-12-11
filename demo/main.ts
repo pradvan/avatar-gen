@@ -120,7 +120,7 @@ function renderStage(): void {
   const id = studio.identityOf();
   $('nm').textContent = generatePortraitName(studio.seed, id.gender as Gender);
   const cv = $('face') as HTMLCanvasElement;
-  const size = tiny.matches ? 64 : phone.matches ? 128 : 320;
+  const size = tiny.matches ? 64 : phone.matches ? 128 : 384;
   cv.width = size; cv.height = size;
   face = new LivingFace(studio.paramsOf());
   drawn = -1;
@@ -133,6 +133,51 @@ function renderStage(): void {
   delete ($('walk') as HTMLCanvasElement).dataset.f;
   cv.onclick = () => { wake(); live.hitAt = performance.now(); };
   renderLocks();
+  renderTags();
+  remember();
+}
+
+/** Under the name: what she is at a glance (the values showing now, whether picked or rolled). */
+const TAGGED: Key[] = ['gender', 'age', 'skinTone', 'hairStyle', 'job'];
+function renderTags(): void {
+  const root = $('tags');
+  root.textContent = '';
+  for (const k of TAGGED) {
+    const fl = studio.fields.find((x) => x.key === k);
+    const label = fl?.values.find((o) => o.value === studio.showing(fl))?.label;
+    if (label) root.append(el('span', 'tag', label));
+  }
+}
+
+// ---- Left: every face met this session, newest first. A click brings one back as it was (picks and locks). ----
+const met: Array<{ seed: number; hash: string; name: string }> = [];
+function remember(): void {
+  const hash = studio.toHash(active);
+  const i = met.findIndex((m) => m.seed === studio.seed);
+  const name = $('nm').textContent ?? '';
+  if (i >= 0) met.splice(i, 1);
+  met.unshift({ seed: studio.seed, hash, name });
+  if (met.length > 24) met.length = 24;
+  renderCards();
+}
+function renderCards(): void {
+  const root = $('cards');
+  root.textContent = '';
+  for (const m of met) {
+    const b = el('button', 'cardx' + (m.seed === studio.seed ? ' on' : ''));
+    b.setAttribute('aria-label', 'Bring back ' + m.name);
+    const cv = el('canvas');
+    cv.width = 64; cv.height = 64;
+    const keep = studio.toHash(active);
+    studio.loadHash(m.hash);
+    cv.getContext('2d')!.drawImage(new CharacterPortraitGenerator(studio.seed).generateCanvas(studio.paramsOf()), 0, 0);
+    studio.loadHash(keep);
+    const tx = el('span');
+    tx.append(el('b', '', m.name), el('i', '', 'seed ' + m.seed));
+    b.append(cv, tx);
+    b.onclick = () => { studio.loadHash(m.hash); redraw(); };
+    root.append(b);
+  }
 }
 
 /** Under ROLL: what every roll keeps, with a way to let go of all of it. */
@@ -226,7 +271,7 @@ let bayTurns = '';
 let bayFacing = '';
 const FACING_NAMES: Array<[Doll.Facing, string]> = [['front', 'Front'], ['back', 'Back'], ['left', 'Left'], ['right', 'Right']];
 
-function bayScale(): number { return tiny.matches ? 6 : phone.matches ? 8 : 12; }
+function bayScale(): number { return tiny.matches ? 6 : phone.matches ? 8 : 10; }
 
 /** The stage spot (art pixels) under a page point. */
 function stageAt(cv: HTMLCanvasElement, x: number, y: number): { x: number; y: number } {
@@ -511,6 +556,15 @@ $('download').onclick = () => {
   const a = el('a'); a.href = big.toDataURL('image/png'); a.download = `avatar-${studio.seed}.png`; a.click();
 };
 // Space rolls everything, unless a button (which space presses) or a field has focus.
+// Left and right arrows move between tabs from anywhere on the page (the tab bars keep their own).
+document.addEventListener('keydown', (e) => {
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey) return;
+  const t = e.target as HTMLElement;
+  if (t instanceof HTMLInputElement || t.closest('[role="tablist"]')) return;
+  const i = tabList.findIndex((x) => x.id === active);
+  active = tabList[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabList.length) % tabList.length]!.id;
+  selectTab();
+});
 document.addEventListener('keydown', (e) => {
   if (e.code !== 'Space' || e.target instanceof HTMLButtonElement || e.target instanceof HTMLInputElement) return;
   e.preventDefault();

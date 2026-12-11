@@ -274,7 +274,7 @@ The list itself is exported too: `UNIVERSE`, `UNIVERSE_VERSION`, `FACTIONS`, `FA
 
 ![The Avatar Studio](docs/studio.png)
 
-`npm run dev` opens the studio locally (or use the [hosted one](https://pradvan.github.io/avatar-gen/)). A big living face with ROLL, DOWNLOAD (PNG at 8x), a face from a name, and buttons to make it talk, blink, wink, flinch, follow the pointer, look down, sleep, change expression and say a line you type, plus the body walking. Beside it, tabs of pictures (face, hair, clothes, background, more), each split into rows; tap a picture to set that part. Every tab and row has its own ROLL, and LOCK keeps a row through every roll. The address holds the face, so a bookmark brings it back.
+`npm run dev` opens the studio locally (or use the [hosted one](https://pradvan.github.io/avatar-gen/)). In the middle, a big living face with its name and what it is at a glance, ROLL and DOWNLOAD (PNG at 8x), and under it buttons to make it talk, blink, wink, flinch, follow the pointer, look down, sleep, change expression and say a line you type, plus the body walking. On the right, tabs of pictures (face, hair, clothes, background, more, and the doll), each split into rows; tap a picture to set that part. Every tab and row has its own ROLL, and LOCK keeps a row through every roll. On the left, a face from a name, and every face you met this session: click one to bring it back as it was. Space rolls, the arrow keys move between tabs, and the address holds the face, so a bookmark brings it back.
 
 ## Project layout
 

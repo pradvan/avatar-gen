@@ -7,101 +7,123 @@
   <link rel="stylesheet" href="./demo/kit/tokens.css" />
   <link rel="stylesheet" href="./demo/kit/kit.css" />
   <style>
-    /* Page layout only. Left: the face, ROLL, DOWNLOAD and the live buttons. Right: tabs of pictures, each tab and row with its own ROLL. */
-    .studio { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: var(--s8); padding: var(--s6) var(--gut); max-width: 1440px; margin: 0 auto; align-items: start; }
-    .stage { position: sticky; top: var(--s6); display: flex; flex-direction: column; align-items: center; gap: var(--s4); text-align: center; }
-    .stage h1 { margin: 0; color: var(--text-dim); font-size: var(--fs-label); font-weight: normal; letter-spacing: 2px; text-transform: uppercase; }
-    .stage canvas.face { width: 320px; height: 320px; background: var(--panel-sunk); box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
-    .stage .nm { color: var(--text-hi); letter-spacing: 2px; text-transform: uppercase; margin: 0; }
-    .stage .acts { display: flex; gap: var(--s3); }
-    .stage .acts .go { min-width: 140px; }
-    .stage .locks { margin: 0; max-width: 320px; color: var(--text-mid); font-size: var(--fs-label); }
-    .stage .locks:empty { display: none; }
-    .stage .locks button { font: inherit; color: var(--text-hi); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 24px; }
-    .live { width: 320px; display: grid; gap: var(--s2); padding-top: var(--s4); border-top: 1px solid var(--rule); text-align: left; }
-    .live-row { position: relative; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-left: 60px; min-height: 36px; }
-    .live-label { position: absolute; left: 0; top: 10px; font-size: var(--fs-small); letter-spacing: var(--track); text-transform: uppercase; color: var(--text-dim); }
-    .k-input { font: inherit; font-size: var(--fs-label); color: var(--text-hi); background: var(--panel-sunk); border: 1px solid var(--line); padding: 6px 8px; min-height: 32px; min-width: 0; flex: 1 1 120px; }
-    .byname { display: flex; gap: 6px; width: 320px; max-width: 100%; }
-    .walker { width: 72px; height: 84px; image-rendering: pixelated; background: var(--panel-sunk); box-shadow: 0 0 0 1px var(--line); }
-    .picker { min-width: 0; }
-    /* The tabs, sub-tabs and the open row's buttons stay pinned while the pictures scroll under them. */
-    .picker-nav { position: sticky; top: 0; z-index: 6; display: grid; gap: var(--s3); padding: var(--s1) 0 var(--s3); margin-bottom: var(--s4); background: var(--bg); box-shadow: 0 1px 0 var(--rule); }
-    #subnav { display: grid; gap: var(--s3); }
+    /* Page layout only, in the family's lab look (mech-gen, cockpit-gen). Three columns: the session's faces on the left,
+       the face and its live buttons in the middle, the tabs of pictures on the right. DOM order puts the stage first so
+       the keyboard reaches ROLL, then the tabs, before the session list. */
+    html, body { height: 100%; }
+    .studio { display: grid; grid-template-columns: 236px minmax(0, 1fr) 372px; grid-template-areas: "crew stage picker"; height: 100%; overflow: hidden; }
+    .scroll { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+    h3 { font-size: 10.5px; margin: 0 0 7px; color: var(--text-mid); letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; }
+    kbd { background: var(--card); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font: 11px var(--mono); color: var(--text-hi); }
+
+    /* ---- left: the faces of this session ---- */
+    .crew { grid-area: crew; background: var(--panel); border-right: 1px solid var(--rule); display: flex; flex-direction: column; min-height: 0; }
+    .brand { padding: 13px 14px 11px; border-bottom: 1px solid var(--rule); }
+    .brand b { font-size: 15px; color: #fff; letter-spacing: 0.03em; } .brand b i { color: var(--on); font-style: normal; }
+    .brand p { margin: 2px 0 0; color: var(--text-mid); font-size: 12px; }
+    .byname { display: flex; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--rule); }
+    .k-input { font: inherit; color: var(--text-hi); background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 5px 8px; min-height: 28px; min-width: 0; flex: 1 1 100px; }
+    .k-input:focus-visible { outline: 2px solid var(--on); outline-offset: 1px; }
+    #met { padding: 10px 10px 24px; flex: 1; min-height: 0; }
+    #met h3 { margin: 2px 4px 8px; }
+    .cards { display: grid; gap: 6px; }
+    .cardx { display: grid; grid-template-columns: 48px 1fr; gap: 9px; align-items: center; width: 100%; padding: 5px 8px 5px 5px; text-align: left; background: var(--card); border: 1px solid var(--rule); border-radius: var(--r-card); color: var(--text); font: inherit; cursor: pointer; }
+    .cardx:hover { border-color: var(--line); }
+    .cardx canvas { width: 48px; height: 48px; border-radius: 4px; background: var(--panel-sunk); }
+    .cardx b { display: block; font-size: 12px; color: var(--text-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cardx i { font-style: normal; font-size: 10.5px; color: var(--text-mid); }
+    .cardx.on { border-color: var(--on); background: var(--amber-950); box-shadow: inset 0 0 0 1px var(--on); }
+
+    /* ---- middle: the face ---- */
+    .stage { grid-area: stage; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: radial-gradient(ellipse 60% 50% at 50% 42%, #161c28 0, #0d1118 64%, var(--bg) 100%); }
+    .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 13px 16px 0; }
+    .head .nm { margin: 0; font-size: 22px; line-height: 1.1; letter-spacing: 0.06em; color: #fff; font-weight: 700; text-transform: uppercase; }
+    .tags { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+    .tag { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-mid); border: 1px solid var(--line); border-radius: 20px; padding: 1px 8px; background: rgba(15, 19, 27, 0.7); }
+    .acts { display: flex; gap: 8px; flex: none; }
+    .acts .go { min-width: 96px; }
+    .view { flex: 1; min-height: 0; display: grid; place-items: center; padding: 10px 16px; }
+    .view canvas.face { width: min(384px, 100%, 44vh); height: auto; aspect-ratio: 1; border-radius: 10px; background: var(--panel-sunk); box-shadow: 0 0 0 1px var(--rule), 0 12px 40px rgba(0, 0, 0, 0.45); cursor: pointer; }
+    .dock { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 0 16px 12px; }
+    .live { display: grid; grid-template-columns: repeat(2, minmax(0, auto)); gap: 4px 18px; background: rgba(15, 19, 27, 0.88); border: 1px solid var(--rule); border-radius: 10px; padding: 8px 12px; max-width: 100%; }
+    .live-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; min-height: 32px; }
+    .live-label { width: 50px; flex: none; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); }
+    .live-row .k-input { flex: 1 1 120px; max-width: 190px; }
+    .walker { width: 36px; height: 42px; border-radius: 4px; background: var(--panel-sunk); box-shadow: 0 0 0 1px var(--rule); }
+    .hint { text-align: center; color: var(--text-dim); font-size: 12px; line-height: 1.7; margin: 0; }
+    .locks { margin: 0; color: var(--text-mid); font-size: 12px; }
+    .locks:empty { display: none; }
+    .locks button { font: inherit; color: var(--on-text); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+    /* ---- right: the tabs of pictures ---- */
+    .picker { grid-area: picker; min-width: 0; min-height: 0; background: var(--panel); border-left: 1px solid var(--rule); display: flex; flex-direction: column; }
+    .picker-nav { display: grid; gap: 10px; padding: 0 0 10px; background: var(--panel); border-bottom: 1px solid var(--rule); flex: none; }
+    #subnav { display: grid; gap: 10px; padding: 0 14px; }
     #subnav:empty { display: none; }
-    .field-head { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
-    .field-head h2 { margin: 0; font-size: var(--fs-label); font-weight: normal; letter-spacing: var(--track); text-transform: uppercase; color: var(--text-mid); }
-    .field-head.locked h2 { color: var(--text-hi); }
+    .field-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .field-head h2 { margin: 0 4px 0 0; font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-mid); }
+    .field-head.locked h2 { color: var(--on); }
     .field-head .all { margin-left: auto; }
+    #panel { padding: 12px 14px 30px; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 
     /* The Doll tab: the stage at a whole scale with hard pixels, the four facings, the buttons and the words. */
-    .bay { display: flex; flex-wrap: wrap; gap: var(--s6); align-items: flex-start; }
-    .bay-view { display: grid; gap: var(--s3); justify-items: start; }
-    .bay-stage { background: var(--panel-sunk); box-shadow: 0 0 0 1px var(--line); cursor: pointer; touch-action: manipulation; }
+    .bay { display: grid; gap: 14px; }
+    .bay-view { display: grid; gap: 8px; justify-items: start; }
+    .bay-stage { border-radius: 6px; background: var(--panel-sunk); box-shadow: 0 0 0 1px var(--rule); cursor: pointer; touch-action: manipulation; }
     .bay-stage.aiming { cursor: crosshair; }
-    .bay-turns { display: flex; gap: var(--s2); }
-    .bay-turns canvas { background: var(--panel-sunk); box-shadow: 0 0 0 1px var(--line); }
-    .bay-crowd { background: var(--panel-sunk); box-shadow: 0 0 0 1px var(--line); max-width: 100%; }
-    .bay-label { margin: var(--s2) 0 0; color: var(--text-dim); font-size: var(--fs-small); letter-spacing: var(--track); text-transform: uppercase; }
-    .bay-controls { display: grid; gap: var(--s2); min-width: 0; flex: 1 1 320px; max-width: 520px; }
-    .bay-status { margin: var(--s2) 0 0; color: var(--text-hi); letter-spacing: var(--track); text-transform: uppercase; }
-    .bay-wounds { margin: 0; color: var(--text-mid); font-size: var(--fs-label); overflow-wrap: anywhere; }
-    .bay-note { margin: 0; color: var(--text-dim); font-size: var(--fs-label); max-width: 46ch; }
-    @media (max-width: 899px) { .bay { gap: var(--s4); } .bay-controls .live-row { flex-wrap: wrap; padding-left: 60px; } .bay-controls .live-label { display: block; } }
+    .bay-turns { display: flex; gap: 6px; }
+    .bay-turns canvas { border-radius: 4px; background: var(--panel-sunk); box-shadow: 0 0 0 1px var(--rule); }
+    .bay-crowd { border-radius: 4px; background: var(--panel-sunk); box-shadow: 0 0 0 1px var(--rule); max-width: 100%; }
+    .bay-label { margin: 4px 0 0; color: var(--text-mid); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; }
+    .bay-controls { display: grid; gap: 4px; min-width: 0; }
+    .bay-status { margin: 6px 0 0; color: var(--on-text); font-weight: 600; }
+    .bay-wounds { margin: 0; color: var(--text-mid); font-size: 12px; overflow-wrap: anywhere; }
+    .bay-note { margin: 0; color: var(--text-dim); font-size: 12px; }
 
+    @media (max-width: 1180px) { .studio { grid-template-columns: 200px minmax(0, 1fr) 340px; } .live { grid-template-columns: minmax(0, auto); } }
     @media (max-width: 899px) {
-      .studio { display: block; padding: 0 0 var(--s8); }
-      .stage { top: 0; z-index: 8; flex-direction: row; justify-content: flex-start; gap: var(--s4); padding: var(--s3) var(--gut); text-align: left; background: var(--bg); box-shadow: 0 1px 0 var(--line); }
-      .stage h1 { display: none; }
-      .stage canvas.face { width: 128px; height: 128px; flex: none; }
-      .stage .side { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; flex: 1 1 0; }
-      .stage .acts .go { min-width: 0; }
-      .byname { width: auto; }
-      .live .k-input { flex: none; width: 160px; }
-      .walker { width: 48px; height: 56px; }
-      .stage { flex-wrap: wrap; }
-      .live { width: auto; flex-basis: 100%; display: flex; gap: 6px; padding-top: var(--s3); overflow-x: auto; scrollbar-width: none; }
+      html, body { height: auto; }
+      .studio { display: block; height: auto; overflow: visible; }
+      .stage { position: sticky; top: 0; z-index: 8; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "face head" "dock dock"; gap: 0 12px; padding: 10px var(--gut) 8px; background: var(--bg); box-shadow: 0 1px 0 var(--rule); }
+      .head { grid-area: head; flex-direction: column; padding: 0; gap: 8px; }
+      .head .nm { font-size: 16px; }
+      .tags { display: none; }
+      .view { grid-area: face; padding: 0; }
+      .view canvas.face { width: 128px; border-radius: 6px; box-shadow: 0 0 0 1px var(--rule); }
+      .dock { grid-area: dock; align-items: stretch; padding: 8px 0 0; }
+      .live { display: flex; gap: 6px; padding: 0; background: none; border: 0; overflow-x: auto; scrollbar-width: none; }
       .live::-webkit-scrollbar { display: none; }
-      .live-row { flex-wrap: nowrap; flex: none; padding-left: 0; min-height: 0; }
+      .live-row { flex-wrap: nowrap; flex: none; min-height: 0; }
       .live-label { display: none; }
-      .live-row + .live-row { padding-left: 6px; border-left: 1px solid var(--line); }
-      .picker { padding: var(--s4) var(--gut) 0; }
-      .picker-nav { top: var(--stage-h, 0px); margin: 0 calc(-1 * var(--gut)) var(--s3); padding: var(--s1) var(--gut) var(--s3); }
-      .picker .k-tabs, .picker .k-subtabs { margin: 0 calc(-1 * var(--gut)); padding-left: var(--gut); padding-right: var(--gut); }
+      .live-row + .live-row { padding-left: 6px; border-left: 1px solid var(--rule); }
+      .live-row .k-input { flex: none; width: 150px; }
+      .hint { display: none; }
+      .picker { border: 0; }
+      .picker-nav { position: sticky; top: var(--stage-h, 0px); z-index: 6; }
+      #panel { overflow: visible; }
+      .crew { border: 0; border-top: 1px solid var(--rule); }
+      #met { overflow: visible; }
     }
     /* The narrowest phones: the face at 1x so the name and buttons still fit beside it. */
-    @media (max-width: 379px) {
-      .stage { gap: var(--s3); }
-      .stage canvas.face { width: 64px; height: 64px; }
-      .stage .nm { font-size: var(--fs-label); }
-      .stage .acts { gap: var(--s2); }
-      .stage .acts .k-btn { padding-left: 12px; padding-right: 12px; }
-    }
-    @media (min-width: 900px) {
-      .stage .side { display: contents; }
-      /* the column never outgrows the window, so the pinned face stays in view (short windows scroll the column) */
-      .stage { max-height: calc(100vh - 2 * var(--s6)); overflow-y: auto; scrollbar-width: thin; }
-    }
+    @media (max-width: 379px) { .view canvas.face { width: 64px; } .acts .go { min-width: 0; } }
   </style>
 </head>
 <body class="k-page">
   <main class="studio">
     <section class="stage" aria-label="Your face">
-      <h1>Avatar Studio</h1>
-      <canvas class="face" id="face" width="320" height="320" role="img" aria-label="Your face. Click it to make it flinch."></canvas>
-      <div class="side">
-        <p class="nm" id="nm"></p>
+      <div class="head">
+        <div><h1 class="nm" id="nm"></h1><div class="tags" id="tags"></div></div>
         <div class="acts">
           <button class="k-btn go" id="roll">Roll</button>
-          <button class="k-btn quiet" id="download">Download</button>
+          <button class="k-btn" id="download">Download</button>
         </div>
-        <form class="byname" id="byname" role="search" aria-label="A face from a name">
-          <input class="k-input" id="name" maxlength="40" placeholder="Face from a name" aria-label="Face from a name" autocomplete="off" />
-          <button class="k-btn small" type="submit">Go</button>
-        </form>
+      </div>
+      <div class="view"><canvas class="face" id="face" width="320" height="320" role="img" aria-label="Your face. Click it to make it flinch."></canvas></div>
+      <div class="dock">
+        <div class="live" id="live" role="group" aria-label="Make the face move"></div>
+        <p class="hint" id="hint"><kbd>Space</kbd> roll a new face &nbsp; click the face to make it flinch &nbsp; <kbd>&larr;</kbd><kbd>&rarr;</kbd> tabs</p>
         <p class="locks" id="locks" aria-live="polite"></p>
       </div>
-      <div class="live" id="live" role="group" aria-label="Make the face move"></div>
     </section>
     <section class="picker" id="picker" aria-label="Change one thing">
       <div class="picker-nav">
@@ -110,6 +132,14 @@
       </div>
       <div id="panel" role="tabpanel"></div>
     </section>
+    <aside class="crew" aria-label="Faces">
+      <div class="brand"><b>avatar<i>-gen</i> studio</b><p>Roll a face, change one thing, make it talk.</p></div>
+      <form class="byname" id="byname" role="search" aria-label="A face from a name">
+        <input class="k-input" id="name" maxlength="40" placeholder="Face from a name" aria-label="Face from a name" autocomplete="off" />
+        <button class="k-btn small" type="submit">Go</button>
+      </form>
+      <div class="scroll" id="met"><h3>This session</h3><div class="cards" id="cards"></div></div>
+    </aside>
   </main>
   <script type="module" src="/demo/main.ts"></script>
 </body>

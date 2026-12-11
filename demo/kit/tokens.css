@@ -1,53 +1,54 @@
 /* The house kit, tier 1 and tier 2 tokens.
-   Raw values come from the Scrapship site (site.css line 3); the meanings come from the Sound Studio.
-   Components in kit.css use the meaning names only. Another page takes a copy of this file, never a link to it. */
+   Raw values are the family's lab look (the mech-gen and cockpit-gen labs): near-black panels, rounded cards, one
+   amber "hot" colour for what is picked or pressed. Components in kit.css use the meaning names only.
+   Another page takes a copy of this file, never a link to it. */
 :root {
   /* ---- Tier 1: raw values ---- */
-  --ink-950: #0a0e16;
-  --ink-925: #0b1018;
-  --ink-900: #111823;
-  --ink-875: #16233b;
-  --ink-850: #18202c;
-  --ink-700: #2a323f;
-  --ink-500: #59626e;
-  --ink-400: #7d8794;
-  --ink-300: #a3adba;
+  --ink-950: #090c11;
+  --ink-925: #0c1017;
+  --ink-900: #0f131b;
+  --ink-875: #151a24;
+  --ink-850: #1a2130;
+  --ink-800: #1f2634;
+  --ink-700: #2c3546;
+  --ink-500: #5a6577;
+  --ink-400: #8490a3;
+  --ink-300: #d5dbe6;
+  --ink-100: #eef2f8;
   --ink-000: #ffffff;
-  --steel-800: #262c35;
-  --steel-600: #3a424e;
-  --steel-500: #4a5361;
-  --blue-400: #5b9bff;
-  --blue-500: #4285f4;
-  --blue-700: #2e5dab;
+  --amber-300: #ffd58a;
+  --amber-400: #ffb23c;
+  --amber-900: #2a2110;
+  --amber-950: #201a10;
 
   /* ---- Tier 2: meanings ---- */
   --bg: var(--ink-950);
   --panel: var(--ink-900);
   --panel-sunk: var(--ink-925);
-  --rule: var(--ink-850);
+  --card: var(--ink-875);
+  --card-hi: var(--ink-850);
+  --rule: var(--ink-800);
   --line: var(--ink-700);
   --text-dim: var(--ink-500);
   --text-mid: var(--ink-400);
   --text: var(--ink-300);
-  --text-hi: var(--ink-000);
+  --text-hi: var(--ink-100);
 
-  --on: var(--ink-000);          /* what is selected or in use: a white ring */
-  --on-bg: var(--ink-875);       /* the fill behind a selected tab */
-  --go: var(--blue-500);         /* the action that moves you on: ROLL */
-  --go-lit: var(--blue-400);
-  --go-edge: var(--blue-700);
-
-  --block: var(--steel-600);     /* a plain hull block */
-  --block-lit: var(--steel-500);
-  --block-edge: var(--steel-800);
+  --on: var(--amber-400);        /* what is selected or in use */
+  --on-bg: var(--amber-900);     /* the fill behind something picked */
+  --on-text: var(--amber-300);
+  --go: var(--amber-400);        /* the action that moves you on: ROLL */
+  --go-lit: var(--amber-300);
+  --go-ink: #17110a;
 
   /* Type */
-  --fs-body: 15px;
-  --lh: 1.5;
-  --font: Consolas, Menlo, "DejaVu Sans Mono", ui-monospace, monospace;
-  --fs-label: 13px;
-  --fs-small: 12px;
-  --track: 1px;
+  --fs-body: 13px;
+  --lh: 1.4;
+  --font: system-ui, "Segoe UI", sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+  --fs-label: 12px;
+  --fs-small: 10.5px;
+  --track: 0.08em;
 
   /* Space on a 4 px step */
   --s1: 4px;
@@ -57,9 +58,10 @@
   --s6: 24px;
   --s8: 32px;
 
-  /* Size */
-  --touch: 44px;
-  --edge: 4px;                   /* the darker right and bottom edge of a hull block */
-  --gut: 24px;
+  /* Size and shape */
+  --touch: 34px;
+  --r: 6px;                      /* a button */
+  --r-card: 8px;                 /* a card, a tile */
+  --gut: 14px;
 }
-@media (max-width: 899px) { :root { --gut: 16px; } }
+@media (max-width: 899px) { :root { --touch: 40px; } }
