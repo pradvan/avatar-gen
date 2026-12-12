@@ -1,4 +1,4 @@
-// universe-gen (github.com/pradvan/universe-gen): copy this file into a kit or a game, do not edit it there
+// universe-gen (the MultiPirates universe, a private repo): copy this file into a kit or a game, do not edit it there
 // The one list every kit and game of this universe is held to: its six factions, the four cockpit ships, the ship
 // types, the rooms a ship is made of, and the places there are to go. Data only, no drawing: a ship's lines are
 // ship-gen's, a cockpit's art cockpit-gen's, a face's avatar-gen's. Each of them carries a copy of this file and a test
