@@ -1,6 +1,5 @@
 # avatar-gen
 
-[![CI](https://github.com/pradvan/avatar-gen/actions/workflows/ci.yml/badge.svg)](https://github.com/pradvan/avatar-gen/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Seeded pixel-art faces and bodies for games and apps.** One number rolls one person: a 64x64 portrait with a face, hair, clothes, a hat, accessories and a backdrop, plus a matching full-body sprite that walks. Faces can come alive: they blink, glance around, talk in sync with text, wink, flinch and look worried when things go badly.
