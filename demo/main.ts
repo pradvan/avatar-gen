@@ -9,6 +9,7 @@ import {
   type AvatarConfig, type Gender, type EyebrowExpression, type MouthExpression, type LifeCue, type Pointer,
 } from '../src/index';
 import { VILLAGE_CONFIG } from '../examples/village';
+import { loadBundledData } from '../src/data';
 import { Studio, newSeed, themeOf, rowOf } from './studio';
 import { nameOf, type Field, type Key, type Tab } from './fields';
 import { DollBay, STAGE_W, STAGE_H, FLOOR, CROWD_W, CROWD_H } from './dollBay';
@@ -16,6 +17,9 @@ import { DollBay, STAGE_W, STAGE_H, FLOOR, CROWD_W, CROWD_H } from './dollBay';
 const THEMES: Record<string, AvatarConfig> = { village: VILLAGE_CONFIG };
 const theme = themeOf(location.hash);
 const config = (theme && THEMES[theme]) || SPACE_CONFIG;
+// The package root loads the bundled data by importing src/data.ts for its side effect; the demo build drops that
+// import (the GitHub Pages studio threw "Data not loaded"), so the page loads it itself before it draws.
+loadBundledData();
 setAvatarConfig(config);
 
 const studio = new Studio(config, newSeed());
