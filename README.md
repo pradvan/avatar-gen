@@ -8,6 +8,8 @@
 
 **[Try the Avatar Studio](https://pradvan.github.io/avatar-gen/)**: roll faces, pick every part, make them talk, and download a PNG.
 
+One of my open-source pixel art kits. The others, with a lab you can play with in the browser, are on [multipirates.com/tools](https://multipirates.com/tools?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme); the cockpits these faces sit in are [cockpit-gen](https://github.com/pradvan/cockpit-gen).
+
 ## Why this exists
 
 I have been building these little pixel people for years, one game after another, improving them a bit at a time: better heads and hair, more skin tones and hair textures, head coverings, eye shapes, faces that age, bodies that walk, faces that breathe and blink. They now run the pilots in [Scrapship.io](https://scrapship.io), from the match HUD to the news anchors.
