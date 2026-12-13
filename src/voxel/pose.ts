@@ -103,7 +103,7 @@ export function voxelJointsAt(seed: number, now: number, cue: DollCue = {}): Vox
     const near = side > 0 ? j.armR : j.armL, far = side > 0 ? j.armL : j.armR, pass = Math.sin(beat * 0.9);
     near.swing = 1.2 + 0.07 * pass + 0.012 * Math.sin(beat * 7.3); near.bend = 0.45 - 0.08 * pass; near.out = 0.05;
     far.swing = 0.85 + 0.03 * Math.sin(beat * 0.5); far.bend = 0.95; far.out = -0.25;
-    j.lean = 0.2 + 0.02 * Math.sin(beat * 0.37); j.headPitch = 0.32; j.twist = 0.1 * side + 0.03 * Math.sin(beat * 0.21);
+    j.lean = 0.1 + 0.02 * Math.sin(beat * 0.37); j.headPitch = 0.2; j.twist = 0.1 * side + 0.03 * Math.sin(beat * 0.21);
     j.legL.out = 0.07; j.legR.out = 0.07;
   } else if (cue.work === 'carry') {
     if (cue.moving) stride(j, turn, false);
