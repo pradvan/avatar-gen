@@ -72,6 +72,10 @@ function hatOf(headwear: string, cloth: { primary: string; secondary: string; ac
     case 'bandana': case 'headband': return { colour: cloth.accent, kind: 'band' };
     case 'goggles_up': return { colour: '#403020', kind: 'band' };
     case 'headset': return { colour: '#303030', kind: 'ears' };
+    case 'bicorne': return { colour: cloth.primary, kind: 'crown' };
+    case 'admiral_hat': return { colour: '#1a1c26', kind: 'crown' };
+    case 'captain_cap': return { colour: '#e6e4dc', kind: 'crown' };
+    case 'kerchief': return { colour: cloth.primary, kind: 'crown' };
     default: return { colour: cloth.primary, kind: 'crown' };
   }
 }

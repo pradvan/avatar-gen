@@ -7,6 +7,7 @@
  * Loads palette data from portrait-color-palettes.json
  */
 
+import { SEA_PALETTES } from './seaPalettes';
 import {
   SkinPalette,
   HairPalette,
@@ -188,7 +189,10 @@ export function getEyePalette(key: string): EyePalette {
  */
 export function getClothingPalette(key: string): ClothingPalette {
   const palettes = PortraitPalettesData.CLOTHING_PALETTES;
-  return palettes[key] || palettes.neutral;
+  if (palettes[key]) return palettes[key];
+  // A named colour of the sea look is found under any config (it is never rolled outside SEA_CONFIG).
+  if (Object.prototype.hasOwnProperty.call(SEA_PALETTES, key)) return SEA_PALETTES[key]!;
+  return palettes.neutral;
 }
 
 /**

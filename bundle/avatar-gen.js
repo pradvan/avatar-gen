@@ -1759,7 +1759,111 @@ function getFaceTemplate(jawCurve) {
 function getFeaturePlacement(jawCurve) {
 	return PortraitTemplatesData.FEATURE_PLACEMENTS[jawCurve];
 }
+// src/portrait/seaPalettes.ts
+var SEA_PALETTES = {
+	sea_navy: {
+		primary: "#1e2c4c",
+		secondary: "#e4e0d4",
+		accent: "#d8b048",
+		outline: "#0a1020"
+	},
+	sea_admiralty: {
+		primary: "#141a2c",
+		secondary: "#f0ece0",
+		accent: "#e0bc50",
+		outline: "#06080e"
+	},
+	sea_crimson: {
+		primary: "#7a1e24",
+		secondary: "#e8dcc0",
+		accent: "#2a4c8a",
+		outline: "#2c0a0c"
+	},
+	sea_ivory: {
+		primary: "#d8d2c0",
+		secondary: "#1e2c4c",
+		accent: "#c8a040",
+		outline: "#585040"
+	},
+	sea_teal: {
+		primary: "#1e5a5a",
+		secondary: "#d8d0b8",
+		accent: "#d8a040",
+		outline: "#0a2424"
+	},
+	sea_tar: {
+		primary: "#22201e",
+		secondary: "#c8b890",
+		accent: "#a83a30",
+		outline: "#0a0908"
+	},
+	sea_sailcloth: {
+		primary: "#b8a888",
+		secondary: "#8a7a5c",
+		accent: "#2c4a70",
+		outline: "#4a3e2a"
+	},
+	sea_stripe: {
+		primary: "#22386a",
+		secondary: "#e8e6dc",
+		accent: "#c83a30",
+		outline: "#0c1428"
+	},
+	sea_plum: {
+		primary: "#4a2440",
+		secondary: "#e0d0b8",
+		accent: "#d8b048",
+		outline: "#1c0c18"
+	}
+};
+/** Labels for an editor. */
+var SEA_COLORWAYS = [
+	{
+		value: "sea_navy",
+		label: "Navy and Gold"
+	},
+	{
+		value: "sea_admiralty",
+		label: "Admiralty Black"
+	},
+	{
+		value: "sea_crimson",
+		label: "Governor Red"
+	},
+	{
+		value: "sea_ivory",
+		label: "Dress Ivory"
+	},
+	{
+		value: "sea_teal",
+		label: "Lagoon Teal"
+	},
+	{
+		value: "sea_tar",
+		label: "Tar and Rope"
+	},
+	{
+		value: "sea_sailcloth",
+		label: "Sailcloth"
+	},
+	{
+		value: "sea_stripe",
+		label: "Deck Stripe"
+	},
+	{
+		value: "sea_plum",
+		label: "Corsair Plum"
+	}
+];
 // src/portrait/PortraitPalettes.ts
+/**
+* PortraitPalettes - Color palettes for procedural character portrait generation
+*
+* Each palette type has discrete colors with multiple shading levels
+* for proper pixel-art lighting. Following the same pattern as PlanetPalettes.
+*
+* Loads palette data from portrait-color-palettes.json
+*/
 var PortraitPalettesData = class {
 	static {
 		this.palettesData = null;
@@ -1895,7 +1999,9 @@ function getEyePalette(key) {
 */
 function getClothingPalette(key) {
 	const palettes = PortraitPalettesData.CLOTHING_PALETTES;
-	return palettes[key] || palettes.neutral;
+	if (palettes[key]) return palettes[key];
+	if (Object.prototype.hasOwnProperty.call(SEA_PALETTES, key)) return SEA_PALETTES[key];
+	return palettes.neutral;
 }
 /**
 * Get accessory palette by key, with fallback
@@ -2128,7 +2234,7 @@ var SeededRNG = class SeededRNG {
 	}
 };
 // src/portrait/layers/scenes.ts
-var S$2 = 64;
+var S$3 = 64;
 function hash2(x, y, seed) {
 	let n = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ seed;
 	n = Math.imul(n ^ n >>> 13, 1274126177);
@@ -2139,11 +2245,11 @@ function hex(r, g, b) {
 	return `#${c(r)}${c(g)}${c(b)}`;
 }
 function fill(buf, color) {
-	buf.fillRect(0, 0, S$2, S$2, color);
+	buf.fillRect(0, 0, S$3, S$3, color);
 }
 function stars(buf, seed, count, tone = 200) {
 	for (let i = 0; i < count; i++) {
-		const x = Math.floor(hash2(i, 1, seed) * S$2);
+		const x = Math.floor(hash2(i, 1, seed) * S$3);
 		const y = Math.floor(hash2(i, 2, seed) * 40);
 		const v = tone + Math.floor(hash2(i, 3, seed) * 55);
 		buf.setPixel(x, y, hex(v, v, v + 8));
@@ -2153,7 +2259,7 @@ function stars(buf, seed, count, tone = 200) {
 function vignette(buf, strength = .35) {
 	const cx = 32;
 	const cy = 28;
-	for (let y = 0; y < S$2; y++) for (let x = 0; x < S$2; x++) {
+	for (let y = 0; y < S$3; y++) for (let x = 0; x < S$3; x++) {
 		const dx = (x - cx) / 36;
 		const dy = (y - cy) / 40;
 		const d = Math.sqrt(dx * dx + dy * dy);
@@ -2169,13 +2275,13 @@ function paintGradient(buf, baseColor) {
 		bg = parseInt(baseColor.slice(3, 5), 16);
 		bb = parseInt(baseColor.slice(5, 7), 16);
 	}
-	for (let y = 0; y < S$2; y++) {
-		const t = y / S$2;
-		buf.fillRect(0, y, S$2, 1, hex(Math.floor(br * .55 + t * br * .55), Math.floor(bg * .55 + t * bg * .55), Math.floor(bb * .55 + t * bb * .55)));
+	for (let y = 0; y < S$3; y++) {
+		const t = y / S$3;
+		buf.fillRect(0, y, S$3, 1, hex(Math.floor(br * .55 + t * br * .55), Math.floor(bg * .55 + t * bg * .55), Math.floor(bb * .55 + t * bb * .55)));
 	}
 }
 function paintBlur(buf, seed) {
-	for (let y = 0; y < S$2; y++) for (let x = 0; x < S$2; x++) {
+	for (let y = 0; y < S$3; y++) for (let x = 0; x < S$3; x++) {
 		const n1 = hash2(Math.floor(x * .18), Math.floor(y * .18), seed);
 		const n2 = hash2(Math.floor(x * .08 + 9), Math.floor(y * .08 + 4), seed + 17);
 		const v = n1 * .55 + n2 * .45;
@@ -2185,7 +2291,7 @@ function paintBlur(buf, seed) {
 	const rng = new SeededRNG(seed ^ 20973 || 1);
 	const n = 3 + rng.int(0, 2);
 	for (let i = 0; i < n; i++) {
-		const bx = rng.int(0, S$2);
+		const bx = rng.int(0, S$3);
 		const by = rng.int(0, 22);
 		const rad = 3 + rng.int(0, 5);
 		for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) {
@@ -2199,7 +2305,7 @@ function paintBlur(buf, seed) {
 function paintNebula(buf, seed) {
 	fill(buf, "#080614");
 	stars(buf, seed, 46, 190);
-	for (let y = 0; y < 42; y++) for (let x = 0; x < S$2; x++) {
+	for (let y = 0; y < 42; y++) for (let x = 0; x < S$3; x++) {
 		const n = hash2(Math.floor(x * .12), Math.floor(y * .1), seed + 3);
 		const n2 = hash2(Math.floor(x * .05 + 4), Math.floor(y * .07), seed + 9);
 		const w = n * .65 + n2 * .35;
@@ -2213,8 +2319,8 @@ function paintNebula(buf, seed) {
 }
 function paintHangar(buf, seed) {
 	fill(buf, "#12161c");
-	buf.fillRect(0, 0, S$2, 10, "#1a2028");
-	buf.fillRect(0, 10, S$2, 1, "#2a323c");
+	buf.fillRect(0, 0, S$3, 10, "#1a2028");
+	buf.fillRect(0, 10, S$3, 1, "#2a323c");
 	for (let i = 0; i < 4; i++) {
 		const x = 4 + i * 16;
 		buf.fillRect(x, 2, 10, 2, "#d8c878");
@@ -2234,17 +2340,17 @@ function paintHangar(buf, seed) {
 	buf.fillRect(4, 16, 8, 3, "#0c1014");
 	buf.fillRect(8, 14, 4, 3, "#181e26");
 	if (hash2(3, 7, seed) > .4) buf.setPixel(10, 15, "#80c8e0");
-	buf.fillRect(0, 58, S$2, 6, "#181c22");
-	buf.fillRect(0, 58, S$2, 1, "#3a4450");
+	buf.fillRect(0, 58, S$3, 6, "#181c22");
+	buf.fillRect(0, 58, S$3, 1, "#3a4450");
 	vignette(buf, .32);
 }
 function paintCockpit(buf, seed) {
 	fill(buf, "#05080e");
 	stars(buf, seed + 2, 40, 200);
-	buf.fillRect(0, 0, S$2, 5, "#1c222c");
+	buf.fillRect(0, 0, S$3, 5, "#1c222c");
 	buf.fillRect(0, 0, 5, 40, "#1c222c");
 	buf.fillRect(59, 0, 5, 40, "#1c222c");
-	buf.fillRect(0, 4, S$2, 1, "#3a4454");
+	buf.fillRect(0, 4, S$3, 1, "#3a4454");
 	buf.fillRect(4, 0, 1, 40, "#3a4454");
 	buf.fillRect(59, 0, 1, 40, "#3a4454");
 	buf.fillRect(30, 5, 2, 18, "#1c222c");
@@ -2252,8 +2358,8 @@ function paintCockpit(buf, seed) {
 	for (let i = 0; i < 5; i++) buf.fillRect(8 + i * 11, 8, 3, 1, "#40c8a0", .45);
 	buf.fillRect(7, 20, 1, 8, "#40c8a0", .35);
 	buf.fillRect(56, 20, 1, 8, "#40c8a0", .35);
-	buf.fillRect(0, 38, S$2, 4, "#141820");
-	buf.fillRect(0, 38, S$2, 1, "#3a90b0");
+	buf.fillRect(0, 38, S$3, 4, "#141820");
+	buf.fillRect(0, 38, S$3, 1, "#3a90b0");
 	for (let i = 0; i < 6; i++) {
 		const x = 6 + i * 10;
 		buf.fillRect(x, 40, 4, 2, hash2(i, 1, seed) > .5 ? "#38c070" : "#c04040");
@@ -2262,8 +2368,8 @@ function paintCockpit(buf, seed) {
 }
 function paintCantina(buf, seed) {
 	fill(buf, "#1a1210");
-	buf.fillRect(0, 0, S$2, 36, "#2a1a14");
-	for (let y = 4; y < 34; y += 6) buf.fillRect(0, y, S$2, 1, "#3a241c");
+	buf.fillRect(0, 0, S$3, 36, "#2a1a14");
+	for (let y = 4; y < 34; y += 6) buf.fillRect(0, y, S$3, 1, "#3a241c");
 	buf.fillRect(0, 14, 14, 2, "#4a3024");
 	buf.fillRect(50, 14, 14, 2, "#4a3024");
 	const bottle = (x, h, c) => {
@@ -2285,8 +2391,8 @@ function paintCantina(buf, seed) {
 }
 function paintStation(buf, seed) {
 	fill(buf, "#141820");
-	buf.fillRect(0, 0, S$2, 8, "#1c222c");
-	for (let x = 6; x < S$2; x += 14) {
+	buf.fillRect(0, 0, S$3, 8, "#1c222c");
+	for (let x = 6; x < S$3; x += 14) {
 		buf.fillRect(x, 1, 8, 2, "#d0d8e0", .55);
 		buf.fillRect(x + 1, 3, 6, 5, "#d0d8e0", .08);
 	}
@@ -2302,14 +2408,14 @@ function paintStation(buf, seed) {
 	buf.fillRect(51, 12, 6, 10, "#1a222c");
 	buf.fillRect(8, 14, 4, 2, hash2(1, 1, seed) > .5 ? "#40a0c8" : "#38c070", .5);
 	buf.fillRect(52, 14, 4, 2, "#40a0c8", .35);
-	buf.fillRect(0, 56, S$2, 2, "#c8a040", .35);
+	buf.fillRect(0, 56, S$3, 2, "#c8a040", .35);
 	vignette(buf, .3);
 }
 function paintEngine(buf, seed) {
 	fill(buf, "#140c0a");
 	for (let y = 0; y < 40; y++) {
 		const t = y / 40;
-		buf.fillRect(0, y, S$2, 1, hex(Math.floor(40 + t * 40), Math.floor(12 + t * 8), Math.floor(8)), .55);
+		buf.fillRect(0, y, S$3, 1, hex(Math.floor(40 + t * 40), Math.floor(12 + t * 8), Math.floor(8)), .55);
 	}
 	for (const x of [
 		2,
@@ -2321,7 +2427,7 @@ function paintEngine(buf, seed) {
 		buf.fillRect(x, 10, 2, 2, "#6a6058");
 		buf.fillRect(x, 24, 2, 2, "#6a6058");
 	}
-	for (let x = 0; x < S$2; x += 6) {
+	for (let x = 0; x < S$3; x += 6) {
 		buf.fillRect(x, 8, 3, 3, "#c8a020");
 		buf.fillRect(x + 3, 8, 3, 3, "#1a1208");
 	}
@@ -2334,24 +2440,24 @@ function paintPlanet(buf, seed) {
 	const dusk = hash2(0, 0, seed) > .5;
 	for (let y = 0; y < 30; y++) {
 		const t = y / 30;
-		buf.fillRect(0, y, S$2, 1, dusk ? hex(Math.floor(40 + t * 50), Math.floor(20 + t * 16), Math.floor(50 + t * 10)) : hex(Math.floor(30 + t * 20), Math.floor(50 + t * 40), Math.floor(90 - t * 20)));
+		buf.fillRect(0, y, S$3, 1, dusk ? hex(Math.floor(40 + t * 50), Math.floor(20 + t * 16), Math.floor(50 + t * 10)) : hex(Math.floor(30 + t * 20), Math.floor(50 + t * 40), Math.floor(90 - t * 20)));
 	}
 	stars(buf, seed, dusk ? 22 : 8, 210);
-	for (let x = 0; x < S$2; x++) {
+	for (let x = 0; x < S$3; x++) {
 		const h = 4 + Math.floor(hash2(Math.floor(x / 5), 2, seed) * 8);
 		buf.fillRect(x, 30 - h, 1, h, dusk ? "#2a1820" : "#204030");
 	}
-	buf.fillRect(0, 30, S$2, 34, dusk ? "#241810" : "#2a3820");
-	buf.fillRect(0, 30, S$2, 1, dusk ? "#6a4030" : "#508060");
+	buf.fillRect(0, 30, S$3, 34, dusk ? "#241810" : "#2a3820");
+	buf.fillRect(0, 30, S$3, 1, dusk ? "#6a4030" : "#508060");
 	vignette(buf, .28);
 }
 function paintBridge(buf, seed) {
 	fill(buf, "#060a12");
 	stars(buf, seed, 50, 210);
-	buf.fillRect(0, 0, S$2, 4, "#243040");
+	buf.fillRect(0, 0, S$3, 4, "#243040");
 	buf.fillRect(0, 0, 4, 36, "#243040");
 	buf.fillRect(60, 0, 4, 36, "#243040");
-	buf.fillRect(0, 3, S$2, 1, "#4a6070");
+	buf.fillRect(0, 3, S$3, 1, "#4a6070");
 	const px0 = 44;
 	const py0 = 14;
 	for (let dy = -7; dy <= 7; dy++) for (let dx = -7; dx <= 7; dx++) {
@@ -2360,14 +2466,14 @@ function paintBridge(buf, seed) {
 		buf.setPixel(px0 + dx, py0 + dy, "#3a6088");
 		if (dx > 2) buf.setPixel(px0 + dx, py0 + dy, "#68a0c8");
 	}
-	buf.fillRect(0, 36, S$2, 6, "#1a222c");
-	buf.fillRect(0, 36, S$2, 1, "#50b0d0");
+	buf.fillRect(0, 36, S$3, 6, "#1a222c");
+	buf.fillRect(0, 36, S$3, 1, "#50b0d0");
 	for (let i = 0; i < 8; i++) buf.fillRect(4 + i * 7, 38, 3, 2, hash2(i, 8, seed) > .45 ? "#40d080" : "#206040");
 	vignette(buf, .22);
 }
 function paintCargo(buf, seed) {
 	fill(buf, "#16140e");
-	buf.fillRect(0, 0, S$2, 8, "#201c14");
+	buf.fillRect(0, 0, S$3, 8, "#201c14");
 	buf.fillRect(26, 1, 12, 2, "#e8d080");
 	buf.fillRect(28, 3, 8, 8, "#e8d080", .1);
 	const crate = (x, y, w, h) => {
@@ -2382,13 +2488,13 @@ function paintCargo(buf, seed) {
 	crate(54, 10, 10, 8);
 	if (hash2(1, 9, seed) > .4) buf.fillRect(3, 14, 4, 2, "#c04040");
 	if (hash2(2, 9, seed) > .4) buf.fillRect(56, 12, 4, 2, "#c8a020");
-	buf.fillRect(0, 56, S$2, 8, "#1c1810");
+	buf.fillRect(0, 56, S$3, 8, "#1c1810");
 	vignette(buf, .34);
 }
 function paintNightcity(buf, seed) {
 	for (let y = 0; y < 28; y++) {
 		const t = y / 28;
-		buf.fillRect(0, y, S$2, 1, hex(Math.floor(18 + t * 30), Math.floor(10 + t * 12), Math.floor(40 + t * 20)));
+		buf.fillRect(0, y, S$3, 1, hex(Math.floor(18 + t * 30), Math.floor(10 + t * 12), Math.floor(40 + t * 20)));
 	}
 	stars(buf, seed, 16, 200);
 	const tower = (x, top, w) => {
@@ -2399,8 +2505,8 @@ function paintNightcity(buf, seed) {
 	tower(7, 16, 6);
 	tower(51, 14, 6);
 	tower(56, 8, 8);
-	buf.fillRect(0, 27, S$2, 2, "#c86040", .25);
-	buf.fillRect(0, 29, S$2, 35, "#0a0c12");
+	buf.fillRect(0, 27, S$3, 2, "#c86040", .25);
+	buf.fillRect(0, 29, S$3, 35, "#0a0c12");
 	vignette(buf, .3);
 }
 // src/universe/universe.mjs
@@ -2971,7 +3077,7 @@ var UNIVERSE = {
 	PLACES
 };
 // src/portrait/layers/scenesUniverse.ts
-var S$1 = 64;
+var S$2 = 64;
 var rgb = (c) => [
 	parseInt(c.slice(1, 3), 16),
 	parseInt(c.slice(3, 5), 16),
@@ -3149,7 +3255,7 @@ var SILL = 38;
 /** Space seen through the glass: stars over a violet drift. */
 function space(buf, seed) {
 	fill(buf, "#07081a");
-	for (let y = 0; y < SILL; y++) for (let x = 0; x < S$1; x++) {
+	for (let y = 0; y < SILL; y++) for (let x = 0; x < S$2; x++) {
 		const n = cloud(x, y, 17, seed + 5) * .65 + cloud(x, y, 6, seed + 11) * .35;
 		if (n < .42) continue;
 		const t = Math.min(1, (n - .42) / .4);
@@ -3231,9 +3337,9 @@ function paintCanopy(buf, seed, id) {
 	const t = TRIMS[id], glass = GLASS[id];
 	space(buf, seed);
 	const pane = /* @__PURE__ */ new Uint8Array(2432);
-	for (let y = 0; y < SILL; y++) for (let x = 0; x < S$1; x++) pane[y * S$1 + x] = glass(x, y) ? 1 : 0;
-	const isPane = (x, y) => x >= 0 && x < S$1 && y >= 0 && y < SILL && pane[y * S$1 + x] === 1;
-	for (let y = 0; y < SILL; y++) for (let x = 0; x < S$1; x++) {
+	for (let y = 0; y < SILL; y++) for (let x = 0; x < S$2; x++) pane[y * S$2 + x] = glass(x, y) ? 1 : 0;
+	const isPane = (x, y) => x >= 0 && x < S$2 && y >= 0 && y < SILL && pane[y * S$2 + x] === 1;
+	for (let y = 0; y < SILL; y++) for (let x = 0; x < S$2; x++) {
 		if (isPane(x, y)) {
 			const band = x + y;
 			if ((band === 14 || band === 15 || band === 19) && y < 16) buf.setPixel(x, y, "#c8d8ff", .1);
@@ -3261,10 +3367,10 @@ function paintCanopy(buf, seed, id) {
 		if (d === 2 && (Math.abs(sy) >= Math.abs(sx) ? x % 4 === 1 : y % 4 === 1)) c = t.bolt;
 		buf.setPixel(x, y, c);
 	}
-	for (let y = SILL; y < S$1; y++) buf.fillRect(0, y, S$1, 1, along(t.hull, y < 44 ? .62 - (y - SILL) * .03 : .4 - (y - SILL) / 90));
-	buf.fillRect(0, SILL, S$1, 1, t.frame[5]);
-	buf.fillRect(0, 39, S$1, 1, t.frame[3]);
-	buf.fillRect(0, 44, S$1, 1, t.hull[0]);
+	for (let y = SILL; y < S$2; y++) buf.fillRect(0, y, S$2, 1, along(t.hull, y < 44 ? .62 - (y - SILL) * .03 : .4 - (y - SILL) / 90));
+	buf.fillRect(0, SILL, S$2, 1, t.frame[5]);
+	buf.fillRect(0, 39, S$2, 1, t.frame[3]);
+	buf.fillRect(0, 44, S$2, 1, t.hull[0]);
 	const cream = id === "cockpit5";
 	const lit = cream ? "#1a1410" : t.ink, dim = cream ? "#8a7c5c" : mix(t.face, t.ink, .38);
 	for (const left of [true, false]) {
@@ -3305,12 +3411,12 @@ function paintCanopy(buf, seed, id) {
 		buf.fillRect(x, 41, 3, 2, t.hull[0]);
 		buf.fillRect(x, 41, 2, 1, r > .86 ? "#ff4a3a" : r > .2 ? t.ink : mix(t.hull[2], t.ink, .3));
 	}
-	if (id === "cockpit4") for (let x = 0; x < S$1; x++) for (let y = 45; y < 47; y++) buf.setPixel(x, y, (x + y) % 6 < 3 ? "#e89a20" : "#0b090a");
+	if (id === "cockpit4") for (let x = 0; x < S$2; x++) for (let y = 45; y < 47; y++) buf.setPixel(x, y, (x + y) % 6 < 3 ? "#e89a20" : "#0b090a");
 	else if (id === "cockpit5") {
-		buf.fillRect(0, SILL, S$1, 1, t.steel[5]);
-		buf.fillRect(0, 45, S$1, 1, t.steel[4]);
-	} else if (id === "cockpit6") for (let x = 1; x < S$1; x += 4) buf.setPixel(x, 39, t.frame[1]);
-	else buf.fillRect(0, 45, S$1, 1, t.frame[2]);
+		buf.fillRect(0, SILL, S$2, 1, t.steel[5]);
+		buf.fillRect(0, 45, S$2, 1, t.steel[4]);
+	} else if (id === "cockpit6") for (let x = 1; x < S$2; x += 4) buf.setPixel(x, 39, t.frame[1]);
+	else buf.fillRect(0, 45, S$2, 1, t.frame[2]);
 	vignette(buf, .24);
 }
 /** The PC-17's cockpit: copper frames about a bubble of rounded panes, amber instruments. */
@@ -3350,7 +3456,7 @@ function paintDust(buf, seed) {
 	const HORIZON = 36;
 	for (let y = 0; y < HORIZON; y++) {
 		const t = y / HORIZON;
-		for (let x = 0; x < S$1; x++) buf.setPixel(x, y, along([
+		for (let x = 0; x < S$2; x++) buf.setPixel(x, y, along([
 			"#5f8a9c",
 			"#86a7a8",
 			"#c4bf9a",
@@ -3363,12 +3469,12 @@ function paintDust(buf, seed) {
 		else if (r <= 9) buf.setPixel(52 + dx, 6 + dy, "#fff0c0", (1 - r / 9) * .5);
 	}
 	const far = (x) => 3 + Math.floor(hash2(Math.floor(x / 7), 3, seed) * 3) * 2;
-	for (let x = 0; x < S$1; x++) {
+	for (let x = 0; x < S$2; x++) {
 		const h = far(x);
 		buf.fillRect(x, HORIZON - h, 1, h, "#c9a777");
 		buf.setPixel(x, HORIZON - h, "#dcc08e");
 	}
-	for (let y = HORIZON; y < S$1; y++) for (let x = 0; x < S$1; x++) {
+	for (let y = HORIZON; y < S$2; y++) for (let x = 0; x < S$2; x++) {
 		const n = hash2(x, y, seed + 7);
 		buf.setPixel(x, y, y < 38 ? "#b8935e" : n > .9 ? "#b8935e" : n < .1 ? "#99754a" : y > 52 ? "#94714a" : "#a98450");
 	}
@@ -3376,7 +3482,7 @@ function paintDust(buf, seed) {
 		41,
 		47,
 		55
-	]) for (let x = 0; x < S$1; x++) if (hash2(x >> 2, y, seed) > .35) buf.setPixel(x, y + Math.round(Math.sin(x / 5 + y)), "#7f6a50", .7);
+	]) for (let x = 0; x < S$2; x++) if (hash2(x >> 2, y, seed) > .35) buf.setPixel(x, y + Math.round(Math.sin(x / 5 + y)), "#7f6a50", .7);
 	const RED = [
 		"#b47a50",
 		"#a56c44",
@@ -3413,7 +3519,7 @@ function paintDust(buf, seed) {
 	buf.fillRect(54, 37, 6, 1, "#000000", .22);
 	buf.fillRect(16, 37, 3, 1, "#000000", .2);
 	for (let i = 0; i < 16; i++) {
-		const x = Math.floor(hash2(i, 41, seed) * S$1), y = 8 + Math.floor(hash2(i, 42, seed) * 50);
+		const x = Math.floor(hash2(i, 41, seed) * S$2), y = 8 + Math.floor(hash2(i, 42, seed) * 50);
 		buf.fillRect(x, y, 3, 1, "#f0d9a8", .42);
 	}
 	vignette(buf, .2);
@@ -3423,7 +3529,7 @@ function paintFrost(buf, seed) {
 	const HORIZON = 35;
 	for (let y = 0; y < HORIZON; y++) {
 		const t = y / HORIZON;
-		for (let x = 0; x < S$1; x++) buf.setPixel(x, y, along([
+		for (let x = 0; x < S$2; x++) buf.setPixel(x, y, along([
 			"#0a1a2c",
 			"#0e2236",
 			"#16304a",
@@ -3433,19 +3539,19 @@ function paintFrost(buf, seed) {
 		], t * t * .55 + t * .45 + (bayer(x, y) - .5) * .07));
 	}
 	for (let i = 0; i < 14; i++) {
-		const x = Math.floor(hash2(i, 1, seed) * S$1), y = Math.floor(hash2(i, 2, seed) * 16);
+		const x = Math.floor(hash2(i, 1, seed) * S$2), y = Math.floor(hash2(i, 2, seed) * 16);
 		buf.setPixel(x, y, "#d6eefb", .5 + hash2(i, 3, seed) * .5);
 	}
-	for (let x = 0; x < S$1; x++) {
+	for (let x = 0; x < S$2; x++) {
 		const h = 2 + Math.floor(hash2(Math.floor(x / 6), 4, seed) * 3);
 		buf.fillRect(x, HORIZON - h, 1, h, "#5892c2");
 		buf.setPixel(x, HORIZON - h, "#9fd0ee");
 	}
-	for (let y = HORIZON; y < S$1; y++) for (let x = 0; x < S$1; x++) {
+	for (let y = HORIZON; y < S$2; y++) for (let x = 0; x < S$2; x++) {
 		const n = hash2(x, y, seed + 7), drift = Math.sin(x / 7 + y / 3) > .55;
 		buf.setPixel(x, y, y === HORIZON ? "#dde6ee" : drift ? "#c4d2e0" : n > .93 ? "#dde6ee" : n < .08 ? "#8fa9c2" : "#aebfd2");
 	}
-	for (let x = 0; x < S$1; x++) if (x % 3) {
+	for (let x = 0; x < S$2; x++) if (x % 3) {
 		buf.setPixel(x, 46 + Math.round(x / 16), "#93a3b4", .6);
 		buf.setPixel(x, 50 + Math.round(x / 12), "#93a3b4", .6);
 	}
@@ -3493,7 +3599,7 @@ function paintFrost(buf, seed) {
 	buf.fillRect(6, 21, 1, 1, "#b6d0e4");
 	buf.fillRect(4, 23, 1, 5, "#4c80ae");
 	for (let i = 0; i < 26; i++) {
-		const x = Math.floor(hash2(i, 51, seed) * S$1), y = Math.floor(hash2(i, 52, seed) * 56);
+		const x = Math.floor(hash2(i, 51, seed) * S$2), y = Math.floor(hash2(i, 52, seed) * 56);
 		buf.setPixel(x, y, "#ffffff", .55 + hash2(i, 53, seed) * .4);
 	}
 	vignette(buf, .26);
@@ -3514,15 +3620,15 @@ var DECK = [
 */
 function paintHangarBay(buf, seed) {
 	const FLOOR = 40;
-	for (let y = 0; y < S$1; y++) for (let x = 0; x < S$1; x++) {
+	for (let y = 0; y < S$2; y++) for (let x = 0; x < S$2; x++) {
 		const t = y < FLOOR ? .3 + y / 110 - Math.abs(x - 32) / 230 : .62 - (y - FLOOR) / 34;
 		buf.setPixel(x, y, along(y < FLOOR ? DECK.slice(1, 5) : DECK.slice(0, 5), t + (bayer(x, y) - .5) * .12));
 	}
 	for (const y of [12, 25]) {
-		buf.fillRect(0, y, S$1, 1, DECK[0]);
-		buf.fillRect(0, y + 1, S$1, 1, DECK[4]);
+		buf.fillRect(0, y, S$2, 1, DECK[0]);
+		buf.fillRect(0, y + 1, S$2, 1, DECK[4]);
 	}
-	for (let i = 0; i < 26; i++) buf.setPixel(Math.floor(hash2(i, 62, seed) * S$1), 5 + Math.floor(hash2(i, 63, seed) * 34), DECK[hash2(i, 64, seed) < .5 ? 1 : 3]);
+	for (let i = 0; i < 26; i++) buf.setPixel(Math.floor(hash2(i, 62, seed) * S$2), 5 + Math.floor(hash2(i, 63, seed) * 34), DECK[hash2(i, 64, seed) < .5 ? 1 : 3]);
 	for (const lx of [
 		10,
 		32,
@@ -3586,10 +3692,10 @@ function paintHangarBay(buf, seed) {
 		buf.setPixel(lx + 1, 39, DECK[1]);
 	}
 	buf.fillRect(4, 39, 14, 1, "#000000", .3);
-	buf.fillRect(0, FLOOR, S$1, 1, DECK[6]);
-	buf.fillRect(0, 41, S$1, 1, DECK[0]);
-	for (let x = 0; x < S$1; x++) for (let y = 42; y < 45; y++) buf.setPixel(x, y, (x + y) % 8 < 4 ? "#c8962a" : DECK[0]);
-	for (let x = -16; x < 88; x += 12) for (let y = 45; y < S$1; y++) buf.setPixel(x + Math.round((y - FLOOR) * (x - 32) / 40), y, DECK[0]);
+	buf.fillRect(0, FLOOR, S$2, 1, DECK[6]);
+	buf.fillRect(0, 41, S$2, 1, DECK[0]);
+	for (let x = 0; x < S$2; x++) for (let y = 42; y < 45; y++) buf.setPixel(x, y, (x + y) % 8 < 4 ? "#c8962a" : DECK[0]);
+	for (let x = -16; x < 88; x += 12) for (let y = 45; y < S$2; y++) buf.setPixel(x + Math.round((y - FLOOR) * (x - 32) / 40), y, DECK[0]);
 	vignette(buf, .3);
 }
 /** The Mercenaries' grey, the one colour the list knows them by, and its shades. */
@@ -3605,14 +3711,14 @@ var MERC = {
 */
 function paintFreeport(buf, seed) {
 	fill(buf, "#12161d");
-	for (let y = 9; y < 54; y++) buf.fillRect(0, y, S$1, 1, along([
+	for (let y = 9; y < 54; y++) buf.fillRect(0, y, S$2, 1, along([
 		"#161b24",
 		"#1c222c",
 		"#141820"
 	], (y - 9) / 45));
-	buf.fillRect(0, 0, S$1, 9, "#1c222c");
-	buf.fillRect(0, 8, S$1, 1, "#2a323c");
-	for (let x = 3; x < S$1; x += 15) {
+	buf.fillRect(0, 0, S$2, 9, "#1c222c");
+	buf.fillRect(0, 8, S$2, 1, "#2a323c");
+	for (let x = 3; x < S$2; x += 15) {
 		buf.fillRect(x, 1, 10, 2, "#d0d8e0", .7);
 		buf.fillRect(x + 1, 3, 8, 5, "#d0d8e0", .09);
 	}
@@ -3649,9 +3755,9 @@ function paintFreeport(buf, seed) {
 	}
 	buf.fillRect(1, 44, 3, 2, hash2(1, 72, seed) > .5 ? "#40a0c8" : "#38c070", .7);
 	buf.fillRect(60, 44, 3, 2, "#40a0c8", .5);
-	buf.fillRect(0, 55, S$1, 9, "#0e1116");
-	buf.fillRect(0, 55, S$1, 1, "#3a4450");
-	buf.fillRect(0, 57, S$1, 2, MERC.ink, .5);
+	buf.fillRect(0, 55, S$2, 9, "#0e1116");
+	buf.fillRect(0, 55, S$2, 1, "#3a4450");
+	buf.fillRect(0, 57, S$2, 2, MERC.ink, .5);
 	vignette(buf, .3);
 }
 // src/config/space.ts
@@ -4515,7 +4621,11 @@ var DRAWABLE_HEADWEAR = [
 	"top_hat",
 	"ushanka",
 	"headband",
-	"hijab"
+	"hijab",
+	"bicorne",
+	"admiral_hat",
+	"captain_cap",
+	"kerchief"
 ];
 /** Skin marks PortraitHead can draw. */
 var DRAWABLE_SKIN_MARKS = [
@@ -4604,7 +4714,11 @@ var GARMENT_FAMILY = {
 	vest: "bulk",
 	robe: "drape",
 	poncho: "drape",
-	apron: "drape"
+	apron: "drape",
+	frock_coat: "layered",
+	sailor_stripes: "slim",
+	governor_coat: "layered",
+	corsair_vest: "bulk"
 };
 /** Every garment key the identity system may emit (AV4 closure check). */
 var ALL_GARMENTS = Object.keys(GARMENT_FAMILY);
@@ -4816,6 +4930,492 @@ function attributeChoices(config = active) {
 		])
 	};
 }
+// src/portrait/layers/scenesSea.ts
+var S$1 = 64;
+function sky(buf, top, bottom, to) {
+	for (let y = 0; y < to; y++) {
+		const t = y / Math.max(1, to - 1);
+		buf.fillRect(0, y, S$1, 1, hex(top[0] + (bottom[0] - top[0]) * t, top[1] + (bottom[1] - top[1]) * t, top[2] + (bottom[2] - top[2]) * t));
+	}
+}
+function clouds(buf, seed, count, maxY, tone) {
+	for (let i = 0; i < count; i++) {
+		const x = Math.floor(hash2(i, 11, seed) * S$1);
+		const y = 2 + Math.floor(hash2(i, 12, seed) * (maxY - 4));
+		const w = 6 + Math.floor(hash2(i, 13, seed) * 8);
+		buf.fillRect(x, y, w, 1, tone, .7);
+		buf.fillRect(x + 2, y - 1, w - 4, 1, tone, .5);
+	}
+}
+function waves(buf, seed, from, deep, mid, crest) {
+	buf.fillRect(0, from, S$1, S$1 - from, deep);
+	for (let y = from; y < S$1; y++) {
+		const band = (y - from) % 3;
+		for (let x = 0; x < S$1; x++) {
+			const n = hash2(x >> 2, y, seed);
+			if (band === 0 && n > .55) buf.setPixel(x, y, mid);
+			if (n > .93) buf.setPixel(x, y, crest);
+		}
+	}
+}
+/** On deck: dusk sky through the rigging, the mainmast on the left, the wheel on the right, the rail and planks. */
+function paintQuarterdeck(buf, seed) {
+	sky(buf, [
+		40,
+		52,
+		96
+	], [
+		196,
+		126,
+		92
+	], 40);
+	clouds(buf, seed, 4, 22, "#e8b090");
+	for (let i = 0; i < 4; i++) for (let y = 0; y < 40; y++) {
+		const x = 4 + i * 3 + Math.floor(y * (.25 + i * .08));
+		if (x < 16 || x > 48) buf.setPixel(x, y, "#2a1e18", .75);
+	}
+	for (let y = 4; y < 40; y += 5) buf.fillRect(4, y, 11, 1, "#2a1e18", .6);
+	buf.fillRect(1, 0, 4, 44, "#5a3a22");
+	buf.fillRect(1, 0, 1, 44, "#7a5634");
+	buf.fillRect(0, 12, 6, 2, "#3a2416");
+	const wx = 56, wy = 34;
+	for (let a = 0; a < 16; a++) {
+		const t = a / 16 * Math.PI * 2;
+		buf.setPixel(Math.round(wx + Math.cos(t) * 6), Math.round(wy + Math.sin(t) * 6), "#8a5a30");
+	}
+	for (let a = 0; a < 8; a++) {
+		const t = a / 8 * Math.PI * 2;
+		for (let r = 1; r <= 8; r++) buf.setPixel(Math.round(wx + Math.cos(t) * r), Math.round(wy + Math.sin(t) * r), r > 6 ? "#c08850" : "#6a4224");
+	}
+	buf.fillRect(55, 33, 3, 3, "#c8a040");
+	buf.fillRect(0, 40, S$1, 2, "#6a4428");
+	buf.fillRect(0, 40, S$1, 1, "#8a6038");
+	for (let x = 0; x < S$1; x += 4) buf.fillRect(x, 42, 2, 6, "#5a3a22");
+	buf.fillRect(0, 48, S$1, 16, "#7a5634");
+	for (let y = 50; y < S$1; y += 3) buf.fillRect(0, y, S$1, 1, "#5e4028");
+	for (let i = 0; i < 10; i++) buf.setPixel(Math.floor(hash2(i, 5, seed) * S$1), 49 + Math.floor(hash2(i, 6, seed) * 14), "#4a3020");
+	vignette(buf, .3);
+}
+/** A harbor town: houses up the hill, a lighthouse, masts at anchor, the water below. */
+function paintHarbor(buf, seed) {
+	sky(buf, [
+		92,
+		150,
+		204
+	], [
+		200,
+		220,
+		228
+	], 30);
+	clouds(buf, seed, 5, 18, "#ffffff");
+	for (let x = 0; x < S$1; x++) {
+		const h = 24 + Math.round(3 * Math.sin((x + (seed & 7)) / 7));
+		buf.fillRect(x, h, 1, 34 - h, "#6a8a58");
+	}
+	const ROOF = [
+		"#b04830",
+		"#c86838",
+		"#8a3a2a"
+	];
+	const WALL = [
+		"#e8dcc0",
+		"#d8c8a8",
+		"#f0e8d8"
+	];
+	for (let i = 0; i < 9; i++) {
+		const x = Math.floor(hash2(i, 1, seed) * 60);
+		if (x > 18 && x < 44) continue;
+		const y = 24 + Math.floor(hash2(i, 2, seed) * 6);
+		buf.fillRect(x, y, 5, 4, WALL[i % 3]);
+		buf.fillRect(x, y - 1, 5, 1, ROOF[i % 3]);
+		buf.fillRect(x + 1, y - 2, 3, 1, ROOF[i % 3]);
+		buf.setPixel(x + 2, y + 2, "#3a3a48");
+	}
+	buf.fillRect(3, 10, 4, 22, "#f0ece0");
+	for (let y = 14; y < 32; y += 6) buf.fillRect(3, y, 4, 2, "#c83a30");
+	buf.fillRect(2, 8, 6, 2, "#3a3a48");
+	buf.fillRect(3, 6, 4, 2, "#f8e070");
+	buf.fillRect(4, 5, 2, 1, "#3a3a48");
+	waves(buf, seed, 34, "#2e5a80", "#3e74a0", "#cfe4f0");
+	buf.fillRect(0, 33, S$1, 2, "#8a8070");
+	for (const mx of [52, 58]) {
+		buf.fillRect(mx, 6, 1, 28, "#4a3020");
+		buf.fillRect(mx - 3, 12, 7, 1, "#4a3020");
+		buf.fillRect(mx - 2, 20, 5, 1, "#4a3020");
+	}
+	vignette(buf, .25);
+}
+/** Below decks: panelled wood, a chart on the wall, a lantern glowing, a compass rose. */
+function paintChartRoom(buf, seed) {
+	fill(buf, "#4a2e1c");
+	for (let x = 0; x < S$1; x += 8) {
+		buf.fillRect(x, 0, 1, S$1, "#3a2214");
+		buf.fillRect(x + 1, 0, 1, S$1, "#5a3a24");
+	}
+	for (let i = 0; i < 18; i++) buf.setPixel(Math.floor(hash2(i, 3, seed) * S$1), Math.floor(hash2(i, 4, seed) * S$1), "#3e2618");
+	buf.fillRect(8, 2, 48, 13, "#e0cc98");
+	buf.fillRect(8, 2, 48, 1, "#f0e0b0");
+	buf.fillRect(8, 14, 48, 1, "#a88c5c");
+	for (let x = 10; x < 54; x++) {
+		const y = 8 + Math.round(3 * Math.sin((x + seed % 13) / 4) * hash2(x >> 3, 1, seed));
+		buf.setPixel(x, y, "#6a5030");
+		if (hash2(x, 2, seed) > .5) buf.setPixel(x, y + 1, "#8aa070");
+	}
+	for (let x = 14; x < 50; x += 3) buf.setPixel(x, 12 - (x >> 2) % 2, "#a83a2a");
+	buf.fillRect(10, 2, 1, 1, "#8a2a20");
+	buf.fillRect(53, 2, 1, 1, "#8a2a20");
+	const cx = 7, cy = 34;
+	for (let r = -5; r <= 5; r++) {
+		buf.setPixel(cx + r, cy, "#c8a040");
+		buf.setPixel(cx, cy + r, "#c8a040");
+	}
+	buf.setPixel(cx, 28, "#e8d070");
+	buf.fillRect(6, 33, 3, 3, "#e8d070");
+	for (let y = 20; y < 50; y++) for (let x = 44; x < S$1; x++) {
+		const d = Math.hypot(x - 57, y - 32);
+		if (d < 14) buf.setPixel(x, y, "#ffb850", Math.max(0, .28 - d * .02));
+	}
+	buf.fillRect(55, 26, 5, 1, "#2a2a30");
+	buf.fillRect(55, 27, 5, 8, "#2a2a30");
+	buf.fillRect(56, 28, 3, 6, "#ffd070");
+	buf.fillRect(57, 24, 1, 2, "#2a2a30");
+	vignette(buf, .4);
+}
+/** Nothing but sea: a wide sky, the horizon, the swell, a sail far off, gulls. */
+function paintOpenSea(buf, seed) {
+	sky(buf, [
+		70,
+		120,
+		186
+	], [
+		176,
+		206,
+		226
+	], 34);
+	clouds(buf, seed, 6, 26, "#f4f6f8");
+	waves(buf, seed, 34, "#1e4a72", "#2c6290", "#e0eef6");
+	buf.fillRect(0, 34, S$1, 1, "#4a7aa0");
+	const sx = 4 + Math.floor(hash2(1, 1, seed) * 8);
+	buf.fillRect(sx, 30, 1, 4, "#3a2a20");
+	buf.fillRect(sx + 1, 29, 3, 4, "#f0ece0");
+	buf.fillRect(sx - 1, 33, 6, 1, "#3a2a20");
+	for (let i = 0; i < 3; i++) {
+		const gx = 40 + Math.floor(hash2(i, 7, seed) * 20);
+		const gy = 4 + Math.floor(hash2(i, 8, seed) * 10);
+		buf.setPixel(gx, gy, "#303848");
+		buf.setPixel(gx + 1, gy - 1, "#303848");
+		buf.setPixel(gx - 1, gy - 1, "#303848");
+	}
+	vignette(buf, .2);
+}
+/** The sea scenes by name, for a config's `scenes` and for the named-scene lookup. */
+var SEA_SCENES = {
+	quarterdeck: paintQuarterdeck,
+	harbor: paintHarbor,
+	chart_room: paintChartRoom,
+	open_sea: paintOpenSea
+};
+// src/config/sea.ts
+/**
+* The sea look: admirals, privateers, merchants, governors and corsairs on
+* quarterdecks, in harbors, in the chart room and out on the open sea. The
+* faces (skin, hair, eyes, shapes) are the space pools; jobs, clothes, hats,
+* scenes, colours, factions and names are the sea's own.
+*
+*   import { setAvatarConfig, SEA_CONFIG } from 'avatar-gen';
+*   setAvatarConfig(SEA_CONFIG);   // once, before drawing
+*
+* A page that keeps another look can still draw one sea person: the sea hats,
+* garments, colours and scenes are all drawn when passed by name, e.g.
+* `{ headwear: 'admiral_hat', clothing: 'frock_coat', clothingColor: 'sea_navy', backgroundType: 'quarterdeck' }`.
+*/
+var SEA_CONFIG = extendAvatarConfig(SPACE_CONFIG, {
+	name: "Sea",
+	headwear: [
+		"none",
+		"kerchief",
+		"bandana",
+		"tricorn",
+		"captain_cap",
+		"bicorne"
+	],
+	accessories: [
+		"none",
+		"earring",
+		"eyepatch",
+		"monocle",
+		"necklace",
+		"cigar"
+	],
+	headCoverings: {
+		male: ["turban"],
+		female: ["hijab", "turban"],
+		androgynous: ["turban", "kerchief"]
+	},
+	civilian: {
+		garments: [
+			"sailor_stripes",
+			"buttonup",
+			"vest",
+			"sweater",
+			"coat"
+		],
+		colorways: [
+			"sea_stripe",
+			"sea_sailcloth",
+			"sea_teal",
+			"civilian_blue"
+		],
+		backgrounds: [
+			"harbor",
+			"open_sea",
+			"harbor",
+			"gradient"
+		],
+		wearsHeadwear: true,
+		wearsAccessories: true
+	},
+	jobs: {
+		admiral: {
+			garments: [
+				"frock_coat",
+				"frock_coat",
+				"uniform"
+			],
+			colorway: "sea_admiralty",
+			colorways: ["sea_navy", "sea_ivory"],
+			backgrounds: ["quarterdeck", "chart_room"],
+			headwear: [
+				"admiral_hat",
+				"bicorne",
+				"admiral_hat",
+				"none"
+			],
+			facialHair: [
+				"mutton_chops",
+				"none",
+				"full_beard",
+				"mustache",
+				"handlebar"
+			],
+			accessories: [
+				"none",
+				"monocle",
+				"none",
+				"scar"
+			]
+		},
+		privateer: {
+			garments: [
+				"frock_coat",
+				"coat",
+				"corsair_vest"
+			],
+			colorway: "sea_navy",
+			colorways: ["sea_teal", "sea_tar"],
+			backgrounds: [
+				"quarterdeck",
+				"open_sea",
+				"harbor"
+			],
+			headwear: [
+				"tricorn",
+				"bicorne",
+				"kerchief",
+				"none"
+			],
+			facialHair: [
+				"stubble",
+				"goatee",
+				"van_dyke",
+				"none",
+				"full_beard"
+			],
+			accessories: [
+				"earring",
+				"none",
+				"scar",
+				"eyepatch"
+			]
+		},
+		merchant: {
+			garments: [
+				"vest",
+				"buttonup",
+				"coat"
+			],
+			colorway: "sea_sailcloth",
+			colorways: ["civilian_brown", "sea_teal"],
+			backgrounds: ["harbor", "chart_room"],
+			headwear: [
+				"captain_cap",
+				"bowler",
+				"none",
+				"top_hat"
+			],
+			facialHair: [
+				"mustache",
+				"none",
+				"goatee",
+				"handlebar"
+			],
+			accessories: [
+				"glasses",
+				"none",
+				"monocle",
+				"necklace"
+			]
+		},
+		governor: {
+			garments: [
+				"governor_coat",
+				"governor_coat",
+				"frock_coat"
+			],
+			colorway: "sea_crimson",
+			colorways: ["sea_plum", "sea_ivory"],
+			backgrounds: ["chart_room", "harbor"],
+			headwear: [
+				"none",
+				"bicorne",
+				"top_hat",
+				"none"
+			],
+			facialHair: [
+				"none",
+				"mutton_chops",
+				"van_dyke",
+				"mustache"
+			],
+			accessories: [
+				"none",
+				"monocle",
+				"necklace"
+			]
+		},
+		corsair: {
+			garments: [
+				"corsair_vest",
+				"corsair_vest",
+				"sailor_stripes"
+			],
+			colorway: "sea_tar",
+			colorways: ["sea_plum", "pirate_red"],
+			backgrounds: [
+				"open_sea",
+				"quarterdeck",
+				"harbor"
+			],
+			headwear: [
+				"kerchief",
+				"tricorn",
+				"bandana",
+				"none"
+			],
+			facialHair: [
+				"full_beard",
+				"stubble",
+				"goatee",
+				"mutton_chops",
+				"handlebar"
+			],
+			accessories: [
+				"eyepatch",
+				"earring",
+				"cigar",
+				"scar",
+				"none"
+			]
+		}
+	},
+	factions: {
+		navy: {
+			label: "the Navy",
+			jewels: ["#d8b048"],
+			nights: ["#0a1430"],
+			mark: "rank",
+			colorways: ["sea_navy", "sea_admiralty"]
+		},
+		company: {
+			label: "the Company",
+			jewels: ["#e8d8a0"],
+			nights: ["#2a2010"],
+			mark: "medallion",
+			colorways: ["sea_sailcloth"]
+		},
+		brethren: {
+			label: "the Brethren",
+			jewels: ["#c83a30"],
+			nights: ["#200a0a"],
+			mark: "sash",
+			colorways: ["sea_tar", "sea_plum"]
+		},
+		islanders: {
+			label: "the Islanders",
+			jewels: ["#58c8a0"],
+			nights: ["#0c2a24"],
+			mark: "leaf",
+			colorways: ["sea_teal"]
+		}
+	},
+	scenes: { ...SEA_SCENES },
+	sceneLabels: {
+		quarterdeck: "Quarterdeck",
+		harbor: "Harbor",
+		chart_room: "Chart room",
+		open_sea: "Open sea"
+	},
+	palettes: { clothing: { ...SEA_PALETTES } },
+	colorways: [
+		...SEA_COLORWAYS,
+		{
+			value: "pirate_red",
+			label: "Corsair Red"
+		},
+		{
+			value: "civilian_blue",
+			label: "Harbor Blue"
+		}
+	],
+	names: {
+		male: [
+			"Edric",
+			"Tobias",
+			"Cassius",
+			"Ansel",
+			"Barnaby",
+			"Rafe",
+			"Silas",
+			"Corin",
+			"Hale",
+			"Jory"
+		],
+		female: [
+			"Isolde",
+			"Marisol",
+			"Brenna",
+			"Liesel",
+			"Coral",
+			"Ondine",
+			"Talia",
+			"Morwen",
+			"Sabine",
+			"Nell"
+		],
+		last: [
+			"Halyard",
+			"Stormvale",
+			"Blackwater",
+			"Fairwind",
+			"Larkspur",
+			"Tidewell",
+			"Grey",
+			"Mainbrace",
+			"Saltash",
+			"Corwen"
+		]
+	}
+});
 // src/factions/factions.ts
 /**
 * Factions (creeds): ink colours that trim an avatar's clothing, bust and
@@ -6025,6 +6625,11 @@ var LABCOAT$1 = {
 	outline: "#3a3a42"
 };
 var LAB_OPEN = "#3a3a42";
+/** The sea coats open on a white shirt and stock. */
+var SEA_COATS = /* @__PURE__ */ new Set(["frock_coat", "governor_coat"]);
+var SHIRT = "#e4e0d4";
+var SHIRT_SHADE = "#b8b4a8";
+var GOLD = "#d8b048";
 function bustBuildOf(gender) {
 	if (gender === "male") return {
 		shoulder: 2,
@@ -6061,7 +6666,10 @@ function neckShapeOf(g) {
 		case "turtleneck": return "turtle";
 		case "coat":
 		case "buttonup":
-		case "labcoat": return "lapel";
+		case "labcoat":
+		case "frock_coat":
+		case "governor_coat": return "lapel";
+		case "corsair_vest": return "vee";
 		case "jacket":
 		case "hoodie": return "zip";
 		case "robe": return "shawl";
@@ -6138,7 +6746,7 @@ function paintBust(buf, opts) {
 	const skin = opts.skinPalette;
 	const build = bustBuildOf(opts.gender);
 	const extraWide = family === "bulk" || opts.clothing === "vacsuit" ? 2 : 0;
-	const flare = family === "drape" ? 4 : opts.clothing === "coat" ? 2 : 0;
+	const flare = family === "drape" ? 4 : opts.clothing === "coat" || opts.clothing === "frock_coat" || opts.clothing === "governor_coat" ? 2 : 0;
 	const shoulderHW = SHOULDER_HW + build.shoulder + extraWide;
 	const bottomHW = BOTTOM_HW + build.hip + flare;
 	const shape = neckShapeOf(opts.clothing);
@@ -6222,7 +6830,7 @@ function paintNeckFill(buf, shape, skin, cloth, g) {
 		for (let dx = -(cut - 1); dx <= cut - 1; dx++) {
 			const x = CX$6 + dx;
 			if (shape === "lapel") {
-				const inner = g === "labcoat" ? LAB_OPEN : lightenColor(cloth.secondary, .18);
+				const inner = g === "labcoat" ? LAB_OPEN : SEA_COATS.has(g) ? SHIRT : lightenColor(cloth.secondary, .18);
 				buf.setPixel(x, y, inner);
 			} else if (y > 48) buf.setPixel(x, y, Math.abs(dx) >= cut - 1 ? skin.shadow : skin.base);
 		}
@@ -6268,6 +6876,11 @@ function paintSlim(buf, g, cloth, skin, shoulderHW) {
 			buf.fillRect(22, 62, 21, 1, cloth.shade);
 			buf.fillRect(27, 43, 11, 1, cloth.secondary);
 			break;
+		case "sailor_stripes":
+			for (let y = 44; y <= BOTTOM; y++) if ((y - GTOP) % 4 >= 2) buf.fillRect(2, y, 61, 1, SHIRT);
+			buf.fillRect(27, 43, 11, 1, cloth.secondary);
+			buf.fillRect(28, 44, 9, 1, cloth.shade);
+			break;
 		case "tshirt":
 			buf.fillRect(27, 43, 11, 1, cloth.secondary);
 			buf.fillRect(28, 44, 9, 1, cloth.lit);
@@ -6276,6 +6889,10 @@ function paintSlim(buf, g, cloth, skin, shoulderHW) {
 	}
 }
 function paintLayered(buf, g, cloth, skin, shoulderHW) {
+	if (g === "frock_coat" || g === "governor_coat") {
+		paintSeaCoat(buf, g, cloth, shoulderHW);
+		return;
+	}
 	if (g === "coat" || g === "buttonup") {
 		for (let i = 0; i < 6; i++) {
 			buf.setPixel(25 + i, 43 + i, cloth.accent);
@@ -6307,6 +6924,52 @@ function paintLayered(buf, g, cloth, skin, shoulderHW) {
 			buf.setPixel(30, 51, cloth.lit);
 			buf.setPixel(34, 51, cloth.lit);
 		}
+	}
+}
+/** Frock coat (epaulettes, two rows of gold buttons) and governor's coat (sash, star). */
+function paintSeaCoat(buf, g, cloth, shoulderHW) {
+	const gold = g === "frock_coat" ? GOLD : cloth.accent;
+	buf.fillRect(30, 42, 5, 3, SHIRT);
+	buf.setPixel(CX$6, 45, SHIRT_SHADE);
+	buf.fillRect(31, 46, 3, 2, SHIRT);
+	for (let i = 0; i < 7; i++) {
+		buf.setPixel(24 + i, 43 + i, cloth.secondary);
+		buf.setPixel(23 + i, 43 + i, cloth.secondary);
+		buf.setPixel(40 - i, 43 + i, cloth.secondary);
+		buf.setPixel(41 - i, 43 + i, cloth.secondary);
+		buf.setPixel(25 + i, 43 + i, gold);
+		buf.setPixel(39 - i, 43 + i, gold);
+	}
+	buf.fillRect(CX$6, 50, 1, 13, cloth.shade);
+	if (g === "frock_coat") {
+		buf.fillRect(CX$6 - shoulderHW + 1, 45, 7, 2, GOLD);
+		buf.fillRect(CX$6 + shoulderHW - 7, 45, 7, 2, GOLD);
+		buf.fillRect(CX$6 - shoulderHW + 2, 45, 5, 1, lightenColor(GOLD, .25));
+		buf.fillRect(CX$6 + shoulderHW - 6, 45, 5, 1, lightenColor(GOLD, .25));
+		for (let i = 0; i < 7; i += 2) {
+			buf.fillRect(CX$6 - shoulderHW + 1 + i, 47, 1, 2, darkenColor(GOLD, .2));
+			buf.fillRect(CX$6 + shoulderHW - 7 + i, 47, 1, 2, darkenColor(GOLD, .2));
+		}
+		for (let y = 51; y <= 60; y += 3) {
+			buf.setPixel(28, y, GOLD);
+			buf.setPixel(36, y, GOLD);
+		}
+		buf.fillRect(CX$6 - shoulderHW - 1, 61, 6, 2, GOLD);
+		buf.fillRect(CX$6 + shoulderHW - 4, 61, 6, 2, GOLD);
+	} else {
+		const sash = cloth.accent;
+		for (let i = 0; i < 17; i++) {
+			const x = 45 - i;
+			const y = 45 + i;
+			buf.setPixel(x, y, sash);
+			buf.setPixel(x - 1, y, sash);
+			buf.setPixel(x - 2, y, sash);
+			buf.setPixel(x - 3, y, darkenColor(sash, .25));
+		}
+		buf.fillRect(22, 50, 3, 1, "#f0e0a0");
+		buf.fillRect(23, 49, 1, 3, "#f0e0a0");
+		buf.setPixel(23, 50, GOLD);
+		for (let y = 52; y <= 58; y += 3) buf.fillRect(26, y, 3, 1, GOLD);
 	}
 }
 function paintSuit(buf, g, cloth, skin, shoulderHW) {
@@ -6381,6 +7044,27 @@ function paintSuit(buf, g, cloth, skin, shoulderHW) {
 function paintBulk(buf, g, cloth, shoulderHW) {
 	buf.fillRect(CX$6 - shoulderHW + 1, 51, shoulderHW * 2 - 1, 1, cloth.shade);
 	buf.fillRect(CX$6 - shoulderHW + 1, 55, shoulderHW * 2 - 1, 1, cloth.shade);
+	if (g === "corsair_vest") {
+		buf.fillRect(CX$6 - shoulderHW, 42, shoulderHW - 6, 22, SHIRT);
+		buf.fillRect(39, 42, shoulderHW - 6, 22, SHIRT);
+		for (let y = 46; y <= 62; y += 4) {
+			buf.fillRect(CX$6 - shoulderHW + 2, y, 3, 1, SHIRT_SHADE);
+			buf.fillRect(CX$6 + shoulderHW - 4, y, 3, 1, SHIRT_SHADE);
+		}
+		for (let y = 44; y <= 63; y++) {
+			const open = y <= 50 ? Math.max(1, 7 - (y - 44)) : 1;
+			const w = 7 + Math.floor((y - 44) * .25);
+			for (let dx = -open; dx <= open; dx++) if (Math.abs(dx) >= neckCut(y, "vee") && y < 58) buf.setPixel(CX$6 + dx, y, SHIRT);
+			buf.fillRect(CX$6 - open - w, y, w, 1, cloth.primary);
+			buf.fillRect(CX$6 + open + 1, y, w, 1, cloth.primary);
+			buf.setPixel(CX$6 - open - 1, y, cloth.accent);
+			buf.setPixel(CX$6 + open + 1, y, cloth.accent);
+		}
+		buf.fillRect(19, 58, 27, 3, cloth.accent);
+		buf.fillRect(19, 60, 27, 1, darkenColor(cloth.accent, .3));
+		buf.fillRect(38, 61, 3, 2, darkenColor(cloth.accent, .15));
+		return;
+	}
 	if (g === "armor") {
 		buf.fillRect(CX$6 - shoulderHW, 43, 8, 6, cloth.lit);
 		buf.fillRect(CX$6 + shoulderHW - 7, 43, 8, 6, cloth.lit);
@@ -7209,6 +7893,156 @@ var HEADWEAR = {
 		color: "cloth",
 		extra: (buf, c) => {
 			buf.fillRect(29, 12, 7, 1, c.accent);
+		}
+	},
+	bicorne: {
+		rows: [
+			sym(0, 1),
+			sym(1, 2),
+			sym(2, 3),
+			sym(3, 5),
+			sym(4, 6),
+			sym(5, 7),
+			sym(6, 8),
+			sym(7, 9),
+			sym(8, 10),
+			sym(9, 11),
+			sym(10, 12),
+			sym(11, 13)
+		],
+		brim: [sym(12, 15)],
+		coversHair: true,
+		color: "cloth",
+		extra: (buf, c) => {
+			buf.fillRect(CX$5, 1, 1, 11, c.accent);
+			buf.fillRect(29, 6, 3, 3, "#e8e4d8");
+			buf.setPixel(30, 7, c.band);
+		}
+	},
+	admiral_hat: {
+		rows: [
+			sym(2, 5),
+			sym(3, 9),
+			sym(4, 12),
+			sym(5, 14),
+			sym(6, 15),
+			sym(7, 16),
+			sym(8, 17),
+			sym(9, 18),
+			sym(10, 19),
+			{
+				y: 11,
+				a: -20,
+				b: -12
+			},
+			{
+				y: 11,
+				a: 12,
+				b: 20
+			},
+			{
+				y: 12,
+				a: -21,
+				b: -15
+			},
+			{
+				y: 12,
+				a: 15,
+				b: 21
+			}
+		],
+		coversHair: true,
+		color: () => fixed("#1a1c26", "#12141c", "#d8b048", "#d8b048"),
+		extra: (buf, c) => {
+			buf.fillRect(21, 10, 23, 1, c.accent);
+			for (let i = 0; i < 6; i++) {
+				buf.setPixel(20 - i, 10 + (i >> 1), c.accent);
+				buf.setPixel(44 + i, 10 + (i >> 1), c.accent);
+			}
+			buf.fillRect(10, 12, 2, 2, c.accent);
+			buf.fillRect(53, 12, 2, 2, c.accent);
+			buf.fillRect(28, 1, 9, 1, "#f0f0ea");
+			buf.fillRect(25, 2, 15, 1, "#d8d8d0");
+			buf.fillRect(31, 5, 3, 4, "#c8c4b8");
+			buf.fillRect(CX$5, 4, 1, 6, c.accent);
+		}
+	},
+	captain_cap: {
+		rows: [
+			sym(5, 11),
+			sym(6, 13),
+			sym(7, 14),
+			sym(8, 14),
+			sym(9, 12),
+			sym(10, 12),
+			sym(11, 12)
+		],
+		brim: [sym(12, 12), sym(13, 11)],
+		band: {
+			y: 10,
+			hw: 12
+		},
+		coversHair: true,
+		color: () => fixed("#e6e4dc", "#14161c", "#20222a", "#d8b048"),
+		extra: (buf, c) => {
+			buf.fillRect(31, 9, 3, 2, c.accent);
+			buf.setPixel(CX$5, 8, c.accent);
+			buf.fillRect(21, 11, 23, 1, darkenColor(c.accent, .15));
+			buf.fillRect(19, 8, 28, 1, darkenColor(c.crown, .12));
+		}
+	},
+	kerchief: {
+		rows: [
+			sym(4, 7),
+			sym(5, 10),
+			sym(6, 12),
+			sym(7, 13),
+			sym(8, 13),
+			sym(9, 13),
+			sym(10, 14),
+			sym(11, 14),
+			{
+				y: 12,
+				a: -15,
+				b: -12
+			},
+			{
+				y: 12,
+				a: 12,
+				b: 14
+			},
+			{
+				y: 13,
+				a: -17,
+				b: -14
+			},
+			{
+				y: 14,
+				a: -18,
+				b: -15
+			},
+			{
+				y: 15,
+				a: -18,
+				b: -16
+			},
+			{
+				y: 16,
+				a: -17,
+				b: -16
+			},
+			{
+				y: 17,
+				a: -17,
+				b: -16
+			}
+		],
+		coversHair: true,
+		color: "cloth",
+		extra: (buf, c) => {
+			for (let y = 6; y <= 10; y += 2) for (let x = 21 + (y % 4 ? 2 : 0); x <= 43; x += 4) buf.setPixel(x, y, c.accent);
+			buf.fillRect(17, 11, 2, 2, c.shade);
+			buf.fillRect(19, 11, 27, 1, c.band);
 		}
 	}
 };
@@ -8904,7 +9738,7 @@ function paintPortraitBackground(buf, type, seed, solidColor, factionArchetype) 
 			break;
 		default: {
 			const scenes = getAvatarConfig().scenes;
-			const scene = Object.prototype.hasOwnProperty.call(scenes, type) ? scenes[type] : void 0;
+			const scene = (Object.prototype.hasOwnProperty.call(scenes, type) ? scenes[type] : void 0) ?? (Object.prototype.hasOwnProperty.call(SEA_SCENES, type) ? SEA_SCENES[type] : void 0);
 			if (scene) scene(buf, seed);
 			else paintBlur(buf, seed);
 			break;
@@ -9084,7 +9918,7 @@ var CharacterPortraitGenerator = class CharacterPortraitGenerator {
 		const skinPalette = PortraitPalettesData.SKIN_PALETTES[resolved.skinTone] || PortraitPalettesData.SKIN_PALETTES.medium;
 		const hairPalette = PortraitPalettesData.HAIR_PALETTES[resolved.hairColor] || PortraitPalettesData.HAIR_PALETTES.brown;
 		const eyePalette = PortraitPalettesData.EYE_PALETTES[resolved.eyeColor] || PortraitPalettesData.EYE_PALETTES.brown;
-		const clothingPalette = PortraitPalettesData.CLOTHING_PALETTES[resolved.clothingColor] || PortraitPalettesData.CLOTHING_PALETTES.neutral;
+		const clothingPalette = getClothingPalette(resolved.clothingColor);
 		return {
 			gender: resolved.gender,
 			faceTemplate,
@@ -11154,6 +11988,23 @@ function smoothWalkPoses(keys) {
 	});
 	return out;
 }
+/**
+* The sea hats, drawn on the 24 x 28 body as the hat nearest in shape: at this size a bicorne and a cocked hat read
+* as a tricorn, a ship's cap as a cap, a kerchief as a bandana. The colour still comes from the person.
+*/
+var WALKER_HAT = {
+	bicorne: "tricorn",
+	admiral_hat: "tricorn",
+	captain_cap: "cap",
+	kerchief: "bandana"
+};
+function walkerFit(a) {
+	const hat = Object.prototype.hasOwnProperty.call(WALKER_HAT, a.headwear) ? WALKER_HAT[a.headwear] : void 0;
+	return hat ? {
+		...a,
+		headwear: hat
+	} : a;
+}
 var AvatarWalkerGenerator = class AvatarWalkerGenerator {
 	static {
 		this.FRAME_W = 24;
@@ -12631,6 +13482,7 @@ var AvatarWalkerGenerator = class AvatarWalkerGenerator {
 	* down on frames 0 and STRIDE_FRAMES / 2. generateFrames().walk stays the four keys.
 	*/
 	generateStride(a, damage = 0) {
+		a = walkerFit(a);
 		avatarStats.bodies++;
 		const t0 = started();
 		const made = this.makeStride(a, damage);
@@ -12642,6 +13494,7 @@ var AvatarWalkerGenerator = class AvatarWalkerGenerator {
 		return smoothWalkPoses(AvatarWalkerGenerator.WALK_POSES).map((p) => this.renderPose(p, a, colors, damage));
 	}
 	generateFrames(a, damage = 0) {
+		a = walkerFit(a);
 		avatarStats.bodies++;
 		const t0 = started();
 		const made = this.makeFrames(a, damage);
@@ -12688,6 +13541,7 @@ var AvatarWalkerGenerator = class AvatarWalkerGenerator {
 	/** brawl pose frames (guard/jab/stagger). Additive — the
 	*  walk/idle tables above are untouched. "Down" is a draw-time rotation. */
 	generateCombatFrames(a) {
+		a = walkerFit(a);
 		avatarStats.bodies++;
 		const t0 = started();
 		const made = this.makeCombatFrames(a);
@@ -12708,6 +13562,7 @@ var AvatarWalkerGenerator = class AvatarWalkerGenerator {
 	*  ANIMATION FOLLOWUP: `damage` (0–3) bakes progressive blood/bruises/tears
 	*  into every frame (like a ship's damageLevel), driven from HP by the host. */
 	generateMoveFrames(a, damage = 0) {
+		a = walkerFit(a);
 		avatarStats.bodies++;
 		const t0 = started();
 		const made = this.makeMoveFrames(a, damage);
@@ -12862,6 +13717,7 @@ var AvatarWalkerGenerator = class AvatarWalkerGenerator {
 	* Front/back/top are idle-only; gameplay hosts keep using side frames.
 	*/
 	generateOrthoFrames(a, damage = 0) {
+		a = walkerFit(a);
 		avatarStats.bodies++;
 		const t0 = started();
 		const made = this.makeOrthoFrames(a, damage);
@@ -12879,6 +13735,7 @@ var AvatarWalkerGenerator = class AvatarWalkerGenerator {
 	}
 	/** Single idle canvas for one orthographic view. */
 	generateOrthoView(a, view, damage = 0) {
+		a = walkerFit(a);
 		const colors = this.resolveColors(a);
 		switch (view) {
 			case "front": return this.renderFront(a, colors, damage);
@@ -14925,6 +15782,22 @@ function hatOf(headwear, cloth) {
 			colour: "#303030",
 			kind: "ears"
 		};
+		case "bicorne": return {
+			colour: cloth.primary,
+			kind: "crown"
+		};
+		case "admiral_hat": return {
+			colour: "#1a1c26",
+			kind: "crown"
+		};
+		case "captain_cap": return {
+			colour: "#e6e4dc",
+			kind: "crown"
+		};
+		case "kerchief": return {
+			colour: cloth.primary,
+			kind: "crown"
+		};
 		default: return {
 			colour: cloth.primary,
 			kind: "crown"
@@ -16437,4 +17310,4 @@ function textCanvas(text, colour, edge = "#05070a", scale = 1) {
 	for (const [x, y] of pixels) ctx.fillRect((x + 1) * s, (y + 1) * s, s, s);
 	return canvas;
 }
-export { ALL_GARMENTS, AnimatedPortraitPlayer, AvatarWalkerGenerator, BLINK_MS, BUILTIN_BACKGROUNDS, CIVILIAN_COLORWAYS, CIVILIAN_GARMENTS, COCKPITS, COLORWAYS, COLORWAY_KEYS, CREED_MARKS, CharacterPortraitGenerator, DEFAULT_ACCESSORY_POOL, DEFAULT_HAT_POOL, DEFAULT_LIGHT_DIRECTION, DRAWABLE_ACCESSORIES, DRAWABLE_AGES, DRAWABLE_EYE_SHAPES, DRAWABLE_GARMENTS, DRAWABLE_GENDERS, DRAWABLE_HEADWEAR, DRAWABLE_NOSES, DRAWABLE_SKIN_MARKS, doll_exports as Doll, hurt_exports as DollWounds, EARRING_CHANCE, EXTRA_SIGNATURES, EYEWEAR, EYE_COLOR_OPTIONS, EYE_COLOR_WEIGHTS, FACE_DAMAGE, FACE_LENGTHS, FACE_SHAPE_KEYS, FACE_WIDTHS, FACTIONS, FACTION_ALIAS, FACTION_ARCHETYPES, FACTION_INK, FLINCH_MS, GARMENT_FAMILY, GENDER_FACIAL_HAIR_POOLS, GENDER_HAIR_POOLS, GLANCE_MS, HAIR_COLOR_OPTIONS, HAIR_COLOR_WEIGHTS, HEADWEAR_CHANCE, held_exports as HeldItem, JOB_APPEARANCE, LAYER_PARALLAX_CONFIG, LIGHTING_PRESETS, LivingFace, LivingFacePool, MOOD_MS, MOUSE_HOLD_MS, MOUTH_SHAPES, NOSE_TYPES, NPC_JOBS, PLACES, PORTRAIT_SIZE, PixelBuffer, font_exports as PixelFont, PortraitPalettesData, PortraitStylesData, PortraitTemplatesData, SCAR_CHANCE, SCENE_BACKGROUNDS, SHIP_IDS, SHIP_TYPES, SKIN_OPTIONS, SKIN_TONE_WEIGHTS, SPACE_CONFIG, STRIDE_FRAMES, SeededRNG, TOUCH_HOLD_MS, UNIVERSE, UNIVERSE_SCENES, VERSION as UNIVERSE_VERSION, WarmQueue, applyGearVisual, attributeChoices, avatarStats, blendColors, checkAvatarConfig, colorwayLabel, damageLevelFor, darkenColor, decksIn, defaultBackgroundFor, drawableFaceShapes, drawableFacialHair, drawableHairStyles, dressBustCreed, dressFactionBackdrop, dressIconCreed, dressWalkerCreed, expressionForMood, extendAvatarConfig, extraOf, eyewearOf, faceDamageMarks, factionColorwayKey, factionFromColorway, factionFromSeed, factionId, factionJewel, factionKey, factionLook, factionMark, factionNames, factionNight, factionOf, fill, flipWalkerKeepEarringLeft, generatePortraitCanvas, generatePortraitName, getAccessoryPalette, getAvatarConfig, getClothingPalette, getEyePalette, getFaceTemplate, getFacialHairStyle, getFeaturePlacement, getHairPalette, getHairStyle, getJobPortraitConfig, getSkinPalette, hasFaceMark, hash2, hex, hexToRgb, isFactionArchetype, lengthName, lidOf, lifeAt, lightenColor, loadBundledData, mouthAt, mouthOpenFor, normalizeGarment, paintBlur, paintGradient, placesOf, pointerLook, portraitParamsOf, regionOf, resetAvatarConfig, resetAvatarStats, resolveIdentity, rgbToHex, sceneFor, seedFromName, setAvatarConfig, setAvatarPerf, shipOf, signatureFor, smoothWalkPoses, stars, toStoredIdentity, upper, vignette, walkerAppearanceOf, walkerFrameHasEarring, whereIs, widthName, withAccessories };
+export { ALL_GARMENTS, AnimatedPortraitPlayer, AvatarWalkerGenerator, BLINK_MS, BUILTIN_BACKGROUNDS, CIVILIAN_COLORWAYS, CIVILIAN_GARMENTS, COCKPITS, COLORWAYS, COLORWAY_KEYS, CREED_MARKS, CharacterPortraitGenerator, DEFAULT_ACCESSORY_POOL, DEFAULT_HAT_POOL, DEFAULT_LIGHT_DIRECTION, DRAWABLE_ACCESSORIES, DRAWABLE_AGES, DRAWABLE_EYE_SHAPES, DRAWABLE_GARMENTS, DRAWABLE_GENDERS, DRAWABLE_HEADWEAR, DRAWABLE_NOSES, DRAWABLE_SKIN_MARKS, doll_exports as Doll, hurt_exports as DollWounds, EARRING_CHANCE, EXTRA_SIGNATURES, EYEWEAR, EYE_COLOR_OPTIONS, EYE_COLOR_WEIGHTS, FACE_DAMAGE, FACE_LENGTHS, FACE_SHAPE_KEYS, FACE_WIDTHS, FACTIONS, FACTION_ALIAS, FACTION_ARCHETYPES, FACTION_INK, FLINCH_MS, GARMENT_FAMILY, GENDER_FACIAL_HAIR_POOLS, GENDER_HAIR_POOLS, GLANCE_MS, HAIR_COLOR_OPTIONS, HAIR_COLOR_WEIGHTS, HEADWEAR_CHANCE, held_exports as HeldItem, JOB_APPEARANCE, LAYER_PARALLAX_CONFIG, LIGHTING_PRESETS, LivingFace, LivingFacePool, MOOD_MS, MOUSE_HOLD_MS, MOUTH_SHAPES, NOSE_TYPES, NPC_JOBS, PLACES, PORTRAIT_SIZE, PixelBuffer, font_exports as PixelFont, PortraitPalettesData, PortraitStylesData, PortraitTemplatesData, SCAR_CHANCE, SCENE_BACKGROUNDS, SEA_COLORWAYS, SEA_CONFIG, SEA_PALETTES, SEA_SCENES, SHIP_IDS, SHIP_TYPES, SKIN_OPTIONS, SKIN_TONE_WEIGHTS, SPACE_CONFIG, STRIDE_FRAMES, SeededRNG, TOUCH_HOLD_MS, UNIVERSE, UNIVERSE_SCENES, VERSION as UNIVERSE_VERSION, WarmQueue, applyGearVisual, attributeChoices, avatarStats, blendColors, checkAvatarConfig, colorwayLabel, damageLevelFor, darkenColor, decksIn, defaultBackgroundFor, drawableFaceShapes, drawableFacialHair, drawableHairStyles, dressBustCreed, dressFactionBackdrop, dressIconCreed, dressWalkerCreed, expressionForMood, extendAvatarConfig, extraOf, eyewearOf, faceDamageMarks, factionColorwayKey, factionFromColorway, factionFromSeed, factionId, factionJewel, factionKey, factionLook, factionMark, factionNames, factionNight, factionOf, fill, flipWalkerKeepEarringLeft, generatePortraitCanvas, generatePortraitName, getAccessoryPalette, getAvatarConfig, getClothingPalette, getEyePalette, getFaceTemplate, getFacialHairStyle, getFeaturePlacement, getHairPalette, getHairStyle, getJobPortraitConfig, getSkinPalette, hasFaceMark, hash2, hex, hexToRgb, isFactionArchetype, lengthName, lidOf, lifeAt, lightenColor, loadBundledData, mouthAt, mouthOpenFor, normalizeGarment, paintBlur, paintGradient, placesOf, pointerLook, portraitParamsOf, regionOf, resetAvatarConfig, resetAvatarStats, resolveIdentity, rgbToHex, sceneFor, seedFromName, setAvatarConfig, setAvatarPerf, shipOf, signatureFor, smoothWalkPoses, stars, toStoredIdentity, upper, vignette, walkerAppearanceOf, walkerFrameHasEarring, whereIs, widthName, withAccessories };

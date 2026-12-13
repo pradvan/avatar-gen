@@ -1,5 +1,5 @@
 // Catalog sheet: one face per value of an attribute (hair, hats, garments...), for checking every painter.
-// usage: node scripts/catalog.mjs <out.png> <hair|hat|garment|facial|accessory|face|eyes|marks> [scale=5] [bundle=bundle/avatar-face.js]
+// usage: node scripts/catalog.mjs <out.png> <hair|hat|garment|facial|accessory|face|eyes|marks|sea> [scale=5] [bundle=bundle/avatar-face.js]
 import { createCanvas } from 'canvas';
 import { writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -31,6 +31,25 @@ const sets = {
     eyeShape: e, gender: g, skinTone: t, hairColor: 'black', hairStyle: i ? 'bob' : 'short', eyeColor: ['brown', 'blue', 'green'][j],
     accessories: j === 2 && i ? ['glasses'] : [],
   })))),
+  // the sea look: its hats, its coats, then a person of each sea job in a scene of their own (by name, under space)
+  sea: [
+    ...['bicorne', 'admiral_hat', 'captain_cap', 'kerchief'].map((h, i) => ({
+      headwear: h, clothing: 'frock_coat', clothingColor: ['sea_navy', 'sea_admiralty', 'sea_ivory', 'sea_tar'][i], hairStyle: i % 2 ? 'long' : 'short',
+    })),
+    ...['frock_coat', 'sailor_stripes', 'governor_coat', 'corsair_vest'].map((g, i) => ({
+      clothing: g, gender: i % 2 ? 'female' : 'male', clothingColor: ['sea_navy', 'sea_stripe', 'sea_crimson', 'sea_plum'][i],
+    })),
+    ...[
+      ['admiral_hat', 'frock_coat', 'sea_admiralty', 'quarterdeck', 'mutton_chops', 'male'],
+      ['bicorne', 'governor_coat', 'sea_crimson', 'chart_room', 'none', 'female'],
+      ['captain_cap', 'coat', 'sea_sailcloth', 'harbor', 'mustache', 'male'],
+      ['kerchief', 'corsair_vest', 'sea_tar', 'open_sea', 'full_beard', 'male'],
+      ['tricorn', 'frock_coat', 'sea_teal', 'quarterdeck', 'none', 'female'],
+      ['none', 'sailor_stripes', 'sea_stripe', 'harbor', 'stubble', 'androgynous'],
+    ].map(([headwear, clothing, clothingColor, backgroundType, facialHair, gender]) => ({
+      headwear, clothing, clothingColor, backgroundType, facialHair, gender, hairStyle: gender === 'female' ? 'long' : 'short',
+    })),
+  ],
   face: A.drawableFaceShapes().flatMap((f) => skins.map((s, i) => ({
     faceShape: f, skinTone: s, gender: i % 2 ? 'female' : 'male', hairStyle: ['bald', 'short', 'bob', 'buzz'][i % 4],
     hairColor: 'black',
@@ -38,7 +57,7 @@ const sets = {
 };
 const items = sets[what];
 if (!items) throw new Error('unknown set ' + what);
-const S = +scale, pad = 4, C = Math.min(items.length, what === 'face' ? 9 : what === 'eyes' ? 6 : what === 'marks' ? 8 : 7), R = Math.ceil(items.length / C);
+const S = +scale, pad = 4, C = Math.min(items.length, what === 'face' ? 9 : what === 'eyes' ? 6 : what === 'marks' ? 8 : what === 'sea' ? 4 : 7), R = Math.ceil(items.length / C);
 const cv = createCanvas(C * (64 * S + pad) + pad, R * (64 * S + pad) + pad);
 const ctx = cv.getContext('2d');
 ctx.imageSmoothingEnabled = false;
@@ -47,7 +66,7 @@ ctx.fillRect(0, 0, cv.width, cv.height);
 items.forEach((over, n) => {
   const id = A.resolveIdentity(700, { ...base, ...over });
   const face = new A.CharacterPortraitGenerator(id.seed).generateCanvas({
-    ...A.portraitParamsOf(id), backgroundType: 'solid', backgroundColor: '#3a4658',
+    ...A.portraitParamsOf(id), backgroundType: over.backgroundType ?? 'solid', backgroundColor: '#3a4658',
   });
   ctx.drawImage(face, pad + (n % C) * (64 * S + pad), pad + Math.floor(n / C) * (64 * S + pad), 64 * S, 64 * S);
 });

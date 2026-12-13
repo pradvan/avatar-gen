@@ -61,6 +61,11 @@ const BOTTOM_HW = 24;
 
 const LABCOAT = { primary: '#d8d8d0', secondary: '#b8b8b0', accent: '#e8e8e2', outline: '#3a3a42' };
 const LAB_OPEN = '#3a3a42';
+/** The sea coats open on a white shirt and stock. */
+const SEA_COATS = new Set(['frock_coat', 'governor_coat']);
+const SHIRT = '#e4e0d4';
+const SHIRT_SHADE = '#b8b4a8';
+const GOLD = '#d8b048';
 
 interface Cloth {
   primary: string;
@@ -102,7 +107,8 @@ function neckShapeOf(g: string): Neck {
     case 'scoop': return 'scoop';
     case 'tank': return 'tank';
     case 'turtleneck': return 'turtle';
-    case 'coat': case 'buttonup': case 'labcoat': return 'lapel';
+    case 'coat': case 'buttonup': case 'labcoat': case 'frock_coat': case 'governor_coat': return 'lapel';
+    case 'corsair_vest': return 'vee';
     case 'jacket': case 'hoodie': return 'zip';
     case 'robe': return 'shawl';
     case 'poncho': return 'slit';
@@ -180,7 +186,7 @@ export function paintBust(
   const skin = opts.skinPalette;
   const build = bustBuildOf(opts.gender);
   const extraWide = family === 'bulk' || opts.clothing === 'vacsuit' ? 2 : 0;
-  const flare = family === 'drape' ? 4 : opts.clothing === 'coat' ? 2 : 0;
+  const flare = family === 'drape' ? 4 : opts.clothing === 'coat' || opts.clothing === 'frock_coat' || opts.clothing === 'governor_coat' ? 2 : 0;
   const shoulderHW = SHOULDER_HW + build.shoulder + extraWide;
   const bottomHW = BOTTOM_HW + build.hip + flare;
   const shape = neckShapeOf(opts.clothing);
@@ -283,7 +289,7 @@ function paintNeckFill(buf: PixelBuffer, shape: Neck, skin: SkinPalette, cloth: 
       const x = CX + dx;
       if (shape === 'lapel') {
         // Open V: labcoat = dark inner; coat/buttonup = lighter shirt.
-        const inner = g === 'labcoat' ? LAB_OPEN : lightenColor(cloth.secondary, 0.18);
+        const inner = g === 'labcoat' ? LAB_OPEN : SEA_COATS.has(g) ? SHIRT : lightenColor(cloth.secondary, 0.18);
         buf.setPixel(x, y, inner);
       } else if (y > 48) {
         buf.setPixel(x, y, Math.abs(dx) >= cut - 1 ? skin.shadow : skin.base);
@@ -335,6 +341,15 @@ function paintSlim(buf: Px, g: string, cloth: Cloth, skin: SkinPalette, shoulder
       buf.fillRect(CX - 10, 62, 21, 1, cloth.shade);
       buf.fillRect(CX - 5, 43, 11, 1, cloth.secondary);
       break;
+    case 'sailor_stripes': {
+      // Breton stripes: white ground, a band of the colorway every fourth row.
+      for (let y = GTOP + 2; y <= BOTTOM; y++) {
+        if ((y - GTOP) % 4 >= 2) buf.fillRect(CX - 30, y, 61, 1, SHIRT);
+      }
+      buf.fillRect(CX - 5, 43, 11, 1, cloth.secondary);
+      buf.fillRect(CX - 4, 44, 9, 1, cloth.shade);
+      break;
+    }
     case 'tshirt':
       buf.fillRect(CX - 5, 43, 11, 1, cloth.secondary);
       buf.fillRect(CX - 4, 44, 9, 1, cloth.lit);
@@ -347,6 +362,10 @@ function paintSlim(buf: Px, g: string, cloth: Cloth, skin: SkinPalette, shoulder
 
 // --- LAYERED (jacket/coat/hoodie/buttonup) -----------------------------------
 function paintLayered(buf: Px, g: string, cloth: Cloth, skin: SkinPalette, shoulderHW: number): void {
+  if (g === 'frock_coat' || g === 'governor_coat') {
+    paintSeaCoat(buf, g, cloth, shoulderHW);
+    return;
+  }
   if (g === 'coat' || g === 'buttonup') {
     // Lapels on top of the fill (walker: two accent px at the collar).
     for (let i = 0; i < 6; i++) {
@@ -382,6 +401,61 @@ function paintLayered(buf: Px, g: string, cloth: Cloth, skin: SkinPalette, shoul
       buf.setPixel(CX - 2, 51, cloth.lit);
       buf.setPixel(CX + 2, 51, cloth.lit);
     }
+  }
+}
+
+/** Frock coat (epaulettes, two rows of gold buttons) and governor's coat (sash, star). */
+function paintSeaCoat(buf: Px, g: string, cloth: Cloth, shoulderHW: number): void {
+  const gold = g === 'frock_coat' ? GOLD : cloth.accent;
+  // The stock: a white cravat knotted at the throat.
+  buf.fillRect(CX - 2, 42, 5, 3, SHIRT);
+  buf.setPixel(CX, 45, SHIRT_SHADE);
+  buf.fillRect(CX - 1, 46, 3, 2, SHIRT);
+  // Lapels faced in the second colour, edged in gold.
+  for (let i = 0; i < 7; i++) {
+    buf.setPixel(CX - 8 + i, 43 + i, cloth.secondary);
+    buf.setPixel(CX - 9 + i, 43 + i, cloth.secondary);
+    buf.setPixel(CX + 8 - i, 43 + i, cloth.secondary);
+    buf.setPixel(CX + 9 - i, 43 + i, cloth.secondary);
+    buf.setPixel(CX - 7 + i, 43 + i, gold);
+    buf.setPixel(CX + 7 - i, 43 + i, gold);
+  }
+  // Long skirts: the front edges meet low, a dark line where they part.
+  buf.fillRect(CX, 50, 1, 13, cloth.shade);
+  if (g === 'frock_coat') {
+    // Epaulettes: a gold board on each shoulder with a fringe under it.
+    buf.fillRect(CX - shoulderHW + 1, 45, 7, 2, GOLD);
+    buf.fillRect(CX + shoulderHW - 7, 45, 7, 2, GOLD);
+    buf.fillRect(CX - shoulderHW + 2, 45, 5, 1, lightenColor(GOLD, 0.25));
+    buf.fillRect(CX + shoulderHW - 6, 45, 5, 1, lightenColor(GOLD, 0.25));
+    for (let i = 0; i < 7; i += 2) {
+      buf.fillRect(CX - shoulderHW + 1 + i, 47, 1, 2, darkenColor(GOLD, 0.2));
+      buf.fillRect(CX + shoulderHW - 7 + i, 47, 1, 2, darkenColor(GOLD, 0.2));
+    }
+    // Two rows of gold buttons down the front.
+    for (let y = 51; y <= 60; y += 3) {
+      buf.setPixel(CX - 4, y, GOLD);
+      buf.setPixel(CX + 4, y, GOLD);
+    }
+    // Cuff of the sleeve at the bottom edge.
+    buf.fillRect(CX - shoulderHW - 1, 61, 6, 2, GOLD);
+    buf.fillRect(CX + shoulderHW - 4, 61, 6, 2, GOLD);
+  } else {
+    // Governor: a broad sash from the right shoulder to the left hip, and a star.
+    const sash = cloth.accent;
+    for (let i = 0; i < 17; i++) {
+      const x = CX + 13 - i;
+      const y = 45 + i;
+      buf.setPixel(x, y, sash);
+      buf.setPixel(x - 1, y, sash);
+      buf.setPixel(x - 2, y, sash);
+      buf.setPixel(x - 3, y, darkenColor(sash, 0.25));
+    }
+    buf.fillRect(CX - 10, 50, 3, 1, '#f0e0a0');
+    buf.fillRect(CX - 9, 49, 1, 3, '#f0e0a0');
+    buf.setPixel(CX - 9, 50, GOLD);
+    // Gold frogging: short bars across the chest.
+    for (let y = 52; y <= 58; y += 3) buf.fillRect(CX - 6, y, 3, 1, GOLD);
   }
 }
 
@@ -469,6 +543,29 @@ function paintBulk(buf: Px, g: string, cloth: Cloth, shoulderHW: number): void {
   // Plate bands (walker: two darkened rows across the torso).
   buf.fillRect(CX - shoulderHW + 1, 51, shoulderHW * 2 - 1, 1, cloth.shade);
   buf.fillRect(CX - shoulderHW + 1, 55, shoulderHW * 2 - 1, 1, cloth.shade);
+  if (g === 'corsair_vest') {
+    // A loose white shirt with full sleeves, open at the chest, under a short
+    // dark vest edged in the accent colour, and a wide sash at the waist.
+    buf.fillRect(CX - shoulderHW, 42, shoulderHW - 6, 22, SHIRT);
+    buf.fillRect(CX + 7, 42, shoulderHW - 6, 22, SHIRT);
+    for (let y = 46; y <= 62; y += 4) {
+      buf.fillRect(CX - shoulderHW + 2, y, 3, 1, SHIRT_SHADE);
+      buf.fillRect(CX + shoulderHW - 4, y, 3, 1, SHIRT_SHADE);
+    }
+    for (let y = 44; y <= 63; y++) {
+      const open = y <= 50 ? Math.max(1, 7 - (y - 44)) : 1;
+      const w = 7 + Math.floor((y - 44) * 0.25);
+      for (let dx = -open; dx <= open; dx++) if (Math.abs(dx) >= neckCut(y, 'vee') && y < 58) buf.setPixel(CX + dx, y, SHIRT);
+      buf.fillRect(CX - open - w, y, w, 1, cloth.primary);
+      buf.fillRect(CX + open + 1, y, w, 1, cloth.primary);
+      buf.setPixel(CX - open - 1, y, cloth.accent);
+      buf.setPixel(CX + open + 1, y, cloth.accent);
+    }
+    buf.fillRect(CX - 13, 58, 27, 3, cloth.accent);
+    buf.fillRect(CX - 13, 60, 27, 1, darkenColor(cloth.accent, 0.3));
+    buf.fillRect(CX + 6, 61, 3, 2, darkenColor(cloth.accent, 0.15));
+    return;
+  }
   if (g === 'armor') {
     buf.fillRect(CX - shoulderHW, 43, 8, 6, cloth.lit);
     buf.fillRect(CX + shoulderHW - 7, 43, 8, 6, cloth.lit);

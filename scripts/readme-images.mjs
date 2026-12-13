@@ -7,6 +7,7 @@
 //   docs/hair.png, docs/hats.png, docs/scenes.png, docs/skin.png   one face per value
 //   docs/universe.png the backdrops of the shared list: the four cockpits, Dust, Frost, the Hangar Bay, Freeport
 //   docs/worlds.png   the same seeds in the space config and the village example
+//   docs/sea.png      the sea look: each of its five jobs, twice, in its own scenes
 //   docs/doll.png     the 6 x 16 doll beside its portrait: four facings, a step, shot apart, crawling
 //   docs/crowd.png    the 3 x 8 crowd doll: a crowd, one lying down, one crawling, two armed
 // usage: node scripts/readme-images.mjs [outDir=docs]
@@ -167,6 +168,17 @@ save('skin.png', sheet(per(['pale', 'fair', 'light', 'olive', 'medium', 'tan', '
   space.forEach((c, i) => cells.push([i ? '' : 'space (the default)', c]));
   village.forEach((c, i) => cells.push([i ? '' : 'village (examples/village.ts)', c]));
   save('worlds.png', sheet(cells, 6, 112, 112, 6, 18));
+}
+
+// the sea look: five jobs, two people each
+{
+  A.setAvatarConfig(A.SEA_CONFIG);
+  const jobs = Object.keys(A.SEA_CONFIG.jobs), cells = [];
+  for (const [r, base] of [[0, 71], [1, 9]]) {
+    jobs.forEach((job, i) => cells.push([r ? '' : job, portrait(base + i * 13, { job })]));
+  }
+  A.resetAvatarConfig();
+  save('sea.png', sheet(cells, 5, 112, 112, 6, 18));
 }
 
 // the doll beside its portrait

@@ -1,10 +1,10 @@
 // The Avatar Studio page. DOM only; the state and rolls live in studio.ts.
 // Left: the face (a LivingFace), ROLL (everything), DOWNLOAD, a face from a name, the live buttons and the walking body. Right: tabs of face tiles and colour swatches;
 // ROLL ALL at the top of a tab rolls that tab, ROLL on a row rolls that row, tapping a picture sets it.
-// The URL hash holds seed, picks and tab; #theme=village opens the village example config.
+// The URL hash holds seed, picks and tab; #theme=village opens the village example config, #theme=sea the sea look.
 import {
   CharacterPortraitGenerator, generatePortraitName, LivingFace, mouthAt, pointerLook, AvatarWalkerGenerator, walkerAppearanceOf,
-  SPACE_CONFIG, setAvatarConfig,
+  SPACE_CONFIG, SEA_CONFIG, setAvatarConfig,
   Doll,
   type AvatarConfig, type Gender, type EyebrowExpression, type MouthExpression, type LifeCue, type Pointer,
 } from '../src/index';
@@ -14,7 +14,7 @@ import { Studio, newSeed, themeOf, rowOf } from './studio';
 import { nameOf, type Field, type Key, type Tab } from './fields';
 import { DollBay, STAGE_W, STAGE_H, FLOOR, CROWD_W, CROWD_H } from './dollBay';
 
-const THEMES: Record<string, AvatarConfig> = { village: VILLAGE_CONFIG };
+const THEMES: Record<string, AvatarConfig> = { village: VILLAGE_CONFIG, sea: SEA_CONFIG };
 const theme = themeOf(location.hash);
 const config = (theme && THEMES[theme]) || SPACE_CONFIG;
 // The package root loads the bundled data by importing src/data.ts for its side effect; the demo build drops that

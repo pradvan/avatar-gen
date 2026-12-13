@@ -86,6 +86,10 @@ The default look is a space game. Swap one config and the same seeds become vill
 
 ![The same six seeds in the space config and the village example](docs/worlds.png)
 
+A third look ships in the kit: the sea. Admirals in cocked hats on the quarterdeck, privateers, merchants in the harbor, governors in the chart room, corsairs out on the open sea, with frock coats, sailor stripes and kerchiefs. Use it whole with `setAvatarConfig(SEA_CONFIG)`, or keep your own look and draw one sea person by name: the sea hats, clothes, colours and scenes draw under any config (`{ headwear: 'admiral_hat', clothing: 'frock_coat', clothingColor: 'sea_navy', backgroundType: 'quarterdeck' }`). Open the studio with `#theme=sea`.
+
+![The sea look: an admiral, a privateer, a merchant, a governor and a corsair, two of each](docs/sea.png)
+
 ## Quick start
 
 ### Plain JavaScript, no build step

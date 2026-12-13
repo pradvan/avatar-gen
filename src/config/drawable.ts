@@ -17,6 +17,8 @@ export const DRAWABLE_HEADWEAR = [
   'none', 'fedora', 'cap', 'bandana', 'tricorn', 'hardhat', 'helmet', 'goggles_up', 'hood', 'beanie',
   'beret', 'cowboy', 'headset', 'visor_hat', 'turban', 'pilot_cap', 'bowler', 'top_hat', 'ushanka', 'headband',
   'hijab',
+  // the sea look (appended: order is never rolled from, but keep the habit)
+  'bicorne', 'admiral_hat', 'captain_cap', 'kerchief',
 ];
 
 /** Skin marks PortraitHead can draw. */
@@ -62,6 +64,8 @@ export const GARMENT_FAMILY: Record<string, GarmentFamily> = {
   armor: 'bulk', vest: 'bulk',
   // drape — flared hem over upper legs
   robe: 'drape', poncho: 'drape', apron: 'drape',
+  // the sea look (appended)
+  frock_coat: 'layered', sailor_stripes: 'slim', governor_coat: 'layered', corsair_vest: 'bulk',
 };
 
 /** Every garment key the identity system may emit (AV4 closure check). */

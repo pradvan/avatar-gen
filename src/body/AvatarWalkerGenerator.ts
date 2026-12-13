@@ -347,6 +347,16 @@ export function smoothWalkPoses(keys: readonly Pose[]): Pose[] {
   return out;
 }
 
+/**
+ * The sea hats, drawn on the 24 x 28 body as the hat nearest in shape: at this size a bicorne and a cocked hat read
+ * as a tricorn, a ship's cap as a cap, a kerchief as a bandana. The colour still comes from the person.
+ */
+const WALKER_HAT: Record<string, string> = { bicorne: 'tricorn', admiral_hat: 'tricorn', captain_cap: 'cap', kerchief: 'bandana' };
+function walkerFit(a: WalkerAppearance): WalkerAppearance {
+  const hat = Object.prototype.hasOwnProperty.call(WALKER_HAT, a.headwear) ? WALKER_HAT[a.headwear] : undefined;
+  return hat ? { ...a, headwear: hat } : a;
+}
+
 export class AvatarWalkerGenerator {
   static readonly FRAME_W = 24;
   static readonly FRAME_H = 28;
@@ -712,6 +722,7 @@ export class AvatarWalkerGenerator {
    * down on frames 0 and STRIDE_FRAMES / 2. generateFrames().walk stays the four keys.
    */
   generateStride(a: WalkerAppearance, damage = 0): HTMLCanvasElement[] {
+    a = walkerFit(a);
     avatarStats.bodies++;
     const t0 = started();
     const made = this.makeStride(a, damage);
@@ -725,6 +736,7 @@ export class AvatarWalkerGenerator {
   }
 
   generateFrames(a: WalkerAppearance, damage = 0): WalkerFrames {
+    a = walkerFit(a);
     avatarStats.bodies++;
     const t0 = started();
     const made = this.makeFrames(a, damage);
@@ -777,6 +789,7 @@ export class AvatarWalkerGenerator {
   /** brawl pose frames (guard/jab/stagger). Additive — the
    *  walk/idle tables above are untouched. "Down" is a draw-time rotation. */
   generateCombatFrames(a: WalkerAppearance): WalkerCombatFrames {
+    a = walkerFit(a);
     avatarStats.bodies++;
     const t0 = started();
     const made = this.makeCombatFrames(a);
@@ -799,6 +812,7 @@ export class AvatarWalkerGenerator {
    *  ANIMATION FOLLOWUP: `damage` (0–3) bakes progressive blood/bruises/tears
    *  into every frame (like a ship's damageLevel), driven from HP by the host. */
   generateMoveFrames(a: WalkerAppearance, damage = 0): WalkerMoveFrames {
+    a = walkerFit(a);
     avatarStats.bodies++;
     const t0 = started();
     const made = this.makeMoveFrames(a, damage);
@@ -856,6 +870,7 @@ export class AvatarWalkerGenerator {
    * Front/back/top are idle-only; gameplay hosts keep using side frames.
    */
   generateOrthoFrames(a: WalkerAppearance, damage = 0): WalkerOrthoFrames {
+    a = walkerFit(a);
     avatarStats.bodies++;
     const t0 = started();
     const made = this.makeOrthoFrames(a, damage);
@@ -875,6 +890,7 @@ export class AvatarWalkerGenerator {
 
   /** Single idle canvas for one orthographic view. */
   generateOrthoView(a: WalkerAppearance, view: WalkerOrthoView, damage = 0): HTMLCanvasElement {
+    a = walkerFit(a);
     const colors = this.resolveColors(a);
     switch (view) {
       case 'front': return this.renderFront(a, colors, damage);

@@ -222,6 +222,74 @@ const HEADWEAR: Record<string, HatDef> = {
     coversHair: false, color: 'cloth',
     extra: (buf, c) => { buf.fillRect(CX - 3, 12, 7, 1, c.accent); },
   },
+
+  // --- the sea look -----------------------------------------------------------
+  // Bicorne worn fore and aft: seen from the front, a tall rounded blade of felt
+  // with a cockade on the turned-up edge. Takes the colorway.
+  bicorne: {
+    rows: [sym(0, 1), sym(1, 2), sym(2, 3), sym(3, 5), sym(4, 6), sym(5, 7), sym(6, 8), sym(7, 9),
+      sym(8, 10), sym(9, 11), sym(10, 12), sym(11, 13)],
+    brim: [sym(12, 15)],
+    coversHair: true, color: 'cloth',
+    extra: (buf, c) => {
+      buf.fillRect(CX, 1, 1, 11, c.accent); // the gold edge of the blade
+      buf.fillRect(CX - 3, 6, 3, 3, '#e8e4d8'); // cockade
+      buf.setPixel(CX - 2, 7, c.band);
+    },
+  },
+  // Admiral's cocked hat worn athwart: a wide black arch, gold lace on the
+  // edge, tassels at the points and a white plume along the top.
+  admiral_hat: {
+    rows: [sym(2, 5), sym(3, 9), sym(4, 12), sym(5, 14), sym(6, 15), sym(7, 16), sym(8, 17), sym(9, 18),
+      sym(10, 19), { y: 11, a: -20, b: -12 }, { y: 11, a: 12, b: 20 }, { y: 12, a: -21, b: -15 }, { y: 12, a: 15, b: 21 }],
+    coversHair: true, color: () => fixed('#1a1c26', '#12141c', '#d8b048', '#d8b048'),
+    extra: (buf, c) => {
+      // gold lace along the lower edge of the arch, and up the points
+      buf.fillRect(CX - 11, 10, 23, 1, c.accent);
+      for (let i = 0; i < 6; i++) {
+        buf.setPixel(CX - 12 - i, 10 + (i >> 1), c.accent);
+        buf.setPixel(CX + 12 + i, 10 + (i >> 1), c.accent);
+      }
+      // tassels
+      buf.fillRect(CX - 22, 12, 2, 2, c.accent);
+      buf.fillRect(CX + 21, 12, 2, 2, c.accent);
+      // plume
+      buf.fillRect(CX - 4, 1, 9, 1, '#f0f0ea');
+      buf.fillRect(CX - 7, 2, 15, 1, '#d8d8d0');
+      // cockade with a gold loop
+      buf.fillRect(CX - 1, 5, 3, 4, '#c8c4b8');
+      buf.fillRect(CX, 4, 1, 6, c.accent);
+    },
+  },
+  // Peaked ship's cap: white top, black band, glossy black peak, gold badge.
+  captain_cap: {
+    rows: [sym(5, 11), sym(6, 13), sym(7, 14), sym(8, 14), sym(9, 12), sym(10, 12), sym(11, 12)],
+    brim: [sym(12, 12), sym(13, 11)],
+    band: { y: 10, hw: 12 },
+    coversHair: true, color: () => fixed('#e6e4dc', '#14161c', '#20222a', '#d8b048'),
+    extra: (buf, c) => {
+      buf.fillRect(CX - 1, 9, 3, 2, c.accent); // badge
+      buf.setPixel(CX, 8, c.accent);
+      buf.fillRect(CX - 11, 11, 23, 1, darkenColor(c.accent, 0.15)); // chin cord
+      buf.fillRect(CX - 13, 8, 28, 1, darkenColor(c.crown, 0.12)); // the welt of the top
+    },
+  },
+  // A sailor's kerchief: a cloth tied close over the crown, knotted at the
+  // back with the tails hanging, spotted in the accent colour.
+  kerchief: {
+    rows: [sym(4, 7), sym(5, 10), sym(6, 12), sym(7, 13), sym(8, 13), sym(9, 13), sym(10, 14), sym(11, 14),
+      { y: 12, a: -15, b: -12 }, { y: 12, a: 12, b: 14 },
+      { y: 13, a: -17, b: -14 }, { y: 14, a: -18, b: -15 }, { y: 15, a: -18, b: -16 }, { y: 16, a: -17, b: -16 },
+      { y: 17, a: -17, b: -16 }],
+    coversHair: true, color: 'cloth',
+    extra: (buf, c) => {
+      for (let y = 6; y <= 10; y += 2) {
+        for (let x = CX - 11 + (y % 4 ? 2 : 0); x <= CX + 11; x += 4) buf.setPixel(x, y, c.accent);
+      }
+      buf.fillRect(CX - 15, 11, 2, 2, c.shade); // knot
+      buf.fillRect(CX - 13, 11, 27, 1, c.band); // the hem over the brow
+    },
+  },
 };
 
 /** Whether this headwear hides the hair (renderFace/frontHair gate on it). */

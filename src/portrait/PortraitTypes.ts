@@ -225,7 +225,11 @@ export type HeadwearType =
   | "top_hat"
   | "ushanka"
   | "headband"
-  | "hijab";
+  | "hijab"
+  | "bicorne"
+  | "admiral_hat"
+  | "captain_cap"
+  | "kerchief";
 
 export type ClothingType =
   | "casual"
@@ -252,7 +256,11 @@ export type ClothingType =
   | "polo"
   | "hazmat"
   | "racer"
-  | "vacsuit";
+  | "vacsuit"
+  | "frock_coat"
+  | "sailor_stripes"
+  | "governor_coat"
+  | "corsair_vest";
 
 export type AccessoryType =
   | "none"

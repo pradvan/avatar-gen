@@ -14,6 +14,7 @@ import { dressFactionBackdrop } from '../../factions/factionDress';
 import { getAvatarConfig } from '../../config/active';
 import { SPACE_CONFIG } from '../../config/space';
 import { fill, paintBlur, paintGradient } from './scenes';
+import { SEA_SCENES } from './scenesSea';
 
 /**
  * The space scenes a seed can roll (SPACE_CONFIG): the ones in a job's or the civilian `backgrounds`. The scenes
@@ -53,7 +54,9 @@ export function paintPortraitBackground(
       break;
     default: {
       const scenes = getAvatarConfig().scenes;
-      const scene = Object.prototype.hasOwnProperty.call(scenes, type) ? scenes[type] : undefined;
+      const own = Object.prototype.hasOwnProperty.call(scenes, type) ? scenes[type] : undefined;
+      // The sea scenes are picked by name under any config (no other config rolls them).
+      const scene = own ?? (Object.prototype.hasOwnProperty.call(SEA_SCENES, type) ? SEA_SCENES[type as keyof typeof SEA_SCENES] : undefined);
       if (scene) scene(buf, seed);
       else paintBlur(buf, seed);
       break;

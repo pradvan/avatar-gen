@@ -12,6 +12,11 @@ export { loadBundledData } from './data';
 
 // attributes: what a face can be (edit config/space.ts, or setAvatarConfig)
 export { SPACE_CONFIG } from './config/space';
+// a second whole look: admirals, privateers, merchants, governors, corsairs; its hats, coats, colours and scenes
+// also draw by name under any config
+export { SEA_CONFIG } from './config/sea';
+export { SEA_SCENES } from './portrait/layers/scenesSea';
+export { SEA_PALETTES, SEA_COLORWAYS } from './portrait/seaPalettes';
 export {
   getAvatarConfig, setAvatarConfig, resetAvatarConfig, extendAvatarConfig, checkAvatarConfig, attributeChoices,
   type AttributeChoices,

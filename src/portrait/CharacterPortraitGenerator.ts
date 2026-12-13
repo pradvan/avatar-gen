@@ -51,6 +51,7 @@ import {
 } from "./PortraitTypes";
 import {
   PortraitPalettesData,
+  getClothingPalette,
   blendColors,
   lightenColor,
 } from "./PortraitPalettes";
@@ -316,8 +317,7 @@ export class CharacterPortraitGenerator {
     const eyePalette = PortraitPalettesData.EYE_PALETTES[resolved.eyeColor] || PortraitPalettesData.EYE_PALETTES.brown;
     // Garment-driven color: the colorway key — not the job — picks the
     // clothing palette. Job readability survives via signature colorways.
-    const clothingPalette =
-      PortraitPalettesData.CLOTHING_PALETTES[resolved.clothingColor] || PortraitPalettesData.CLOTHING_PALETTES.neutral;
+    const clothingPalette = getClothingPalette(resolved.clothingColor);
 
     return {
       gender: resolved.gender as Gender,
