@@ -12234,7 +12234,7 @@ var BREATH_MS = 1700;
 /** One blink in each slot of this length, at a time the seed picks. */
 var BLINK_SLOT_MS = 3800;
 /** A small seeded hash in 0..1. */
-function noise(seed, n) {
+function noise$1(seed, n) {
 	let h = Math.imul((seed | 0) ^ 739982445, 695872825) ^ Math.imul(n | 0, 1759714724);
 	h = Math.imul(h ^ h >>> 15, 2246822507);
 	h = Math.imul(h ^ h >>> 13, 3266489909);
@@ -12247,7 +12247,7 @@ function phaseOf(walked) {
 /** True while a seed's doll is blinking at this moment (seeded, the same on every screen). */
 function blinkingAt(seed, now) {
 	const slot = Math.floor(now / BLINK_SLOT_MS);
-	const at = slot * BLINK_SLOT_MS + noise(seed, slot) * 3670;
+	const at = slot * BLINK_SLOT_MS + noise$1(seed, slot) * 3670;
 	return now >= at && now < at + 130;
 }
 /** What a doll is doing at a moment: a pure function of its seed, the clock and the cue. */
@@ -12257,10 +12257,10 @@ function dollPoseAt(seed, now, cue = {}) {
 	const dirX = cue.dirX ?? 0;
 	if (cue.work) {
 		const moved = cue.work === "climb" || cue.work === "carry";
-		workPose(pose, cue.work, moved ? cue.moving ? phase : 0 : cue.calm ? 0 : Math.floor((now + noise(seed, -2) * 260 * 4) / 260), dirX);
+		workPose(pose, cue.work, moved ? cue.moving ? phase : 0 : cue.calm ? 0 : Math.floor((now + noise$1(seed, -2) * 260 * 4) / 260), dirX);
 	} else if (cue.crawl) crawlPose(pose, phase, dirX, !!cue.moving);
 	else if (cue.moving) walkPose(pose, phase, dirX);
-	else if (!cue.calm && (now + noise(seed, -1) * 1700) % 1700 < 595) pose.upperY = 1;
+	else if (!cue.calm && (now + noise$1(seed, -1) * 1700) % 1700 < 595) pose.upperY = 1;
 	if (!cue.calm && blinkingAt(seed, now) || cue.blinkAt != null && now >= cue.blinkAt && now < cue.blinkAt + 130) pose.blink = true;
 	if (cue.shotAt != null && now >= cue.shotAt && now - cue.shotAt < 70) {
 		if (pose.facing === "right") pose.x -= 1;
@@ -13462,4 +13462,795 @@ function textCanvas(text, colour, edge = "#05070a", scale = 1) {
 	for (const [x, y] of pixels) ctx.fillRect((x + 1) * s, (y + 1) * s, s, s);
 	return canvas;
 }
-export { ALL_GARMENTS, AnimatedPortraitPlayer, BLINK_MS, BUILTIN_BACKGROUNDS, CIVILIAN_COLORWAYS, CIVILIAN_GARMENTS, COCKPITS, COLORWAYS, COLORWAY_KEYS, CREED_MARKS, CharacterPortraitGenerator, DEFAULT_ACCESSORY_POOL, DEFAULT_HAT_POOL, DEFAULT_LIGHT_DIRECTION, DRAWABLE_ACCESSORIES, DRAWABLE_AGES, DRAWABLE_EYE_SHAPES, DRAWABLE_GARMENTS, DRAWABLE_GENDERS, DRAWABLE_HEADWEAR, DRAWABLE_NOSES, DRAWABLE_SKIN_MARKS, doll_exports as Doll, hurt_exports as DollWounds, EARRING_CHANCE, EXTRA_SIGNATURES, EYEWEAR, EYE_COLOR_OPTIONS, EYE_COLOR_WEIGHTS, FACE_DAMAGE, FACE_LENGTHS, FACE_SHAPE_KEYS, FACE_WIDTHS, FACTIONS, FACTION_ALIAS, FACTION_ARCHETYPES, FACTION_INK, FLINCH_MS, GARMENT_FAMILY, GENDER_FACIAL_HAIR_POOLS, GENDER_HAIR_POOLS, GLANCE_MS, HAIR_COLOR_OPTIONS, HAIR_COLOR_WEIGHTS, HEADWEAR_CHANCE, held_exports as HeldItem, JOB_APPEARANCE, LAYER_PARALLAX_CONFIG, LIGHTING_PRESETS, LivingFace, LivingFacePool, MOOD_MS, MOUSE_HOLD_MS, MOUTH_SHAPES, NOSE_TYPES, NPC_JOBS, PLACES, PORTRAIT_SIZE, PixelBuffer, font_exports as PixelFont, PortraitPalettesData, PortraitStylesData, PortraitTemplatesData, SCAR_CHANCE, SCENE_BACKGROUNDS, SEA_COLORWAYS, SEA_CONFIG, SEA_PALETTES, SEA_SCENES, SHIP_IDS, SHIP_TYPES, SKIN_OPTIONS, SKIN_TONE_WEIGHTS, SPACE_CONFIG, SeededRNG, TOUCH_HOLD_MS, UNIVERSE, UNIVERSE_SCENES, VERSION as UNIVERSE_VERSION, WarmQueue, applyGearVisual, attributeChoices, avatarStats, blendColors, checkAvatarConfig, colorwayLabel, damageLevelFor, darkenColor, decksIn, defaultBackgroundFor, drawableFaceShapes, drawableFacialHair, drawableHairStyles, dressBustCreed, dressFactionBackdrop, dressIconCreed, expressionForMood, extendAvatarConfig, extraOf, eyewearOf, faceDamageMarks, factionColorwayKey, factionFromColorway, factionFromSeed, factionId, factionJewel, factionKey, factionLook, factionMark, factionNames, factionNight, factionOf, fill, generatePortraitCanvas, generatePortraitName, getAccessoryPalette, getAvatarConfig, getClothingPalette, getEyePalette, getFaceTemplate, getFacialHairStyle, getFeaturePlacement, getHairPalette, getHairStyle, getJobPortraitConfig, getSkinPalette, hasFaceMark, hash2, hex, hexToRgb, isFactionArchetype, lengthName, lidOf, lifeAt, lightenColor, loadBundledData, mouthAt, mouthOpenFor, normalizeGarment, paintBlur, paintGradient, placesOf, pointerLook, portraitParamsOf, regionOf, resetAvatarConfig, resetAvatarStats, resolveIdentity, rgbToHex, sceneFor, seedFromName, setAvatarConfig, setAvatarPerf, shipOf, signatureFor, stars, toStoredIdentity, upper, vignette, walkerAppearanceOf, whereIs, widthName, withAccessories };
+// src/voxel/body.ts
+/**
+* The voxel doll's body: the 6 x 16 pixel doll made solid. Every doll pixel becomes `detail` voxels a side (two by
+* default: 12 wide, 32 tall), the head is given depth and rounded, and each voxel takes the colour the pixel doll
+* paints in the facing that voxel is seen from. So every hat, beard, eyewear and dress rule of the doll's look
+* carries over, and a pixel doll and a voxel doll of one identity are the same person.
+*
+* The body is ten rigid parts (head, torso, two upper arms, two forearms, two thighs, two shins), each a list of
+* voxels about its joint. A pose (pose.ts) gives each part a rotation and a place. Any renderer that draws parts of
+* voxels with one transform a part can draw it; sprite.ts draws it to pixels from any angle.
+*
+* Space, in voxels: x to the doll's column 0 (the left of the picture when it faces you), y up from the soles,
+* z the way it faces. Names follow the pixel doll: armL and legL are the ones on column 0's side.
+*/
+/** The parts in the order of their `index`. A part's parent always comes before it. */
+var VOXEL_PARTS = [
+	"torso",
+	"head",
+	"armL",
+	"foreL",
+	"armR",
+	"foreR",
+	"legL",
+	"shinL",
+	"legR",
+	"shinR"
+];
+var hexCache = /* @__PURE__ */ new Map();
+/** '#rrggbb' or '#rgb' to 0xRRGGBB. */
+function colourInt(hex) {
+	let v = hexCache.get(hex);
+	if (v !== void 0) return v;
+	const h = hex.charAt(0) === "#" ? hex.slice(1) : hex;
+	v = h.length === 3 ? parseInt(h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2), 16) : parseInt(h.slice(0, 6), 16);
+	if (!Number.isFinite(v)) v = 16711935;
+	hexCache.set(hex, v);
+	return v;
+}
+function darker(c, k) {
+	return Math.round((c >> 16 & 255) * k) << 16 | Math.round((c >> 8 & 255) * k) << 8 | Math.round((c & 255) * k);
+}
+var NB = [
+	[
+		1,
+		0,
+		0
+	],
+	[
+		-1,
+		0,
+		0
+	],
+	[
+		0,
+		1,
+		0
+	],
+	[
+		0,
+		-1,
+		0
+	],
+	[
+		0,
+		0,
+		1
+	],
+	[
+		0,
+		0,
+		-1
+	]
+];
+function makePart(name, parent, pivot, cubes, eyes) {
+	const index = VOXEL_PARTS.indexOf(name), n = cubes.length;
+	const part = {
+		name,
+		index,
+		parent,
+		pivot,
+		n,
+		x: new Float32Array(n),
+		y: new Float32Array(n),
+		z: new Float32Array(n),
+		col: new Uint32Array(n),
+		nrm: new Int8Array(n * 3),
+		surf: new Uint8Array(n),
+		alive: new Uint8Array(n).fill(1),
+		kind: new Uint8Array(n)
+	};
+	const at = /* @__PURE__ */ new Set();
+	for (const c of cubes) at.add(c.x + "," + c.y + "," + c.z);
+	cubes.forEach((c, i) => {
+		part.x[i] = c.x - pivot[0];
+		part.y[i] = c.y - pivot[1];
+		part.z[i] = c.z - pivot[2];
+		part.col[i] = c.col;
+		let nx = 0, ny = 0, nz = 0, open = 0;
+		for (const d of NB) if (!at.has(c.x + d[0] + "," + (c.y + d[1]) + "," + (c.z + d[2]))) {
+			nx += d[0];
+			ny += d[1];
+			nz += d[2];
+			open++;
+		}
+		if (open) {
+			part.surf[i] = 1;
+			const l = Math.hypot(nx, ny, nz);
+			if (l > 0) {
+				part.nrm[i * 3] = Math.round(nx / l * 100);
+				part.nrm[i * 3 + 1] = Math.round(ny / l * 100);
+				part.nrm[i * 3 + 2] = Math.round(nz / l * 100);
+			}
+		}
+		if (c.shut !== void 0 && c.shut !== c.col) eyes.push({
+			part: index,
+			i,
+			open: c.col,
+			shut: c.shut
+		});
+	});
+	return part;
+}
+/**
+* The voxel body of a look (from Doll.dollLook). Build it once for a person and keep it: a pose moves its parts,
+* nothing in it changes but the eyes on a blink.
+*/
+function voxelBody(look, options = {}) {
+	const U = Math.max(1, Math.min(4, Math.round(options.detail ?? 2)));
+	const eyes = [];
+	const colour = (px, row, facing, blink = false) => colourInt(cellColour(look, cellAt(px, row), facing, blink));
+	const xOf = (px, j) => (2 - px) * U + j + .5;
+	const yOf = (row, j) => (15 - row) * U + j + .5;
+	const headW = 6 * U, headH = 6 * U, headD = 5 * U, bevel = Math.floor(U / 2);
+	const headCubes = [];
+	const inHead = (i, j, k) => {
+		if (i < 0 || j < 0 || k < 0 || i >= headW || j >= headH || k >= headD) return false;
+		const dx = Math.min(i, headW - 1 - i), dy = Math.min(j, headH - 1 - j), dz = Math.min(k, headD - 1 - k);
+		if (dy < U && dx < U) return false;
+		if (dy < U && dz < bevel) return false;
+		if (dx + dz < bevel) return false;
+		return true;
+	};
+	for (let i = 0; i < headW; i++) for (let j = 0; j < headH; j++) for (let k = 0; k < headD; k++) {
+		if (!inHead(i, j, k)) continue;
+		const px = 5 - Math.floor(i / U), row = 5 - Math.floor(j / U);
+		const cube = {
+			x: i - headW / 2 + .5,
+			y: 10 * U + j + .5,
+			z: k - headD / 2 + .5,
+			col: 0
+		};
+		if (!inHead(i, j, k + 1)) {
+			cube.col = colour(px, row, "front");
+			cube.shut = colour(px, row, "front", true);
+		} else if (k < headD / 2) cube.col = colour(5 - px, row, "back");
+		else cube.col = colour(px < 3 ? 0 : 5, row, "front");
+		headCubes.push(cube);
+	}
+	if (look.hat?.kind === "crown" && !look.frame) {
+		const brim = darker(colourInt(look.hat.colour), .82), j = headH - 2 * U;
+		for (let i = U; i < headW - U; i++) for (let b = 0; b < Math.max(1, bevel); b++) headCubes.push({
+			x: i - headW / 2 + .5,
+			y: 10 * U + j + .5,
+			z: headD / 2 + b + .5,
+			col: brim
+		});
+	}
+	if (look.long && !look.frame) {
+		const hair = colourInt(look.hair);
+		for (let i = U; i < headW - U; i++) for (let j = 1; j <= 2 * U; j++) for (let k = 0; k < Math.max(1, bevel); k++) headCubes.push({
+			x: i - headW / 2 + .5,
+			y: 10 * U - j + .5,
+			z: -headD / 2 + k + .5 + bevel,
+			col: hair
+		});
+	}
+	const torsoCubes = [], torsoD = 3 * U, armD = Math.max(1, Math.round(1.5 * U));
+	for (let px = 1; px <= 4; px++) for (let row = 6; row <= 10; row++) for (let a = 0; a < U; a++) for (let b = 0; b < U; b++) for (let k = 0; k < torsoD; k++) {
+		const front = k >= torsoD / 2, col = px === 4 ? 3 : px;
+		torsoCubes.push({
+			x: xOf(px, a),
+			y: yOf(row, b),
+			z: k - torsoD / 2 + .5,
+			col: front ? colour(col, row, "front") : colour(col === 1 ? 2 : col, row, "back")
+		});
+	}
+	const armRows = 5, legRows = 5;
+	const armLen = armRows * U, legLen = legRows * U, fore = Math.floor(armLen / 2), shin = Math.floor(legLen / 2);
+	const armTop = 10 * U, legTop = legLen;
+	const limbs = {
+		armL: [],
+		foreL: [],
+		armR: [],
+		foreR: [],
+		legL: [],
+		shinL: [],
+		legR: [],
+		shinR: []
+	};
+	for (const [side, px] of [["L", 0], ["R", 5]]) for (let row = 6; row <= 10; row++) for (let a = 0; a < U; a++) for (let b = 0; b < U; b++) for (let k = 0; k < armD; k++) {
+		const y = yOf(row, b);
+		limbs[(y < armTop - armLen + fore ? "fore" : "arm") + side].push({
+			x: xOf(px, a),
+			y,
+			z: k - armD / 2 + .5,
+			col: colour(px, row, "front")
+		});
+	}
+	for (const [side, cols] of [["L", [1, 2]], ["R", [3, 4]]]) for (const px of cols) for (let row = 11; row < 16; row++) for (let a = 0; a < U; a++) for (let b = 0; b < U; b++) {
+		const y = yOf(row, b), col = colour(px === 1 || px === 4 ? px : px === 2 ? 1 : 4, row, "front");
+		for (let k = 0; k < 2 * U; k++) limbs[(y < shin ? "shin" : "leg") + side].push({
+			x: xOf(px, a),
+			y,
+			z: k - U + .5,
+			col
+		});
+		if (row === 15) for (let k = 0; k < Math.max(1, bevel); k++) limbs["shin" + side].push({
+			x: xOf(px, a),
+			y,
+			z: U + k + .5,
+			col
+		});
+	}
+	const shoulderX = 2.5 * U, hipX = U;
+	return {
+		parts: [
+			makePart("torso", -1, [
+				0,
+				legTop,
+				0
+			], torsoCubes, eyes),
+			makePart("head", 0, [
+				0,
+				armTop,
+				0
+			], headCubes, eyes),
+			makePart("armL", 0, [
+				shoulderX,
+				armTop - U / 2,
+				0
+			], limbs.armL, eyes),
+			makePart("foreL", 2, [
+				shoulderX,
+				armTop - armLen + fore,
+				0
+			], limbs.foreL, eyes),
+			makePart("armR", 0, [
+				-shoulderX,
+				armTop - U / 2,
+				0
+			], limbs.armR, eyes),
+			makePart("foreR", 4, [
+				-shoulderX,
+				armTop - armLen + fore,
+				0
+			], limbs.foreR, eyes),
+			makePart("legL", -1, [
+				hipX,
+				legTop,
+				0
+			], limbs.legL, eyes),
+			makePart("shinL", 6, [
+				hipX,
+				shin,
+				0
+			], limbs.shinL, eyes),
+			makePart("legR", -1, [
+				-hipX,
+				legTop,
+				0
+			], limbs.legR, eyes),
+			makePart("shinR", 8, [
+				-hipX,
+				shin,
+				0
+			], limbs.shinR, eyes)
+		],
+		detail: U,
+		height: 16 * U,
+		limb: {
+			thigh: legLen - shin,
+			shin,
+			arm: armLen - fore - U / 2,
+			fore
+		},
+		eyes
+	};
+}
+/** Shut or open the eyes (a blink): the only thing about a body that changes. */
+function setBlink(body, shut) {
+	for (const e of body.eyes) body.parts[e.part].col[e.i] = shut ? e.shut : e.open;
+}
+/** How many voxels a body has, and how many of them show. */
+function voxelCount(body) {
+	let all = 0, surface = 0;
+	for (const p of body.parts) {
+		all += p.n;
+		for (let i = 0; i < p.n; i++) surface += p.surf[i];
+	}
+	return {
+		all,
+		surface
+	};
+}
+// src/voxel/pose.ts
+/**
+* How a voxel doll moves: joints that turn by any angle, so nothing steps. `voxelJointsAt` says what a doll is doing
+* at a moment as a pure function of its seed, the clock and the same cue the pixel doll takes (standing, walking, at
+* work); `poseOf` turns the joints into a rotation and a place for each part of a body. A host that changes what a
+* doll does can ease from one set of joints to the next with `mixJoints`.
+*
+* Angles are in radians. A swing is forwards, a bend is the elbow or knee closing, `out` lifts a limb to the side.
+*/
+function restJoints() {
+	const limb = () => ({
+		swing: 0,
+		out: 0,
+		bend: 0
+	});
+	return {
+		x: 0,
+		y: 0,
+		z: 0,
+		lean: 0,
+		twist: 0,
+		tip: 0,
+		headYaw: 0,
+		headPitch: 0,
+		breath: 0,
+		armL: limb(),
+		armR: limb(),
+		legL: limb(),
+		legR: limb(),
+		blink: false,
+		flash: false
+	};
+}
+var LIMBS = [
+	"armL",
+	"armR",
+	"legL",
+	"legR"
+];
+var NUMBERS = [
+	"x",
+	"y",
+	"z",
+	"lean",
+	"twist",
+	"tip",
+	"headYaw",
+	"headPitch",
+	"breath"
+];
+/** Joints part of the way from a to b (k from 0 to 1). The blink and the flash are b's. */
+function mixJoints(a, b, k) {
+	const u = k <= 0 ? 0 : k >= 1 ? 1 : k, out = restJoints();
+	for (const key of NUMBERS) out[key] = a[key] + (b[key] - a[key]) * u;
+	for (const key of LIMBS) out[key] = {
+		swing: a[key].swing + (b[key].swing - a[key].swing) * u,
+		out: a[key].out + (b[key].out - a[key].out) * u,
+		bend: a[key].bend + (b[key].bend - a[key].bend) * u
+	};
+	out.blink = b.blink;
+	out.flash = b.flash;
+	return out;
+}
+/** A small seeded hash in 0..1. */
+function noise(seed, n) {
+	let h = Math.imul((seed | 0) ^ 739982445, 695872825) ^ Math.imul(n | 0, 1759714724);
+	h = Math.imul(h ^ h >>> 15, 2246822507);
+	h = Math.imul(h ^ h >>> 13, 3266489909);
+	return ((h ^ h >>> 16) >>> 0) / 4294967296;
+}
+var TAU = Math.PI * 2;
+var smooth = (u) => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+/** How long a doll looks one way before it may look another. */
+var LOOK_MS = 3100;
+/** A breath in and out. */
+var VOXEL_BREATH_MS = 3400;
+/** Where a standing doll is looking in slot n: mostly ahead, now and then to a side. */
+function lookOf(seed, n) {
+	return noise(seed, 1e3 + n) < .45 ? 0 : (noise(seed, 2e3 + n) - .5) * 1.5;
+}
+/** The legs and arms of a walk at this point of the stride (turn: one stride is TAU). */
+function stride(j, turn, armsToo) {
+	const s = Math.sin(turn), c = Math.cos(turn), A = .6;
+	j.legL.swing = A * s;
+	j.legR.swing = -.6 * s;
+	j.legL.bend = .1 + .95 * Math.max(0, c) * Math.max(0, c);
+	j.legR.bend = .1 + .95 * Math.max(0, -c) * Math.max(0, -c);
+	j.y -= 5 * (1 - Math.cos(A * Math.abs(s))) + .08;
+	j.twist = .13 * s;
+	j.lean += .07;
+	if (armsToo) {
+		j.armL.swing = -.55 * s;
+		j.armR.swing = .55 * s;
+		j.armL.bend = .3 + .2 * Math.max(0, -s);
+		j.armR.bend = .3 + .2 * Math.max(0, s);
+		j.armL.out = .05;
+		j.armR.out = .05;
+	}
+}
+/** What a voxel doll's joints are doing at a moment: a pure function of its seed, the clock and the cue. */
+function voxelJointsAt(seed, now, cue = {}) {
+	const j = restJoints(), calm = !!cue.calm;
+	const turn = (cue.walked ?? 0) / (STRIDE_CELLS * 4) * TAU;
+	const ph = noise(seed, -7) * TAU, t = calm ? 0 : now / 1e3;
+	const beat = calm ? 0 : now / 260 + noise(seed, -2) * 4;
+	const side = (cue.dirX ?? 0) < -.3 ? -1 : 1;
+	if (cue.work === "climb") {
+		const a = cue.moving ? (cue.walked ?? 0) / STRIDE_CELLS * Math.PI : 0, s = Math.sin(a);
+		j.armL.swing = 2.35 + .45 * s;
+		j.armR.swing = 2.35 - .45 * s;
+		j.armL.bend = .35 - .2 * s;
+		j.armR.bend = .35 + .2 * s;
+		j.legL.swing = .95 * Math.max(0, -s);
+		j.legL.bend = 1.35 * Math.max(0, -s);
+		j.legR.swing = .95 * Math.max(0, s);
+		j.legR.bend = 1.35 * Math.max(0, s);
+		j.headPitch = -.3;
+		j.lean = .05;
+	} else if (cue.work === "weld") {
+		const near = side > 0 ? j.armR : j.armL, far = side > 0 ? j.armL : j.armR, pass = Math.sin(beat * .9);
+		near.swing = 1.2 + .07 * pass + .012 * Math.sin(beat * 7.3);
+		near.bend = .45 - .08 * pass;
+		near.out = .05;
+		far.swing = .85 + .03 * Math.sin(beat * .5);
+		far.bend = .95;
+		far.out = -.25;
+		j.lean = .2 + .02 * Math.sin(beat * .37);
+		j.headPitch = .32;
+		j.twist = .1 * side + .03 * Math.sin(beat * .21);
+		j.legL.out = .07;
+		j.legR.out = .07;
+	} else if (cue.work === "carry") {
+		if (cue.moving) stride(j, turn, false);
+		j.armL.swing = .55;
+		j.armR.swing = .55;
+		j.armL.bend = 1.05;
+		j.armR.bend = 1.05;
+		j.armL.out = -.1;
+		j.armR.out = -.1;
+		j.lean -= .1;
+	} else if (cue.work === "kneel") {
+		const front = side > 0 ? j.legL : j.legR, rear = side > 0 ? j.legR : j.legL, w = Math.sin(beat * .8);
+		j.y = -1.5;
+		front.swing = 1.16;
+		front.bend = 1.16;
+		rear.swing = 0;
+		rear.bend = Math.PI / 2;
+		j.armL.swing = .75 + .1 * w;
+		j.armR.swing = .75 - .1 * w;
+		j.armL.bend = .55 - .12 * w;
+		j.armR.bend = .55 + .12 * w;
+		j.lean = .15 + .03 * Math.sin(beat * .4);
+		j.headPitch = .25;
+	} else if (cue.work === "reach") {
+		const slot = Math.floor(beat / 16), into = smooth((beat - slot * 16) / 5), nowR = slot % 2 === 0;
+		const up = (on, l) => {
+			l.swing = on * (2.95 + .06 * Math.sin(beat * 1.1));
+			l.bend = .12 * on;
+			l.out = .04;
+		};
+		up(nowR ? into : 1 - into, j.armR);
+		up(nowR ? 1 - into : into, j.armL);
+		j.headPitch = -.2;
+		j.lean = -.04;
+		j.y = .12 * Math.max(0, Math.sin(beat * 1.1));
+	} else if (cue.moving) stride(j, turn, true);
+	else {
+		const w = calm ? 0 : Math.sin(t / 7.3 * TAU + ph);
+		j.x = .22 * w;
+		j.tip = -.025 * w;
+		j.legL.out = -.045 * w;
+		j.legR.out = -.045 * w;
+		j.armL.swing = calm ? 0 : .05 * Math.sin(t * .83 + ph);
+		j.armR.swing = calm ? 0 : .05 * Math.sin(t * .71 + ph * 1.7);
+		j.armL.bend = .12;
+		j.armR.bend = .12;
+		j.armL.out = .04;
+		j.armR.out = .04;
+		if (!calm) {
+			const at = now + noise(seed, -3) * LOOK_MS, n = Math.floor(at / LOOK_MS), k = smooth((at - n * LOOK_MS) / 650);
+			j.headYaw = lookOf(seed, n - 1) + (lookOf(seed, n) - lookOf(seed, n - 1)) * k;
+			j.headPitch = .04 * Math.sin(t * .5 + ph);
+		}
+	}
+	if (!calm) {
+		const b = Math.sin(now / VOXEL_BREATH_MS * TAU + ph);
+		j.breath = .09 * (b + 1);
+		j.armL.out += .012 * (b + 1);
+		j.armR.out += .012 * (b + 1);
+	}
+	if (!calm && blinkingAt(seed, now) || cue.blinkAt != null && now >= cue.blinkAt && now < cue.blinkAt + 130) j.blink = true;
+	if (cue.hitAt != null && now >= cue.hitAt) {
+		const k = Math.max(0, 1 - (now - cue.hitAt) / 260), angle = cue.hitAngle ?? 0;
+		j.lean -= .35 * k * Math.cos(angle);
+		j.z -= .5 * k;
+		j.flash = now - cue.hitAt < 70;
+	}
+	if (cue.shotAt != null && now >= cue.shotAt) j.z -= .4 * Math.max(0, 1 - (now - cue.shotAt) / 140);
+	return j;
+}
+var mul = (a, b) => [
+	a[0] * b[0] + a[1] * b[3] + a[2] * b[6],
+	a[0] * b[1] + a[1] * b[4] + a[2] * b[7],
+	a[0] * b[2] + a[1] * b[5] + a[2] * b[8],
+	a[3] * b[0] + a[4] * b[3] + a[5] * b[6],
+	a[3] * b[1] + a[4] * b[4] + a[5] * b[7],
+	a[3] * b[2] + a[4] * b[5] + a[5] * b[8],
+	a[6] * b[0] + a[7] * b[3] + a[8] * b[6],
+	a[6] * b[1] + a[7] * b[4] + a[8] * b[7],
+	a[6] * b[2] + a[7] * b[5] + a[8] * b[8]
+];
+/** About x: a limb that hangs down swings forwards for a positive angle. */
+var rotX = (a) => {
+	const c = Math.cos(a), s = Math.sin(a);
+	return [
+		1,
+		0,
+		0,
+		0,
+		c,
+		s,
+		0,
+		-s,
+		c
+	];
+};
+/** About y: the front turns towards +x for a positive angle. */
+var rotY = (a) => {
+	const c = Math.cos(a), s = Math.sin(a);
+	return [
+		c,
+		0,
+		s,
+		0,
+		1,
+		0,
+		-s,
+		0,
+		c
+	];
+};
+/** About z: a limb that hangs down lifts towards +x for a positive angle. */
+var rotZ = (a) => {
+	const c = Math.cos(a), s = Math.sin(a);
+	return [
+		c,
+		-s,
+		0,
+		s,
+		c,
+		0,
+		0,
+		0,
+		1
+	];
+};
+var turnV = (m, v) => [
+	m[0] * v[0] + m[1] * v[1] + m[2] * v[2],
+	m[3] * v[0] + m[4] * v[1] + m[5] * v[2],
+	m[6] * v[0] + m[7] * v[1] + m[8] * v[2]
+];
+var add = (a, b) => [
+	a[0] + b[0],
+	a[1] + b[1],
+	a[2] + b[2]
+];
+var sub = (a, b) => [
+	a[0] - b[0],
+	a[1] - b[1],
+	a[2] - b[2]
+];
+/** A body in these joints: the transform of each part. */
+function poseOf(body, j) {
+	const U = body.detail, parts = body.parts, P = [];
+	const at = (i) => parts[i].pivot;
+	const root = [
+		j.x * U,
+		j.y * U,
+		j.z * U
+	];
+	const T = mul(mul(rotY(j.twist), rotX(-j.lean)), rotZ(j.tip)), tT = add(at(0), root);
+	P[0] = {
+		R: T,
+		t: tT
+	};
+	const lift = [
+		0,
+		j.breath * U,
+		0
+	];
+	P[1] = {
+		R: mul(T, mul(rotY(j.headYaw), rotX(-j.headPitch))),
+		t: add(add(tT, turnV(T, sub(at(1), at(0)))), lift)
+	};
+	const arm = (upper, lower, l, sideSign) => {
+		const R = mul(T, mul(rotZ(sideSign * l.out), rotX(l.swing))), t = add(add(tT, turnV(T, sub(at(upper), at(0)))), lift);
+		P[upper] = {
+			R,
+			t
+		};
+		P[lower] = {
+			R: mul(R, rotX(l.bend)),
+			t: add(t, turnV(R, sub(at(lower), at(upper))))
+		};
+	};
+	arm(2, 3, j.armL, 1);
+	arm(4, 5, j.armR, -1);
+	const leg = (upper, lower, l) => {
+		const R = mul(rotZ(l.out), rotX(l.swing)), t = add(at(upper), root);
+		P[upper] = {
+			R,
+			t
+		};
+		P[lower] = {
+			R: mul(R, rotX(-l.bend)),
+			t: add(t, turnV(R, sub(at(lower), at(upper))))
+		};
+	};
+	leg(6, 7, j.legL);
+	leg(8, 9, j.legR);
+	return {
+		P,
+		blink: j.blink,
+		flash: j.flash
+	};
+}
+/** A body's pose at a moment (voxelJointsAt, then poseOf). */
+function voxelPoseAt(body, seed, now, cue = {}) {
+	return poseOf(body, voxelJointsAt(seed, now, cue));
+}
+/** A point of a part (measured from its joint, in voxels) in the body's space in this pose. */
+function voxelPoint(pose, part, x, y, z) {
+	const q = pose.P[part];
+	return add(turnV(q.R, [
+		x,
+		y,
+		z
+	]), q.t);
+}
+/** Where a hand is in this pose (the end of a forearm): for something held, or the work it is at. */
+function handOf(body, pose, hand) {
+	return voxelPoint(pose, hand === "L" ? 3 : 5, 0, -body.limb.fore, 0);
+}
+// src/voxel/sprite.ts
+var LIGHT = (() => {
+	const v = [
+		-.45,
+		.75,
+		.5
+	], l = Math.hypot(v[0], v[1], v[2]);
+	return [
+		v[0] / l,
+		v[1] / l,
+		v[2] / l
+	];
+})();
+/** The pixels of a body in a pose. */
+function voxelSprite(body, pose, options = {}) {
+	const yaw = options.yaw ?? Math.PI / 2, k = options.scale ?? 1, steps = options.steps ?? 4;
+	const cs = Math.cos(yaw), sn = Math.sin(yaw), ce = Math.cos(options.tilt ?? 0), se = Math.sin(options.tilt ?? 0);
+	const splat = k < 2 ? 1 : Math.ceil(k * 1.3);
+	const pts = [];
+	let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+	for (const p of body.parts) {
+		const q = pose.P[p.index];
+		if (!q) continue;
+		const R = q.R, t = q.t;
+		for (let i = 0; i < p.n; i++) {
+			if (!p.alive[i] || !p.surf[i]) continue;
+			const vx = p.x[i], vy = p.y[i], vz = p.z[i];
+			const mx = R[0] * vx + R[1] * vy + R[2] * vz + t[0], my = R[3] * vx + R[4] * vy + R[5] * vz + t[1], mz = R[6] * vx + R[7] * vy + R[8] * vz + t[2];
+			const sx = mz * cs - mx * sn, flat = mx * cs + mz * sn, depth = flat * ce + my * se;
+			const px = Math.round(sx * k - splat / 2), py = Math.round(-(my * ce - flat * se) * k - splat / 2);
+			const a = p.nrm[i * 3] / 100, b = p.nrm[i * 3 + 1] / 100, c = p.nrm[i * 3 + 2] / 100;
+			const nx = R[0] * a + R[1] * b + R[2] * c, ny = R[3] * a + R[4] * b + R[5] * c, nz = R[6] * a + R[7] * b + R[8] * c;
+			const nf = nx * cs + nz * sn, lit = (nz * cs - nx * sn) * LIGHT[0] + (ny * ce - nf * se) * LIGHT[1] + (nf * ce + ny * se) * LIGHT[2];
+			pts.push(px, py, depth, p.col[i], lit);
+			if (px < x0) x0 = px;
+			if (py < y0) y0 = py;
+			if (px + splat - 1 > x1) x1 = px + splat - 1;
+			if (py + splat - 1 > y1) y1 = py + splat - 1;
+		}
+	}
+	if (!pts.length) return {
+		w: 1,
+		h: 1,
+		data: /* @__PURE__ */ new Uint8ClampedArray(4),
+		ox: 0,
+		oy: 0
+	};
+	const pad = options.outline === null ? 0 : 1, w = x1 - x0 + 1 + 2 * pad, h = y1 - y0 + 1 + 2 * pad;
+	const data = new Uint8ClampedArray(w * h * 4), zb = new Float32Array(w * h).fill(-1e9);
+	for (let n = 0; n < pts.length; n += 5) {
+		const col = pts[n + 3], d = pts[n + 2];
+		let lit = .74 + .48 * Math.max(-.5, pts[n + 4]);
+		if (steps) lit = Math.round(lit * steps) / steps;
+		const r = pose.flash ? 255 : Math.min(255, (col >> 16 & 255) * lit), g = pose.flash ? 255 : Math.min(255, (col >> 8 & 255) * lit), b = pose.flash ? 255 : Math.min(255, (col & 255) * lit);
+		for (let yy = 0; yy < splat; yy++) for (let xx = 0; xx < splat; xx++) {
+			const o = (pts[n + 1] - y0 + pad + yy) * w + pts[n] - x0 + pad + xx;
+			if (d <= zb[o]) continue;
+			zb[o] = d;
+			data[o * 4] = r;
+			data[o * 4 + 1] = g;
+			data[o * 4 + 2] = b;
+			data[o * 4 + 3] = 255;
+		}
+	}
+	for (let pass = 0; pass < 2; pass++) {
+		const A = data.slice();
+		for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+			const o = y * w + x;
+			if (A[o * 4 + 3]) continue;
+			const lr = A[(o - 1) * 4 + 3] && A[(o + 1) * 4 + 3], ud = A[(o - w) * 4 + 3] && A[(o + w) * 4 + 3];
+			if (!lr && !ud) continue;
+			const q = lr ? zb[o - 1] > zb[o + 1] ? o - 1 : o + 1 : zb[o - w] > zb[o + w] ? o - w : o + w;
+			for (let c = 0; c < 4; c++) data[o * 4 + c] = A[q * 4 + c];
+			zb[o] = zb[q];
+		}
+	}
+	if (pad) {
+		const oc = options.outline ?? [
+			14,
+			14,
+			18
+		], A = data.slice();
+		for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+			const o = y * w + x;
+			if (A[o * 4 + 3]) continue;
+			if (x > 0 && A[(o - 1) * 4 + 3] || x < w - 1 && A[(o + 1) * 4 + 3] || y > 0 && A[(o - w) * 4 + 3] || y < h - 1 && A[(o + w) * 4 + 3]) {
+				data[o * 4] = oc[0];
+				data[o * 4 + 1] = oc[1];
+				data[o * 4 + 2] = oc[2];
+				data[o * 4 + 3] = 255;
+			}
+		}
+	}
+	return {
+		w,
+		h,
+		data,
+		ox: -x0 + pad,
+		oy: -y0 + pad
+	};
+}
+/** Draw a sprite onto a canvas with the middle of its soles at x, y, each sprite pixel `zoom` canvas pixels. */
+function drawVoxelSprite(ctx, sprite, x, y, zoom = 1) {
+	const s = Math.max(1, Math.round(zoom)), d = sprite.data;
+	let last = -1;
+	for (let py = 0; py < sprite.h; py++) for (let px = 0; px < sprite.w; px++) {
+		const o = (py * sprite.w + px) * 4;
+		if (!d[o + 3]) continue;
+		const c = d[o] << 16 | d[o + 1] << 8 | d[o + 2];
+		if (c !== last) {
+			ctx.fillStyle = "#" + c.toString(16).padStart(6, "0");
+			last = c;
+		}
+		ctx.fillRect(x + (px - sprite.ox) * s, y + (py - sprite.oy) * s, s, s);
+	}
+}
+/** A sprite on a canvas of its own. */
+function voxelCanvas(sprite, zoom = 1) {
+	const s = Math.max(1, Math.round(zoom)), canvas = document.createElement("canvas");
+	canvas.width = sprite.w * s;
+	canvas.height = sprite.h * s;
+	drawVoxelSprite(canvas.getContext("2d"), sprite, sprite.ox * s, sprite.oy * s, s);
+	return canvas;
+}
+// src/voxel/index.ts
+var voxel_exports = /* @__PURE__ */ __exportAll({
+	LOOK_MS: () => LOOK_MS,
+	VOXEL_BREATH_MS: () => VOXEL_BREATH_MS,
+	VOXEL_PARTS: () => VOXEL_PARTS,
+	colourInt: () => colourInt,
+	drawVoxelSprite: () => drawVoxelSprite,
+	handOf: () => handOf,
+	mixJoints: () => mixJoints,
+	poseOf: () => poseOf,
+	restJoints: () => restJoints,
+	setBlink: () => setBlink,
+	voxelBody: () => voxelBody,
+	voxelCanvas: () => voxelCanvas,
+	voxelCount: () => voxelCount,
+	voxelJointsAt: () => voxelJointsAt,
+	voxelPoint: () => voxelPoint,
+	voxelPoseAt: () => voxelPoseAt,
+	voxelSprite: () => voxelSprite
+});
+export { ALL_GARMENTS, AnimatedPortraitPlayer, BLINK_MS, BUILTIN_BACKGROUNDS, CIVILIAN_COLORWAYS, CIVILIAN_GARMENTS, COCKPITS, COLORWAYS, COLORWAY_KEYS, CREED_MARKS, CharacterPortraitGenerator, DEFAULT_ACCESSORY_POOL, DEFAULT_HAT_POOL, DEFAULT_LIGHT_DIRECTION, DRAWABLE_ACCESSORIES, DRAWABLE_AGES, DRAWABLE_EYE_SHAPES, DRAWABLE_GARMENTS, DRAWABLE_GENDERS, DRAWABLE_HEADWEAR, DRAWABLE_NOSES, DRAWABLE_SKIN_MARKS, doll_exports as Doll, hurt_exports as DollWounds, EARRING_CHANCE, EXTRA_SIGNATURES, EYEWEAR, EYE_COLOR_OPTIONS, EYE_COLOR_WEIGHTS, FACE_DAMAGE, FACE_LENGTHS, FACE_SHAPE_KEYS, FACE_WIDTHS, FACTIONS, FACTION_ALIAS, FACTION_ARCHETYPES, FACTION_INK, FLINCH_MS, GARMENT_FAMILY, GENDER_FACIAL_HAIR_POOLS, GENDER_HAIR_POOLS, GLANCE_MS, HAIR_COLOR_OPTIONS, HAIR_COLOR_WEIGHTS, HEADWEAR_CHANCE, held_exports as HeldItem, JOB_APPEARANCE, LAYER_PARALLAX_CONFIG, LIGHTING_PRESETS, LivingFace, LivingFacePool, MOOD_MS, MOUSE_HOLD_MS, MOUTH_SHAPES, NOSE_TYPES, NPC_JOBS, PLACES, PORTRAIT_SIZE, PixelBuffer, font_exports as PixelFont, PortraitPalettesData, PortraitStylesData, PortraitTemplatesData, SCAR_CHANCE, SCENE_BACKGROUNDS, SEA_COLORWAYS, SEA_CONFIG, SEA_PALETTES, SEA_SCENES, SHIP_IDS, SHIP_TYPES, SKIN_OPTIONS, SKIN_TONE_WEIGHTS, SPACE_CONFIG, SeededRNG, TOUCH_HOLD_MS, UNIVERSE, UNIVERSE_SCENES, VERSION as UNIVERSE_VERSION, voxel_exports as VoxelDoll, WarmQueue, applyGearVisual, attributeChoices, avatarStats, blendColors, checkAvatarConfig, colorwayLabel, damageLevelFor, darkenColor, decksIn, defaultBackgroundFor, drawableFaceShapes, drawableFacialHair, drawableHairStyles, dressBustCreed, dressFactionBackdrop, dressIconCreed, expressionForMood, extendAvatarConfig, extraOf, eyewearOf, faceDamageMarks, factionColorwayKey, factionFromColorway, factionFromSeed, factionId, factionJewel, factionKey, factionLook, factionMark, factionNames, factionNight, factionOf, fill, generatePortraitCanvas, generatePortraitName, getAccessoryPalette, getAvatarConfig, getClothingPalette, getEyePalette, getFaceTemplate, getFacialHairStyle, getFeaturePlacement, getHairPalette, getHairStyle, getJobPortraitConfig, getSkinPalette, hasFaceMark, hash2, hex, hexToRgb, isFactionArchetype, lengthName, lidOf, lifeAt, lightenColor, loadBundledData, mouthAt, mouthOpenFor, normalizeGarment, paintBlur, paintGradient, placesOf, pointerLook, portraitParamsOf, regionOf, resetAvatarConfig, resetAvatarStats, resolveIdentity, rgbToHex, sceneFor, seedFromName, setAvatarConfig, setAvatarPerf, shipOf, signatureFor, stars, toStoredIdentity, upper, vignette, walkerAppearanceOf, whereIs, widthName, withAccessories };

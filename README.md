@@ -21,6 +21,7 @@ I'm releasing it so other people can use it in their own projects, and so we can
 - **Deterministic.** The same seed and choices always give the same pixels, on every machine. Save a number, not an image.
 - **Portraits:** face shape, skin, five eye shapes, nose, mouth, age, freckles and marks, 29 hair styles, beards, hats and head coverings (hijab, turban, hood), glasses and other accessories, outfits and colours, job and faction looks, ten painted backdrops a seed can roll and eight more to pick (four cockpits, two planets, a hangar bay, a station), damage marks (0 to 3) and expressions.
 - **Living faces:** blinks, glances, head drift, breathing, passing expressions, a flinch when hit, a wink, looking down, sleeping, lip sync from text, eyes that follow the pointer. A pure function of the seed and the clock, so it is testable and the same on every screen. Many faces can be alive at once.
+- **The doll in voxels:** the same person as a jointed body of voxels: for a 3D renderer, or as a picture from any angle for 2.5D and pixel games, moving without a step.
 - **A tiny doll:** the same person in 6x16 pixels (and 3x8 for crowds), with four facings, a walk, a crawl, blinks and breath, and an optional body model that lets it be shot apart pixel by pixel.
 - **Full body:** a 24x28 sprite from the same identity, with idle, a smooth eight frame walk, sitting, leaning, working, sleeping, cheering, combat moves, and front, side, back and top views.
 - **Make it your own:** every attribute (pools, weights, jobs, scenes, palettes, factions, names) lives in one config object. Ship the space look as it is, or swap in your own (a village example is included).
@@ -79,6 +80,14 @@ The same person again, small enough for a whole crowd on one screen: four facing
 And smaller still, 3 x 8, for a crowd or a far-off view: walking, lying where they fell, crawling, armed.
 
 ![Twelve crowd dolls, 3 by 8 pixels: standing, walking, one lying down, one crawling, two holding blasters](docs/crowd.png)
+
+### The same doll in voxels
+
+And solid: the doll's pixels become a body of voxels in ten jointed parts, painted by the same rules, so it can be
+seen from any side, from above, lit, and moved without a step. Draw the body in a 3D renderer of your own, or ask for
+a picture of it from any angle for a 2.5D or a pixel game.
+
+![The voxel doll for four seeds beside the pixel doll: turned through eight facings, from above, walking, climbing, welding, carrying, kneeling, reaching](docs/voxel.png)
 
 ### Your world, not ours
 
@@ -191,6 +200,35 @@ function frame(now) {
 - **`HeldItem`**: something held, drawn in 16 directions by placing every pixel on a whole pixel (never a turned picture), with a sample `BLASTER`.
 - **`PixelFont`**: a 3x5 font for name tags over dolls.
 
+### The voxel doll
+
+The same look as a body of voxels: two voxels a doll pixel (12 wide, 32 tall, about 2,100 voxels of which 1,200 show),
+in ten rigid parts: head, torso, upper arms, forearms, thighs, shins. Each part is a list of voxels about its joint
+(`x`, `y`, `z`, `col` as 0xRRGGBB, `nrm`, `surf`), and a pose is one rotation and one place a part: a layout any
+voxel renderer can draw.
+
+```ts
+import { resolveIdentity, Doll, VoxelDoll } from './avatar';
+
+const id = resolveIdentity(808, { job: 'miner' });
+const body = VoxelDoll.voxelBody(Doll.dollLook(id));       // once a person; { detail: 1 } is a voxel a doll pixel
+
+function frame(now: number) {
+  const pose = VoxelDoll.voxelPoseAt(body, id.seed, now, {  // pure, and it never steps: joints turn by any angle
+    moving, walked,                                          // the cue the pixel doll takes: walk, work: 'weld' | 'climb' | 'carry' | 'kneel' | 'reach'
+  });
+  VoxelDoll.setBlink(body, pose.blink);
+  // 3D: draw body.parts with pose.P[part.index] = { R, t } in your renderer
+  // 2D and 2.5D: a picture from any side, lit from the upper left, outlined
+  const sprite = VoxelDoll.voxelSprite(body, pose, { yaw: Math.PI / 2, tilt: 0, scale: 2 });
+  VoxelDoll.drawVoxelSprite(ctx, sprite, x, solesY);        // sprite.data is RGBA, sprite.ox / oy the soles
+}
+```
+
+- **Space:** x to the doll's column 0 (the left of the picture when it faces you), y up from the soles, z the way it faces, in voxels. `yaw` 0 walks to the right of the picture, `PI / 2` faces you.
+- **Joints:** `voxelJointsAt(seed, now, cue)` gives the angles, `poseOf(body, joints)` the transforms; ease from one activity to the next with `mixJoints(a, b, k)`. `handOf(body, pose, 'R')` is where a hand is, for something held.
+- **Not yet:** wounds. The voxel body is whole; shooting a doll apart is the pixel doll's.
+
 In the studio, the **Doll** tab shows the doll beside the portrait: turn it, walk, crawl, blink, fire, and **Shoot it** to click pixels off. Under it, a strip of crowd dolls walks past.
 
 ## What it costs
@@ -291,6 +329,7 @@ src/
     layers/   head, eyes, hair, facial hair, garments, headwear, accessories, damage, scenes, backgrounds
   body/       AvatarWalkerGenerator (full-body frames)
   doll/       the 6x16 doll: grid, look, poses and clock, drawing; wounds, held items, the pixel font
+  voxel/      the voxel doll: the body in ten jointed parts, its joints' clock, a picture from any angle
   factions/   archetypes, faction colours, creed dressing
   universe/   the list shared with ship-gen and cockpit-gen (a stamped copy), and sceneFor
   damage/     damage levels and face marks

@@ -5,7 +5,7 @@
 import {
   CharacterPortraitGenerator, generatePortraitName, LivingFace, mouthAt, pointerLook, AvatarWalkerGenerator, walkerAppearanceOf,
   SPACE_CONFIG, SEA_CONFIG, setAvatarConfig,
-  Doll,
+  Doll, VoxelDoll,
   type AvatarConfig, type Gender, type EyebrowExpression, type MouthExpression, type LifeCue, type Pointer,
 } from '../src/index';
 import { VILLAGE_CONFIG } from '../examples/village';
@@ -271,6 +271,8 @@ function buildName(): void {
 // ---- The Doll tab: the same person as a 6 x 16 doll on a small stage. Shoot it apart, then reset. ----
 let bay: DollBay | null = null;
 let bayLook = '';
+let voxelOf = '';
+let voxelBody: VoxelDoll.VoxelBody | null = null;
 let bayTurns = '';
 let bayFacing = '';
 const FACING_NAMES: Array<[Doll.Facing, string]> = [['front', 'Front'], ['back', 'Back'], ['left', 'Left'], ['right', 'Right']];
@@ -315,7 +317,12 @@ function renderBay(): void {
   crowd.width = CROWD_W * cs; crowd.height = CROWD_H * cs;
   crowd.setAttribute('role', 'img');
   crowd.setAttribute('aria-label', 'A crowd of 3 by 8 pixel dolls: this person and seven others walking, one lying down, one crawling, two armed');
-  view.append(cv, turns, el('p', 'bay-label', 'Crowd doll, 3 x 8'), crowd);
+  const voxel = el('canvas', 'bay-crowd');
+  voxel.id = 'bay-voxel';
+  voxel.width = 4 * 46 * cs; voxel.height = 74 * cs;
+  voxel.setAttribute('role', 'img');
+  voxel.setAttribute('aria-label', 'The voxel doll: the same person as a body of voxels, turning, walking, welding and seen from above');
+  view.append(cv, turns, el('p', 'bay-label', 'Crowd doll, 3 x 8'), crowd, el('p', 'bay-label', 'Voxel doll, any angle'), voxel);
 
   const controls = el('div', 'bay-controls');
   const row = (label: string) => {
@@ -397,6 +404,27 @@ function drawBay(now: number): void {
     cc.fillStyle = '#1c232d';
     cc.fillRect(0, (Doll.CROWD_GROUND + 1) * cs, crowd.width, crowd.height);
     for (const p of bay.crowdPixels(now)) { cc.fillStyle = p.colour; cc.fillRect(p.x * cs, p.y * cs, cs, cs); }
+  }
+
+  // The voxel doll: the same look as a body of voxels, turning; walking when the doll walks; at work; from above
+  const vox = document.getElementById('bay-voxel') as HTMLCanvasElement | null;
+  if (vox) {
+    if (!voxelBody || voxelOf !== bayLook) { voxelOf = bayLook; voxelBody = VoxelDoll.voxelBody(bay.look); }
+    const vs = vox.height / 74, vc = vox.getContext('2d')!, turn = bay.calm ? Math.PI * 0.35 : now / 1400, walked = now * 0.012;
+    vc.clearRect(0, 0, vox.width, vox.height);
+    vc.fillStyle = '#1c232d';
+    vc.fillRect(0, 68 * vs, vox.width, vox.height);
+    const shots: Array<[Doll.DollCue, VoxelDoll.VoxelSpriteOptions]> = [
+      [{ calm: bay.calm, moving: bay.walking, walked }, { yaw: turn }],
+      [{ calm: bay.calm, moving: true, walked }, { yaw: 0.3 }],
+      [{ calm: bay.calm, work: 'weld' }, { yaw: 0.45 }],
+      [{ calm: bay.calm, moving: bay.walking, walked }, { yaw: turn, tilt: 0.6 }],
+    ];
+    shots.forEach(([cue, view], i) => {
+      const pose = VoxelDoll.voxelPoseAt(voxelBody!, bay!.seed, now, cue);
+      VoxelDoll.setBlink(voxelBody!, pose.blink);
+      VoxelDoll.drawVoxelSprite(vc, VoxelDoll.voxelSprite(voxelBody!, pose, { scale: 2, ...view }), (23 + i * 46) * vs, 68 * vs, vs);
+    });
   }
 
   // The four facings, redrawn when the body or the person changes

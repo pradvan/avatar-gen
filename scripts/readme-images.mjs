@@ -214,6 +214,30 @@ save('skin.png', sheet(per(['pale', 'fair', 'light', 'olive', 'medium', 'tan', '
   save('doll.png', sheet(tall, poses.length + 1, FW, FH, 10, 18));
 }
 
+// the voxel doll beside the pixel doll
+{
+  const { Doll, VoxelDoll: V } = A, Z = 3, cellW = 30 * Z, cellH = 40 * Z;
+  const views = [
+    ...[0.5, 0.25, 0, -0.25, -0.5, -0.75, 1, 0.75].map((f, i) => [i ? '' : 'turned', { yaw: Math.PI * f }, { calm: true }]),
+    ['from above', { yaw: Math.PI * 0.3, tilt: 0.55 }, { calm: true }], ['walking', { yaw: 0.25 }, { moving: true, walked: 3.5 }],
+    ['climbing', { yaw: -Math.PI * 0.35 }, { work: 'climb', moving: true, walked: 1.75 }], ['welding', { yaw: 0.3 }, { work: 'weld' }],
+    ['carrying', { yaw: 0.3 }, { work: 'carry', moving: true, walked: 3.5 }], ['kneeling', { yaw: 0.3 }, { work: 'kneel' }], ['reaching', { yaw: Math.PI * 0.3 }, { work: 'reach' }],
+  ];
+  const cells = [];
+  for (const [seed, job] of [[808, ''], [101, 'pirate'], [303, 'patrol_guard'], [2024, 'miner']]) {
+    const id = A.resolveIdentity(seed, job ? { job } : {}), look = Doll.dollLook(id), body = V.voxelBody(look);
+    const doll = createCanvas(cellW, cellH);
+    Doll.drawDoll(doll.getContext('2d'), null, look, Doll.restPose('front'), (cellW - Doll.FRAME_WIDTH * Z * 2) / 2, cellH - 2 * Z - (Doll.SOLES_ROW + 1) * Z * 2, Z * 2);
+    cells.push([seed === 808 ? 'pixel doll' : '', doll]);
+    for (const [label, view, cue] of views) {
+      const cv = createCanvas(cellW, cellH);
+      V.drawVoxelSprite(cv.getContext('2d'), V.voxelSprite(body, V.voxelPoseAt(body, seed, 1234, cue), { scale: Z, ...view }), cellW / 2, cellH - 2 * Z, 1);
+      cells.push([seed === 808 ? label : '', cv]);
+    }
+  }
+  save('voxel.png', sheet(cells, views.length + 1, cellW, cellH, 6, 18));
+}
+
 // the crowd doll
 {
   const { Doll, HeldItem } = A, S = 6, F = Doll.CROWD_FRAME;

@@ -1,0 +1,15 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the picture > matches the goldens 1`] = `
+{
+  "101 above weld": "2f4eec58",
+  "101 front": "120f2bf",
+  "101 quarter x2": "c9cf6d52",
+  "4242 above weld": "8b926287",
+  "4242 front": "fbe7749b",
+  "4242 quarter x2": "fb83da0e",
+  "808 above weld": "21152769",
+  "808 front": "4bc876f",
+  "808 quarter x2": "754df437",
+}
+`;

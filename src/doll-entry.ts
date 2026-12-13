@@ -7,3 +7,5 @@ export * as Doll from './doll/index';
 export * as DollWounds from './doll/hurt';
 export * as HeldItem from './doll/held';
 export * as PixelFont from './doll/font';
+// the voxel doll: the same person as a body of voxels (ten jointed parts), posed without steps, drawn from any angle
+export * as VoxelDoll from './voxel/index';
