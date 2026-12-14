@@ -87,13 +87,13 @@ describe('the new scenes', () => {
       expect(Buffer.from(alone(scene, 5)).equals(Buffer.from(alone(scene, 6))), `${scene} changes with the seed`).toBe(false);
     }
     // four cockpits, four pictures; and none of them the plain cockpit
-    const looks = [...Object.keys(U.COCKPITS), 'cockpit'].map((s) => createHash('sha1').update(alone(s, 5)).digest('hex'));
+    const looks = [...U.SHIP_COCKPITS, 'cockpit'].map((s) => createHash('sha1').update(alone(s, 5)).digest('hex'));
     expect(new Set(looks).size).toBe(5);
   });
 
   it('show in an editor\'s list under the list\'s names', () => {
     const labels = Object.fromEntries(K.attributeChoices(K.SPACE_CONFIG).backgrounds.map((o) => [o.value, o.label]));
-    for (const id of Object.keys(U.COCKPITS) as U.CockpitId[]) expect(labels[id]).toBe(`${U.COCKPITS[id].name} cockpit`);
+    for (const id of U.SHIP_COCKPITS) expect(labels[id]).toBe(`${U.COCKPITS[id].name} cockpit`);
     expect(labels.dust).toBe(U.PLACES.dust.name);
     expect(labels.frost).toBe(U.PLACES.frost.name);
     expect(labels.hangarbay).toBe(U.PLACES.hangar.name);
@@ -139,11 +139,19 @@ describe('opt-in only', () => {
 
 describe('sceneFor', () => {
   it('a cockpit ship by any of her names gives her own cockpit', () => {
-    for (const [id, c] of Object.entries(U.COCKPITS)) {
-      for (const key of [id, c.hull, c.name, c.name.toLowerCase()]) expect(K.sceneFor({ cockpit: key }), key).toBe(id);
+    for (const id of U.SHIP_COCKPITS) {
+      const c = U.COCKPITS[id];
+      for (const key of [id, c.hull!, c.name, c.name.toLowerCase()]) expect(K.sceneFor({ cockpit: key }), key).toBe(id);
     }
     expect(K.sceneFor({ cockpit: 'FF-37' })).toBe('cockpit4');
     expect(K.sceneFor({ cockpit: 'civix' })).toBe('cockpit1');
+  });
+
+  it('the space car is a car, not one of the four ships: it gives the plain cockpit', () => {
+    expect(U.COCKPITS.car.craft).toBe('car');
+    expect(K.UNIVERSE_SCENES).not.toContain('car');
+    expect(K.sceneFor({ cockpit: 'car' })).toBe('cockpit');
+    expect(K.sceneFor({ cockpit: 'HC-5' })).toBe('cockpit');
   });
 
   it('any other ship gives the plain cockpit; no ship gives nothing', () => {

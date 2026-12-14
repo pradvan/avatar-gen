@@ -1,6 +1,6 @@
 {
   "name": "avatar-gen",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A pixel art procedural generator for faces and bodies: bust portraits (face, hair, clothing, factions, backdrops), living faces and full-body sprites from one identity. Hand-crafted pixel by pixel.",
   "keywords": [
     "pixel-art",
@@ -52,7 +52,8 @@
     "src",
     "bundle",
     "LICENSE",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "sideEffects": [
     "./src/data.ts",

@@ -2500,7 +2500,7 @@ function paintNightcity(buf, seed) {
 }
 // src/universe/universe.mjs
 /** Bumped by one on every change to this file's data. A copy says which it is. */
-var VERSION = 1;
+var VERSION = 4;
 /**
 * The six factions. colour: the one colour a side is known by everywhere (flags, names, standings). emblem: its sign in
 * words. mark: the shape it wears on the chest. home: its home station. family, glass, door: how it builds its ships
@@ -2605,13 +2605,15 @@ var GLASS$1 = [
 	"plain",
 	"bands",
 	"slit",
-	"bomber"
+	"bomber",
+	"wrap"
 ];
 var DOORS = [
 	"plug",
 	"blast",
 	"iris",
-	"double"
+	"double",
+	"hinged"
 ];
 var FAMILIES = ["round", "straight"];
 var TRIMS$1 = [
@@ -2659,13 +2661,15 @@ var ROOMS = {
 	}
 };
 /**
-* The four cockpit ships: each cockpit is one ship with one hull. name: her designation (the type's letters and her
-* length in metres). type: the designation spelled out. trim: her cockpit's fit. hull: her hull's id in ship-gen. len:
-* metres. family, glass, door: as a faction's. ink: the colour of her instruments. maker: whose lines she has.
-* field: who flies her. In the order a ship picker shows them.
+* The cockpits: four ships and a space car. craft: "ship" or "car" (a car is not a ship: SHIP_COCKPITS and SHIP_IDS
+* leave it out). name: her designation (the type's letters and her length in metres). type: the designation spelled
+* out. trim: her cockpit's fit. hull: her hull's id in ship-gen, null while ship-gen draws none. len: metres. family,
+* glass, door: as a faction's. ink: the colour of her instruments. maker: whose lines she has. field: who flies her.
+* In the order a picker shows them.
 */
 var COCKPITS = {
 	cockpit1: {
+		craft: "ship",
 		name: "PC-17",
 		type: "Patrol Craft",
 		trim: "civilian",
@@ -2680,6 +2684,7 @@ var COCKPITS = {
 		field: ["settlers", "independent"]
 	},
 	cockpit6: {
+		craft: "ship",
 		name: "DE-32",
 		type: "Destroyer Escort",
 		trim: "utility",
@@ -2694,6 +2699,7 @@ var COCKPITS = {
 		field: ["nomads", "settlers"]
 	},
 	cockpit4: {
+		craft: "ship",
 		name: "FF-37",
 		type: "Frigate",
 		trim: "military",
@@ -2708,6 +2714,7 @@ var COCKPITS = {
 		field: ["pirates", "cult"]
 	},
 	cockpit5: {
+		craft: "ship",
 		name: "PG-27",
 		type: "Patrol Gunboat",
 		trim: "luxury",
@@ -2720,6 +2727,21 @@ var COCKPITS = {
 		role: "war",
 		maker: "corp",
 		field: ["corp", "independent"]
+	},
+	car: {
+		craft: "car",
+		name: "HC-5",
+		type: "Hardtop Cruiser",
+		trim: "civilian",
+		hull: null,
+		len: 5.4,
+		family: "round",
+		glass: "wrap",
+		door: "hinged",
+		ink: "#22b0a4",
+		role: "trade",
+		maker: "settlers",
+		field: ["settlers", "independent"]
 	}
 };
 /**
@@ -2847,8 +2869,10 @@ var SHIP_TYPES = {
 		field: ["cult", "corp"]
 	}
 };
-/** Every ship there is: the types, then the four cockpit ships (by cockpit id). */
-var SHIP_IDS = [...Object.keys(SHIP_TYPES), ...Object.keys(COCKPITS)];
+/** The cockpits that are ships (the space car is not), in COCKPITS order. */
+var SHIP_COCKPITS = Object.keys(COCKPITS).filter((id) => COCKPITS[id].craft === "ship");
+/** Every ship there is: the types, then the cockpit ships (by cockpit id). The space car is not a ship. */
+var SHIP_IDS = [...Object.keys(SHIP_TYPES), ...SHIP_COCKPITS];
 /** The kinds of place. A region, a station and a planet are flown to; a deck is walked. */
 var PLACE_KINDS = [
 	"region",
@@ -3025,7 +3049,7 @@ function shipOf(key) {
 	};
 	for (const id of Object.keys(COCKPITS)) {
 		const c = COCKPITS[id];
-		if (id === low || c.hull === low || c.name.toLowerCase() === low) return {
+		if (id === low || c.hull && c.hull === low || c.name.toLowerCase() === low) return {
 			id,
 			kind: "cockpit",
 			...c
@@ -3040,7 +3064,8 @@ var decksIn = (place) => Object.keys(PLACES).filter((id) => PLACES[id].kind === 
 /** Where a place is: its own id, then what it stands in, outward. whereIs("hangar") is ["hangar", "freeport", "lane"]. */
 function whereIs(place) {
 	const out = [];
-	for (let id = place; id && PLACES[id] && !out.includes(id); id = PLACES[id].in) out.push(id);
+	const has = (id) => typeof id === "string" && Object.prototype.hasOwnProperty.call(PLACES, id);
+	for (let id = place; has(id) && !out.includes(id); id = PLACES[id].in) out.push(id);
 	return out;
 }
 /** The region of space a place is in (itself when it is one); null for a place on a planet or with none. */
@@ -3049,7 +3074,7 @@ function regionOf(place) {
 }
 /** Everything in one object, for a caller that wants to walk it. */
 var UNIVERSE = {
-	VERSION: 1,
+	VERSION: 4,
 	FACTIONS,
 	FACTION_ALIAS,
 	LIVERIES,
@@ -3060,6 +3085,7 @@ var UNIVERSE = {
 	TRIMS: TRIMS$1,
 	ROOMS,
 	COCKPITS,
+	SHIP_COCKPITS,
 	SHIP_TYPES,
 	SHIP_IDS,
 	PLACE_KINDS,
@@ -6067,11 +6093,11 @@ var PLACE_SCENES = {
 };
 /** Open space, whichever region of it. */
 var REGION_SCENES = ["nebula"];
-/** A cockpit that is not one of the four. */
+/** A cockpit that is not one of the four ships (another ship, or the space car). */
 var ANY_COCKPIT = "cockpit";
 /** The scenes painted for the ships and places of the list, none of them rolled by a seed. */
 var UNIVERSE_SCENES = [
-	...Object.keys(COCKPITS),
+	...SHIP_COCKPITS,
 	"dust",
 	"frost",
 	"hangarbay",
@@ -11771,4 +11797,4 @@ function damageLevelFor(hp, maxHp) {
 	const f = hp / maxHp;
 	return f > .66 ? 0 : f > .4 ? 1 : f > .18 ? 2 : 3;
 }
-export { ALL_GARMENTS, AnimatedPortraitPlayer, BLINK_MS, BUILTIN_BACKGROUNDS, CIVILIAN_COLORWAYS, CIVILIAN_GARMENTS, COCKPITS, COLORWAYS, COLORWAY_KEYS, CREED_MARKS, CharacterPortraitGenerator, DEFAULT_ACCESSORY_POOL, DEFAULT_HAT_POOL, DEFAULT_LIGHT_DIRECTION, DRAWABLE_ACCESSORIES, DRAWABLE_AGES, DRAWABLE_EYE_SHAPES, DRAWABLE_GARMENTS, DRAWABLE_GENDERS, DRAWABLE_HEADWEAR, DRAWABLE_NOSES, DRAWABLE_SKIN_MARKS, EARRING_CHANCE, EXTRA_SIGNATURES, EYEWEAR, EYE_COLOR_OPTIONS, EYE_COLOR_WEIGHTS, FACE_DAMAGE, FACE_LENGTHS, FACE_SHAPE_KEYS, FACE_WIDTHS, FACTIONS, FACTION_ALIAS, FACTION_ARCHETYPES, FACTION_INK, FLINCH_MS, GARMENT_FAMILY, GENDER_FACIAL_HAIR_POOLS, GENDER_HAIR_POOLS, GLANCE_MS, HAIR_COLOR_OPTIONS, HAIR_COLOR_WEIGHTS, HEADWEAR_CHANCE, JOB_APPEARANCE, LAYER_PARALLAX_CONFIG, LIGHTING_PRESETS, LivingFace, LivingFacePool, MOOD_MS, MOUSE_HOLD_MS, MOUTH_SHAPES, NOSE_TYPES, NPC_JOBS, PLACES, PORTRAIT_SIZE, PixelBuffer, PortraitPalettesData, PortraitStylesData, PortraitTemplatesData, SCAR_CHANCE, SCENE_BACKGROUNDS, SEA_COLORWAYS, SEA_CONFIG, SEA_PALETTES, SEA_SCENES, SHIP_IDS, SHIP_TYPES, SKIN_OPTIONS, SKIN_TONE_WEIGHTS, SPACE_CONFIG, SeededRNG, TOUCH_HOLD_MS, UNIVERSE, UNIVERSE_SCENES, VERSION as UNIVERSE_VERSION, WarmQueue, applyGearVisual, attributeChoices, avatarStats, blendColors, checkAvatarConfig, colorwayLabel, damageLevelFor, darkenColor, decksIn, defaultBackgroundFor, drawableFaceShapes, drawableFacialHair, drawableHairStyles, dressBustCreed, dressFactionBackdrop, dressIconCreed, expressionForMood, extendAvatarConfig, extraOf, eyewearOf, faceDamageMarks, factionColorwayKey, factionFromColorway, factionFromSeed, factionId, factionJewel, factionKey, factionLook, factionMark, factionNames, factionNight, factionOf, fill, generatePortraitCanvas, generatePortraitName, getAccessoryPalette, getAvatarConfig, getClothingPalette, getEyePalette, getFaceTemplate, getFacialHairStyle, getFeaturePlacement, getHairPalette, getHairStyle, getJobPortraitConfig, getSkinPalette, hasFaceMark, hash2, hex, hexToRgb, isFactionArchetype, lengthName, lidOf, lifeAt, lightenColor, loadBundledData, mouthAt, mouthOpenFor, normalizeGarment, paintBlur, paintGradient, placesOf, pointerLook, portraitParamsOf, regionOf, resetAvatarConfig, resetAvatarStats, resolveIdentity, rgbToHex, sceneFor, seedFromName, setAvatarConfig, setAvatarPerf, shipOf, signatureFor, stars, toStoredIdentity, upper, vignette, walkerAppearanceOf, whereIs, widthName, withAccessories };
+export { ALL_GARMENTS, AnimatedPortraitPlayer, BLINK_MS, BUILTIN_BACKGROUNDS, CIVILIAN_COLORWAYS, CIVILIAN_GARMENTS, COCKPITS, COLORWAYS, COLORWAY_KEYS, CREED_MARKS, CharacterPortraitGenerator, DEFAULT_ACCESSORY_POOL, DEFAULT_HAT_POOL, DEFAULT_LIGHT_DIRECTION, DRAWABLE_ACCESSORIES, DRAWABLE_AGES, DRAWABLE_EYE_SHAPES, DRAWABLE_GARMENTS, DRAWABLE_GENDERS, DRAWABLE_HEADWEAR, DRAWABLE_NOSES, DRAWABLE_SKIN_MARKS, EARRING_CHANCE, EXTRA_SIGNATURES, EYEWEAR, EYE_COLOR_OPTIONS, EYE_COLOR_WEIGHTS, FACE_DAMAGE, FACE_LENGTHS, FACE_SHAPE_KEYS, FACE_WIDTHS, FACTIONS, FACTION_ALIAS, FACTION_ARCHETYPES, FACTION_INK, FLINCH_MS, GARMENT_FAMILY, GENDER_FACIAL_HAIR_POOLS, GENDER_HAIR_POOLS, GLANCE_MS, HAIR_COLOR_OPTIONS, HAIR_COLOR_WEIGHTS, HEADWEAR_CHANCE, JOB_APPEARANCE, LAYER_PARALLAX_CONFIG, LIGHTING_PRESETS, LivingFace, LivingFacePool, MOOD_MS, MOUSE_HOLD_MS, MOUTH_SHAPES, NOSE_TYPES, NPC_JOBS, PLACES, PORTRAIT_SIZE, PixelBuffer, PortraitPalettesData, PortraitStylesData, PortraitTemplatesData, SCAR_CHANCE, SCENE_BACKGROUNDS, SEA_COLORWAYS, SEA_CONFIG, SEA_PALETTES, SEA_SCENES, SHIP_COCKPITS, SHIP_IDS, SHIP_TYPES, SKIN_OPTIONS, SKIN_TONE_WEIGHTS, SPACE_CONFIG, SeededRNG, TOUCH_HOLD_MS, UNIVERSE, UNIVERSE_SCENES, VERSION as UNIVERSE_VERSION, WarmQueue, applyGearVisual, attributeChoices, avatarStats, blendColors, checkAvatarConfig, colorwayLabel, damageLevelFor, darkenColor, decksIn, defaultBackgroundFor, drawableFaceShapes, drawableFacialHair, drawableHairStyles, dressBustCreed, dressFactionBackdrop, dressIconCreed, expressionForMood, extendAvatarConfig, extraOf, eyewearOf, faceDamageMarks, factionColorwayKey, factionFromColorway, factionFromSeed, factionId, factionJewel, factionKey, factionLook, factionMark, factionNames, factionNight, factionOf, fill, generatePortraitCanvas, generatePortraitName, getAccessoryPalette, getAvatarConfig, getClothingPalette, getEyePalette, getFaceTemplate, getFacialHairStyle, getFeaturePlacement, getHairPalette, getHairStyle, getJobPortraitConfig, getSkinPalette, hasFaceMark, hash2, hex, hexToRgb, isFactionArchetype, lengthName, lidOf, lifeAt, lightenColor, loadBundledData, mouthAt, mouthOpenFor, normalizeGarment, paintBlur, paintGradient, placesOf, pointerLook, portraitParamsOf, regionOf, resetAvatarConfig, resetAvatarStats, resolveIdentity, rgbToHex, sceneFor, seedFromName, setAvatarConfig, setAvatarPerf, shipOf, signatureFor, stars, toStoredIdentity, upper, vignette, walkerAppearanceOf, whereIs, widthName, withAccessories };

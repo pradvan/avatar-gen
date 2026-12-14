@@ -9,7 +9,7 @@
  */
 
 import { PixelBuffer } from '../../core/PixelBuffer';
-import { COCKPITS } from '../../universe/universe.mjs';
+import { COCKPITS, type ShipCockpitId } from '../../universe/universe.mjs';
 import { hash2, hex, fill, stars, vignette } from './scenes';
 
 const S = 64;
@@ -47,7 +47,7 @@ function cloud(x: number, y: number, size: number, seed: number): number {
  */
 interface Trim { hull: string[]; frame: string[]; steel: string[]; face: string; ink: string; bolt: string }
 
-const TRIMS: Record<keyof typeof COCKPITS, Trim> = {
+const TRIMS: Record<ShipCockpitId, Trim> = {
   // civilian: copper frames on a brown hull, amber instruments
   cockpit1: {
     hull: ['#0a0706', '#140e0c', '#1e1512', '#2a1d19', '#382722', '#48332c', '#5e443a'],
@@ -109,7 +109,7 @@ function fromLine(x: number, y: number, ax: number, ay: number, bx: number, by: 
 }
 
 /** The cut of each cockpit's glass above the sill: true where a pane is. Each is mirrored about the middle but the raked one. */
-const GLASS: Record<keyof typeof COCKPITS, (x: number, y: number) => boolean> = {
+const GLASS: Record<ShipCockpitId, (x: number, y: number) => boolean> = {
   // bubble: one wide pane with its corners cut, smaller rounded panes packed round it
   cockpit1: (x, y) => {
     const ax = Math.abs(x - 31.5), ay = Math.abs(y - 21);
@@ -143,7 +143,7 @@ const GLASS: Record<keyof typeof COCKPITS, (x: number, y: number) => boolean> = 
  * (three pixels: a lit edge, a crown with its fastenings, a shaded edge; light from the upper left), the hull between
  * them, and a console sill with two screens and a row of lamps in the ship's own instrument colour.
  */
-function paintCanopy(buf: PixelBuffer, seed: number, id: keyof typeof COCKPITS): void {
+function paintCanopy(buf: PixelBuffer, seed: number, id: ShipCockpitId): void {
   const t = TRIMS[id], glass = GLASS[id];
   space(buf, seed);
   const pane = new Uint8Array(S * SILL);

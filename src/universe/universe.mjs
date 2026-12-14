@@ -1,5 +1,5 @@
 // universe-gen (the MultiPirates universe, a private repo): copy this file into a kit or a game, do not edit it there
-// The one list every kit and game of this universe is held to: its six factions, the four cockpit ships, the ship
+// The one list every kit and game of this universe is held to: its six factions, the cockpits (four ships and a car), the ship
 // types, the rooms a ship is made of, and the places there are to go. Data only, no drawing: a ship's lines are
 // ship-gen's, a cockpit's art cockpit-gen's, a face's avatar-gen's. Each of them carries a copy of this file and a test
 // that fails when its own tables say something else.
@@ -8,7 +8,7 @@
 // game prints capitals. Ids never change: saves and code key on them.
 
 /** Bumped by one on every change to this file's data. A copy says which it is. */
-export const VERSION = 1;
+export const VERSION = 4;
 
 /**
  * The six factions. colour: the one colour a side is known by everywhere (flags, names, standings). emblem: its sign in
@@ -36,8 +36,8 @@ export const LIVERIES = {
 export const ROLES = { trade: "Merchant", war: "Warship", law: "Patrol" };
 
 /** The cuts of cockpit glass, the ways an airlock opens, the two families of hull lines, the four cockpit trims. */
-export const GLASS = ["bubble", "raked", "plain", "bands", "slit", "bomber"];
-export const DOORS = ["plug", "blast", "iris", "double"];
+export const GLASS = ["bubble", "raked", "plain", "bands", "slit", "bomber", "wrap"];
+export const DOORS = ["plug", "blast", "iris", "double", "hinged"];
 export const FAMILIES = ["round", "straight"];
 export const TRIMS = ["civilian", "utility", "military", "luxury"];
 
@@ -53,16 +53,18 @@ export const ROOMS = {
 };
 
 /**
- * The four cockpit ships: each cockpit is one ship with one hull. name: her designation (the type's letters and her
- * length in metres). type: the designation spelled out. trim: her cockpit's fit. hull: her hull's id in ship-gen. len:
- * metres. family, glass, door: as a faction's. ink: the colour of her instruments. maker: whose lines she has.
- * field: who flies her. In the order a ship picker shows them.
+ * The cockpits: four ships and a space car. craft: "ship" or "car" (a car is not a ship: SHIP_COCKPITS and SHIP_IDS
+ * leave it out). name: her designation (the type's letters and her length in metres). type: the designation spelled
+ * out. trim: her cockpit's fit. hull: her hull's id in ship-gen, null while ship-gen draws none. len: metres. family,
+ * glass, door: as a faction's. ink: the colour of her instruments. maker: whose lines she has. field: who flies her.
+ * In the order a picker shows them.
  */
 export const COCKPITS = {
-  cockpit1: { name: "PC-17", type: "Patrol Craft", trim: "civilian", hull: "civix", len: 17.7, family: "round", glass: "bubble", door: "plug", ink: "#ffb030", role: "war", maker: "settlers", field: ["settlers", "independent"] },
-  cockpit6: { name: "DE-32", type: "Destroyer Escort", trim: "utility", hull: "takoma", len: 32.3, family: "straight", glass: "bomber", door: "blast", ink: "#3cdc64", role: "war", maker: "nomads", field: ["nomads", "settlers"] },
-  cockpit4: { name: "FF-37", type: "Frigate", trim: "military", hull: "silvrado", len: 37.4, family: "round", glass: "bands", door: "iris", ink: "#ff5040", role: "war", maker: "pirates", field: ["pirates", "cult"] },
-  cockpit5: { name: "PG-27", type: "Patrol Gunboat", trim: "luxury", hull: "aurum", len: 27.4, family: "straight", glass: "raked", door: "double", ink: "#ffd890", role: "war", maker: "corp", field: ["corp", "independent"] },
+  cockpit1: { craft: "ship", name: "PC-17", type: "Patrol Craft", trim: "civilian", hull: "civix", len: 17.7, family: "round", glass: "bubble", door: "plug", ink: "#ffb030", role: "war", maker: "settlers", field: ["settlers", "independent"] },
+  cockpit6: { craft: "ship", name: "DE-32", type: "Destroyer Escort", trim: "utility", hull: "takoma", len: 32.3, family: "straight", glass: "bomber", door: "blast", ink: "#3cdc64", role: "war", maker: "nomads", field: ["nomads", "settlers"] },
+  cockpit4: { craft: "ship", name: "FF-37", type: "Frigate", trim: "military", hull: "silvrado", len: 37.4, family: "round", glass: "bands", door: "iris", ink: "#ff5040", role: "war", maker: "pirates", field: ["pirates", "cult"] },
+  cockpit5: { craft: "ship", name: "PG-27", type: "Patrol Gunboat", trim: "luxury", hull: "aurum", len: 27.4, family: "straight", glass: "raked", door: "double", ink: "#ffd890", role: "war", maker: "corp", field: ["corp", "independent"] },
+  car: { craft: "car", name: "HC-5", type: "Hardtop Cruiser", trim: "civilian", hull: null, len: 5.4, family: "round", glass: "wrap", door: "hinged", ink: "#22b0a4", role: "trade", maker: "settlers", field: ["settlers", "independent"] },
 };
 
 /**
@@ -87,8 +89,11 @@ export const SHIP_TYPES = {
   cruiser: { name: "Cruiser", len: 42, role: "war", maker: "cult", field: ["cult", "corp"] },
 };
 
-/** Every ship there is: the types, then the four cockpit ships (by cockpit id). */
-export const SHIP_IDS = [...Object.keys(SHIP_TYPES), ...Object.keys(COCKPITS)];
+/** The cockpits that are ships (the space car is not), in COCKPITS order. */
+export const SHIP_COCKPITS = Object.keys(COCKPITS).filter((id) => COCKPITS[id].craft === "ship");
+
+/** Every ship there is: the types, then the cockpit ships (by cockpit id). The space car is not a ship. */
+export const SHIP_IDS = [...Object.keys(SHIP_TYPES), ...SHIP_COCKPITS];
 
 /** The kinds of place. A region, a station and a planet are flown to; a deck is walked. */
 export const PLACE_KINDS = ["region", "station", "planet", "deck"];
@@ -150,7 +155,7 @@ export function shipOf(key) {
   if (Object.prototype.hasOwnProperty.call(SHIP_TYPES, low)) return { id: low, kind: "type", ...SHIP_TYPES[low] };
   for (const id of Object.keys(COCKPITS)) {
     const c = COCKPITS[id];
-    if (id === low || c.hull === low || c.name.toLowerCase() === low) return { id, kind: "cockpit", ...c };
+    if (id === low || (c.hull && c.hull === low) || c.name.toLowerCase() === low) return { id, kind: "cockpit", ...c };
   }
   return null;
 }
@@ -164,7 +169,8 @@ export const decksIn = (place) => Object.keys(PLACES).filter((id) => PLACES[id].
 /** Where a place is: its own id, then what it stands in, outward. whereIs("hangar") is ["hangar", "freeport", "lane"]. */
 export function whereIs(place) {
   const out = [];
-  for (let id = place; id && PLACES[id] && !out.includes(id); id = PLACES[id].in) out.push(id);
+  const has = (id) => typeof id === "string" && Object.prototype.hasOwnProperty.call(PLACES, id); // "toString" is not a place
+  for (let id = place; has(id) && !out.includes(id); id = PLACES[id].in) out.push(id);
   return out;
 }
 
@@ -175,4 +181,4 @@ export function regionOf(place) {
 }
 
 /** Everything in one object, for a caller that wants to walk it. */
-export const UNIVERSE = { VERSION, FACTIONS, FACTION_ALIAS, LIVERIES, ROLES, GLASS, DOORS, FAMILIES, TRIMS, ROOMS, COCKPITS, SHIP_TYPES, SHIP_IDS, PLACE_KINDS, PLACES };
+export const UNIVERSE = { VERSION, FACTIONS, FACTION_ALIAS, LIVERIES, ROLES, GLASS, DOORS, FAMILIES, TRIMS, ROOMS, COCKPITS, SHIP_COCKPITS, SHIP_TYPES, SHIP_IDS, PLACE_KINDS, PLACES };

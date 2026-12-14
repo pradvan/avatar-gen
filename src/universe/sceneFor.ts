@@ -11,7 +11,7 @@
 import { getAvatarConfig } from '../config/active';
 import { BUILTIN_BACKGROUNDS } from '../config/drawable';
 import type { BackgroundType } from '../portrait/PortraitTypes';
-import { COCKPITS, PLACES, shipOf, whereIs, type PlaceId } from './universe.mjs';
+import { PLACES, SHIP_COCKPITS, shipOf, whereIs, type PlaceId } from './universe.mjs';
 
 export interface SceneAsk {
   /** A cockpit ship by any of her names: her cockpit id ("cockpit4"), hull id ("silvrado") or designation ("FF-37"). */
@@ -32,11 +32,11 @@ const PLACE_SCENES: Record<string, readonly string[]> = {
 };
 /** Open space, whichever region of it. */
 const REGION_SCENES: readonly string[] = ['nebula'];
-/** A cockpit that is not one of the four. */
+/** A cockpit that is not one of the four ships (another ship, or the space car). */
 const ANY_COCKPIT = 'cockpit';
 
 /** The scenes painted for the ships and places of the list, none of them rolled by a seed. */
-export const UNIVERSE_SCENES: readonly string[] = [...Object.keys(COCKPITS), 'dust', 'frost', 'hangarbay', 'freeport'];
+export const UNIVERSE_SCENES: readonly string[] = [...SHIP_COCKPITS, 'dust', 'frost', 'hangarbay', 'freeport'];
 
 const own = (rec: object, key: string) => Object.prototype.hasOwnProperty.call(rec, key);
 
