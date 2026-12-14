@@ -1,7 +1,7 @@
 {
   "name": "avatar-gen",
   "version": "0.1.0",
-  "description": "Seeded pixel-art avatars: bust portraits (face, hair, clothing, factions, backdrops) and full-body sprites from one identity",
+  "description": "A pixel art procedural generator for faces and bodies: bust portraits (face, hair, clothing, factions, backdrops), living faces and full-body sprites from one identity. Hand-crafted pixel by pixel.",
   "keywords": [
     "pixel-art",
     "avatar",

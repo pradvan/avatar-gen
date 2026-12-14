@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Seeded pixel-art faces and bodies for games and apps.** One number rolls one person: a 64x64 portrait with a face, hair, clothes, a hat, accessories and a backdrop, plus a matching full-body sprite that walks. Faces can come alive: they blink, glance around, talk in sync with text, wink, flinch and look worried when things go badly.
+**A pixel art procedural generator for faces and bodies, for games and apps.** Hand-crafted pixel by pixel and drawn by code. One number rolls one person: a 64x64 portrait with a face, hair, clothes, a hat, accessories and a backdrop, plus a matching full-body sprite that walks. Faces can come alive: they blink, glance around, talk in sync with text, wink, flinch and look worried when things go badly.
 
 ![Six generated faces, alive: one talks, one winks, one takes a hit, the others blink and glance around](docs/alive.gif)
 
@@ -12,7 +12,7 @@ One of my open-source pixel art kits. The others, with a lab you can play with i
 
 ## Why this exists
 
-I have been building these little pixel people for years, one game after another, improving them a bit at a time: better heads and hair, more skin tones and hair textures, head coverings, eye shapes, faces that age, bodies that walk, faces that breathe and blink. They now run the pilots in [Scrapship.io](https://scrapship.io), from the match HUD to the news anchors.
+I have been building these little pixel people for years, one game after another, improving them a bit at a time: better heads and hair, more skin tones and hair textures, head coverings, eye shapes, faces that age, bodies that walk, faces that breathe and blink. They now run the pilots in [Scrapship.io](https://scrapship.io), from the match HUD to the news anchors. Every face part, palette and rule in it is hand-crafted, pixel by pixel; the code only draws from them. I make it myself, and Claude helps me build it faster.
 
 I'm releasing it so other people can use it in their own projects, and so we can keep improving it together. If you make something with it, add a hair style, draw a new hat or fix a bug, I'd love to see it: open an issue or a pull request.
 
@@ -29,7 +29,7 @@ I'm releasing it so other people can use it in their own projects, and so we can
 
 ## Gallery
 
-Every picture here is drawn by the kit from a seed: no hand-placed art, no image files. `npm run images` redraws them all.
+Every picture here is drawn by the kit from a seed and its hand-made parts, with no image files. `npm run images` redraws them all.
 
 ### A crew from sixteen seeds
 
@@ -99,7 +99,18 @@ A third look ships in the kit: the sea. Admirals in cocked hats on the quarterde
 
 ![The sea look: an admiral, a privateer, a merchant, a governor and a corsair, two of each](docs/sea.png)
 
-## Quick start
+## Try it
+
+Play with it online in the [Avatar Studio](https://pradvan.github.io/avatar-gen/), nothing to install, or run it yourself:
+
+```sh
+git clone https://github.com/pradvan/avatar-gen.git
+cd avatar-gen
+npm install
+npm run dev
+```
+
+## Use it in a game
 
 ### Plain JavaScript, no build step
 
@@ -311,7 +322,7 @@ sceneFor({ place: 'hangar' });     // 'hangarbay'
 sceneFor({ place: 'belt' });       // 'nebula'
 ```
 
-The list itself is exported too: `UNIVERSE`, `UNIVERSE_VERSION`, `FACTIONS`, `FACTION_ALIAS`, `COCKPITS`, `SHIP_TYPES`, `SHIP_IDS`, `PLACES`, and the helpers `factionId("merc")`, `factionOf`, `shipOf("FF-37")`, `placesOf`, `decksIn`, `whereIs("hangar")`, `regionOf` and `upper`. `UNIVERSE_SCENES` lists the eight scenes. Do not edit the copy: change the list in universe-gen, then copy it again.
+The list itself is exported too: `UNIVERSE`, `UNIVERSE_VERSION`, `FACTIONS`, `FACTION_ALIAS`, `COCKPITS`, `SHIP_TYPES`, `SHIP_IDS`, `PLACES`, and the helpers `factionId("merc")`, `factionOf`, `shipOf("FF-37")`, `placesOf`, `decksIn`, `whereIs("hangar")`, `regionOf` and `upper`. `UNIVERSE_SCENES` lists the eight scenes. The list is kept in the MultiPirates universe, a private repo: do not edit the copy here.
 
 ## The Avatar Studio
 
@@ -368,6 +379,6 @@ The identity rolls, body sprites and dolls are pinned by pixel-hash goldens (`te
 
 Contributions are welcome: new hair styles, hats, garments, backdrops, expressions, configs for other settings, bug fixes, docs. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## License
+## Licence
 
 [MIT](LICENSE), by Philip Radvan.
