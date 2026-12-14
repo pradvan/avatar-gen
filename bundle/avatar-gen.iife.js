@@ -2513,7 +2513,7 @@ var AvatarGen = (function(exports) {
 	}
 	// src/universe/universe.mjs
 	/** Bumped by one on every change to this file's data. A copy says which it is. */
-	var VERSION = 4;
+	var VERSION = 5;
 	/**
 	* The six factions. colour: the one colour a side is known by everywhere (flags, names, standings). emblem: its sign in
 	* words. mark: the shape it wears on the chest. home: its home station. family, glass, door: how it builds its ships
@@ -2882,6 +2882,188 @@ var AvatarGen = (function(exports) {
 			field: ["cult", "corp"]
 		}
 	};
+	/**
+	* What each cockpit is painted in, dark to light: hull (the cabin walls), frame (the window frames; from outside, her
+	* hull plating), steel (the fittings), accent (the hazard stripes; from outside, her trim) and face (her dials). One
+	* place for them, so the cockpit inside, the ship outside and a portrait's backdrop are the same colours.
+	*/
+	var COCKPIT_PAINT = {
+		cockpit1: {
+			hull: [
+				"#0a0706",
+				"#140e0c",
+				"#1e1512",
+				"#2a1d19",
+				"#382722",
+				"#48332c",
+				"#5e443a"
+			],
+			frame: [
+				"#13080d",
+				"#2e1510",
+				"#47221a",
+				"#79463b",
+				"#9f5f4d",
+				"#c49186",
+				"#ecc8b8"
+			],
+			steel: [
+				"#120f10",
+				"#221d1f",
+				"#3a3336",
+				"#5b5256",
+				"#7a7173",
+				"#9c9596",
+				"#d4cfd0"
+			],
+			accent: [
+				"#1a0e08",
+				"#c8782c",
+				"#f0b070"
+			],
+			face: "#0c0a0b"
+		},
+		cockpit6: {
+			hull: [
+				"#06070b",
+				"#0d0f15",
+				"#14171f",
+				"#1c202b",
+				"#262b38",
+				"#323848",
+				"#434a5e"
+			],
+			frame: [
+				"#0b0d14",
+				"#1e2638",
+				"#34405a",
+				"#4a5a7c",
+				"#5c6d91",
+				"#8494b6",
+				"#c4cfe6"
+			],
+			steel: [
+				"#0c0c0c",
+				"#1c1c1c",
+				"#2e2e2e",
+				"#434343",
+				"#5b5b5b",
+				"#737373",
+				"#9c9596"
+			],
+			accent: [
+				"#1a1206",
+				"#d89a1c",
+				"#f2c040"
+			],
+			face: "#0a0c0a"
+		},
+		cockpit4: {
+			hull: [
+				"#050506",
+				"#0b090a",
+				"#111112",
+				"#191a1b",
+				"#212121",
+				"#2c2a29",
+				"#3a3634"
+			],
+			frame: [
+				"#0b090a",
+				"#2a201c",
+				"#56443b",
+				"#6f5951",
+				"#816962",
+				"#98857b",
+				"#c9b9ad"
+			],
+			steel: [
+				"#0d0d0d",
+				"#1e1e1e",
+				"#2f2f2f",
+				"#444444",
+				"#585858",
+				"#716865",
+				"#9a9290"
+			],
+			accent: [
+				"#140606",
+				"#b8281c",
+				"#e85040"
+			],
+			face: "#080606"
+		},
+		cockpit5: {
+			hull: [
+				"#05060a",
+				"#0a0c13",
+				"#10131c",
+				"#171b26",
+				"#1f2532",
+				"#2a3140",
+				"#384154"
+			],
+			frame: [
+				"#0a0c10",
+				"#1c2228",
+				"#2e3842",
+				"#46525e",
+				"#5e6c78",
+				"#8a98a4",
+				"#cfd8de"
+			],
+			steel: [
+				"#140f06",
+				"#2c210c",
+				"#4e3a14",
+				"#7a5a1e",
+				"#a8822c",
+				"#d4ac48",
+				"#f4dc90"
+			],
+			accent: [
+				"#140f06",
+				"#a8822c",
+				"#f4dc90"
+			],
+			face: "#d8ccaa"
+		},
+		car: {
+			hull: [
+				"#071615",
+				"#0d2624",
+				"#163a37",
+				"#20524c",
+				"#2e6c63",
+				"#44897d",
+				"#68aa9b"
+			],
+			frame: [
+				"#121418",
+				"#2a2e36",
+				"#4c535e",
+				"#7a828e",
+				"#a6aeb8",
+				"#d2d8de",
+				"#f4f6f8"
+			],
+			steel: [
+				"#24272c",
+				"#3a3e44",
+				"#52575e",
+				"#6c7178",
+				"#868b92",
+				"#a2a6ac",
+				"#c0c3c7"
+			],
+			accent: [
+				"#2a0808",
+				"#c02428",
+				"#ff9480"
+			],
+			face: "#050c06"
+		}
+	};
 	/** The cockpits that are ships (the space car is not), in COCKPITS order. */
 	var SHIP_COCKPITS = Object.keys(COCKPITS).filter((id) => COCKPITS[id].craft === "ship");
 	/** Every ship there is: the types, then the cockpit ships (by cockpit id). The space car is not a ship. */
@@ -3087,7 +3269,7 @@ var AvatarGen = (function(exports) {
 	}
 	/** Everything in one object, for a caller that wants to walk it. */
 	var UNIVERSE = {
-		VERSION: 4,
+		VERSION: 5,
 		FACTIONS,
 		FACTION_ALIAS,
 		LIVERIES,
@@ -3098,6 +3280,7 @@ var AvatarGen = (function(exports) {
 		TRIMS: TRIMS$1,
 		ROOMS,
 		COCKPITS,
+		COCKPIT_PAINT,
 		SHIP_COCKPITS,
 		SHIP_TYPES,
 		SHIP_IDS,
@@ -3148,132 +3331,34 @@ var AvatarGen = (function(exports) {
 		const top = hash2(ix, iy, seed) * (1 - tx) + hash2(ix + 1, iy, seed) * tx, low = hash2(ix, iy + 1, seed) * (1 - tx) + hash2(ix + 1, iy + 1, seed) * tx;
 		return top * (1 - ty) + low * ty;
 	}
+	/** The cabin, frame and steel ramps and the dial face of a cockpit, from the shared list (as cockpit-gen paints her). */
+	var paintOf = (id) => {
+		const p = COCKPIT_PAINT[id];
+		return {
+			hull: p.hull,
+			frame: p.frame,
+			steel: p.steel,
+			face: p.face
+		};
+	};
 	var TRIMS = {
 		cockpit1: {
-			hull: [
-				"#0a0706",
-				"#140e0c",
-				"#1e1512",
-				"#2a1d19",
-				"#382722",
-				"#48332c",
-				"#5e443a"
-			],
-			frame: [
-				"#13080d",
-				"#2e1510",
-				"#47221a",
-				"#79463b",
-				"#9f5f4d",
-				"#c49186",
-				"#ecc8b8"
-			],
-			steel: [
-				"#120f10",
-				"#221d1f",
-				"#3a3336",
-				"#5b5256",
-				"#7a7173",
-				"#9c9596",
-				"#d4cfd0"
-			],
-			face: "#0c0a0b",
+			...paintOf("cockpit1"),
 			ink: COCKPITS.cockpit1.ink,
 			bolt: "#47221a"
 		},
 		cockpit6: {
-			hull: [
-				"#06070b",
-				"#0d0f15",
-				"#14171f",
-				"#1c202b",
-				"#262b38",
-				"#323848",
-				"#434a5e"
-			],
-			frame: [
-				"#0b0d14",
-				"#1e2638",
-				"#34405a",
-				"#4a5a7c",
-				"#5c6d91",
-				"#8494b6",
-				"#c4cfe6"
-			],
-			steel: [
-				"#0c0c0c",
-				"#1c1c1c",
-				"#2e2e2e",
-				"#434343",
-				"#5b5b5b",
-				"#737373",
-				"#9c9596"
-			],
-			face: "#0a0c0a",
+			...paintOf("cockpit6"),
 			ink: COCKPITS.cockpit6.ink,
 			bolt: "#1e2638"
 		},
 		cockpit4: {
-			hull: [
-				"#050506",
-				"#0b090a",
-				"#111112",
-				"#191a1b",
-				"#212121",
-				"#2c2a29",
-				"#3a3634"
-			],
-			frame: [
-				"#0b090a",
-				"#2a201c",
-				"#56443b",
-				"#6f5951",
-				"#816962",
-				"#98857b",
-				"#c9b9ad"
-			],
-			steel: [
-				"#0d0d0d",
-				"#1e1e1e",
-				"#2f2f2f",
-				"#444444",
-				"#585858",
-				"#716865",
-				"#9a9290"
-			],
-			face: "#080606",
+			...paintOf("cockpit4"),
 			ink: COCKPITS.cockpit4.ink,
 			bolt: "#2a201c"
 		},
 		cockpit5: {
-			hull: [
-				"#05060a",
-				"#0a0c13",
-				"#10131c",
-				"#171b26",
-				"#1f2532",
-				"#2a3140",
-				"#384154"
-			],
-			frame: [
-				"#0a0c10",
-				"#1c2228",
-				"#2e3842",
-				"#46525e",
-				"#5e6c78",
-				"#8a98a4",
-				"#cfd8de"
-			],
-			steel: [
-				"#140f06",
-				"#2c210c",
-				"#4e3a14",
-				"#7a5a1e",
-				"#a8822c",
-				"#d4ac48",
-				"#f4dc90"
-			],
-			face: "#d8ccaa",
+			...paintOf("cockpit5"),
 			ink: COCKPITS.cockpit5.ink,
 			bolt: "#d4ac48"
 		}
@@ -18137,6 +18222,7 @@ var AvatarGen = (function(exports) {
 	exports.CIVILIAN_COLORWAYS = CIVILIAN_COLORWAYS;
 	exports.CIVILIAN_GARMENTS = CIVILIAN_GARMENTS;
 	exports.COCKPITS = COCKPITS;
+	exports.COCKPIT_PAINT = COCKPIT_PAINT;
 	exports.COLORWAYS = COLORWAYS;
 	exports.COLORWAY_KEYS = COLORWAY_KEYS;
 	exports.CREED_MARKS = CREED_MARKS;

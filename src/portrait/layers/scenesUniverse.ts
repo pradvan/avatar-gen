@@ -9,7 +9,7 @@
  */
 
 import { PixelBuffer } from '../../core/PixelBuffer';
-import { COCKPITS, type ShipCockpitId } from '../../universe/universe.mjs';
+import { COCKPITS, COCKPIT_PAINT, type ShipCockpitId } from '../../universe/universe.mjs';
 import { hash2, hex, fill, stars, vignette } from './scenes';
 
 const S = 64;
@@ -47,34 +47,25 @@ function cloud(x: number, y: number, size: number, seed: number): number {
  */
 interface Trim { hull: string[]; frame: string[]; steel: string[]; face: string; ink: string; bolt: string }
 
+/** The cabin, frame and steel ramps and the dial face of a cockpit, from the shared list (as cockpit-gen paints her). */
+const paintOf = (id: ShipCockpitId) => { const p = COCKPIT_PAINT[id]; return { hull: p.hull, frame: p.frame, steel: p.steel, face: p.face }; };
+
 const TRIMS: Record<ShipCockpitId, Trim> = {
   // civilian: copper frames on a brown hull, amber instruments
   cockpit1: {
-    hull: ['#0a0706', '#140e0c', '#1e1512', '#2a1d19', '#382722', '#48332c', '#5e443a'],
-    frame: ['#13080d', '#2e1510', '#47221a', '#79463b', '#9f5f4d', '#c49186', '#ecc8b8'],
-    steel: ['#120f10', '#221d1f', '#3a3336', '#5b5256', '#7a7173', '#9c9596', '#d4cfd0'],
-    face: '#0c0a0b', ink: COCKPITS.cockpit1.ink, bolt: '#47221a',
+    ...paintOf('cockpit1'), ink: COCKPITS.cockpit1.ink, bolt: '#47221a',
   },
   // utility: blue steel frames, riveted, on a navy hull, green instruments
   cockpit6: {
-    hull: ['#06070b', '#0d0f15', '#14171f', '#1c202b', '#262b38', '#323848', '#434a5e'],
-    frame: ['#0b0d14', '#1e2638', '#34405a', '#4a5a7c', '#5c6d91', '#8494b6', '#c4cfe6'],
-    steel: ['#0c0c0c', '#1c1c1c', '#2e2e2e', '#434343', '#5b5b5b', '#737373', '#9c9596'],
-    face: '#0a0c0a', ink: COCKPITS.cockpit6.ink, bolt: '#1e2638',
+    ...paintOf('cockpit6'), ink: COCKPITS.cockpit6.ink, bolt: '#1e2638',
   },
   // military: sand frames, bolted, on a black hull, red instruments
   cockpit4: {
-    hull: ['#050506', '#0b090a', '#111112', '#191a1b', '#212121', '#2c2a29', '#3a3634'],
-    frame: ['#0b090a', '#2a201c', '#56443b', '#6f5951', '#816962', '#98857b', '#c9b9ad'],
-    steel: ['#0d0d0d', '#1e1e1e', '#2f2f2f', '#444444', '#585858', '#716865', '#9a9290'],
-    face: '#080606', ink: COCKPITS.cockpit4.ink, bolt: '#2a201c',
+    ...paintOf('cockpit4'), ink: COCKPITS.cockpit4.ink, bolt: '#2a201c',
   },
   // luxury: silver frames with gold fastenings on a midnight hull, cream dials
   cockpit5: {
-    hull: ['#05060a', '#0a0c13', '#10131c', '#171b26', '#1f2532', '#2a3140', '#384154'],
-    frame: ['#0a0c10', '#1c2228', '#2e3842', '#46525e', '#5e6c78', '#8a98a4', '#cfd8de'],
-    steel: ['#140f06', '#2c210c', '#4e3a14', '#7a5a1e', '#a8822c', '#d4ac48', '#f4dc90'],
-    face: '#d8ccaa', ink: COCKPITS.cockpit5.ink, bolt: '#d4ac48',
+    ...paintOf('cockpit5'), ink: COCKPITS.cockpit5.ink, bolt: '#d4ac48',
   },
 };
 

@@ -22,6 +22,8 @@ export type PlaceId = RegionId | "freeport" | "dust" | "frost" | "hangar" | "arr
 export interface Faction { name: string; short: string; colour: string; emblem: string; mark: CreedMark; motto: string; home: string; family: Family; glass: GlassId; door: DoorKind }
 export interface Livery { name: string; short: string; colour: string; base: FactionId }
 export interface Room { name: string; label: string; crewed: boolean }
+/** Seven shades dark to light; accent is three. */
+export interface CockpitPaint { hull: string[]; frame: string[]; steel: string[]; accent: string[]; face: string }
 export interface Cockpit { craft: Craft; name: string; type: string; trim: Trim; hull: HullId | null; len: number; family: Family; glass: GlassId; door: DoorKind; ink: string; role: RoleId; maker: FactionId; field: FactionId[] }
 export interface ShipType { name: string; len: number; role: RoleId; maker: FactionId; field: FactionId[]; livery?: LiveryId }
 export interface Place { name: string; kind: PlaceKind; in: PlaceId | null; owner: FactionId | null; about: string; ships?: ShipId[] }
@@ -39,6 +41,8 @@ export const TRIMS: Trim[];
 export const ROOMS: Record<RoomType, Room>;
 /** In the order a ship picker shows them. */
 export const COCKPITS: Record<CockpitId, Cockpit>;
+/** What each cockpit is painted in: the cabin, the frame (her plating from outside), the fittings, the trim, the dials. */
+export const COCKPIT_PAINT: Record<CockpitId, CockpitPaint>;
 /** Smallest first. */
 export const SHIP_TYPES: Record<ShipTypeId, ShipType>;
 /** The types, then the cockpits. */
@@ -62,6 +66,6 @@ export function regionOf(place: PlaceId): RegionId | null;
 
 export const UNIVERSE: {
   VERSION: number; FACTIONS: Record<FactionId, Faction>; FACTION_ALIAS: Record<string, FactionId>; LIVERIES: Record<LiveryId, Livery>; ROLES: Record<RoleId, string>;
-  GLASS: GlassId[]; DOORS: DoorKind[]; FAMILIES: Family[]; TRIMS: Trim[]; ROOMS: Record<RoomType, Room>; COCKPITS: Record<CockpitId, Cockpit>; SHIP_COCKPITS: ShipCockpitId[];
+  GLASS: GlassId[]; DOORS: DoorKind[]; FAMILIES: Family[]; TRIMS: Trim[]; ROOMS: Record<RoomType, Room>; COCKPITS: Record<CockpitId, Cockpit>; COCKPIT_PAINT: Record<CockpitId, CockpitPaint>; SHIP_COCKPITS: ShipCockpitId[];
   SHIP_TYPES: Record<ShipTypeId, ShipType>; SHIP_IDS: ShipId[]; PLACE_KINDS: PlaceKind[]; PLACES: Record<PlaceId, Place>;
 };
