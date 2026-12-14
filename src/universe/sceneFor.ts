@@ -32,18 +32,18 @@ const PLACE_SCENES: Record<string, readonly string[]> = {
 };
 /** Open space, whichever region of it. */
 const REGION_SCENES: readonly string[] = ['nebula'];
-/** A cockpit that is not one of the four ships (another ship, or the space car). */
+/** A cockpit the list has no scene of its own for (another ship). */
 const ANY_COCKPIT = 'cockpit';
 
 /** The scenes painted for the ships and places of the list, none of them rolled by a seed. */
-export const UNIVERSE_SCENES: readonly string[] = [...SHIP_COCKPITS, 'dust', 'frost', 'hangarbay', 'freeport'];
+export const UNIVERSE_SCENES: readonly string[] = [...SHIP_COCKPITS, 'car', 'dust', 'frost', 'hangarbay', 'freeport'];
 
 const own = (rec: object, key: string) => Object.prototype.hasOwnProperty.call(rec, key);
 
 /**
  * The scene name for a cockpit ship or a place of the shared list, to pass as backgroundType.
  *
- * cockpit: one of the four cockpit ships gives her own cockpit; any other ship gives the plain cockpit.
+ * cockpit: one of the four cockpit ships or the space car gives her own cockpit; any other ship gives the plain cockpit.
  * place: a planet, the station or the hangar gives its own scene; a deck gives the scene of what it stands in
  * (dustworks is dust, arrivals is freeport); a region of space, or a deck out in one, gives nebula.
  * With both, the cockpit wins: the sitter is aboard.

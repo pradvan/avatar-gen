@@ -1,5 +1,5 @@
 /**
- * The backdrops of the shared list's ships and places: the four cockpits, Dust, Frost, the Hangar Bay, Freeport.
+ * The backdrops of the shared list's ships and places: the four cockpits, the space car, Dust, Frost, the Hangar Bay, Freeport.
  *
  * They are opt-in. No job and no civilian rolls one, so the backdrop every seed rolls is the one it rolled before
  * they came in (held here by a fingerprint of the rolls); they are reached by name or through sceneFor().
@@ -18,7 +18,7 @@ import * as U from '../src/universe/universe.mjs';
 import { VILLAGE_CONFIG } from '../examples/village';
 
 const root = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
-const NEW = ['cockpit1', 'cockpit6', 'cockpit4', 'cockpit5', 'dust', 'frost', 'hangarbay', 'freeport'];
+const NEW = ['cockpit1', 'cockpit6', 'cockpit4', 'cockpit5', 'car', 'dust', 'frost', 'hangarbay', 'freeport'];
 const ROLLED = ['hangar', 'nebula', 'cockpit', 'cantina', 'station', 'engine', 'planet', 'bridge', 'cargo', 'nightcity'];
 const JOBS = Object.values(K.NPC_JOBS);
 const FACTIONS = K.FACTION_ARCHETYPES;
@@ -44,6 +44,7 @@ const GOLDEN: Record<string, string> = {
   cockpit6: 'e6294d62779086f7',
   cockpit4: '83a0ef5442a8bedd',
   cockpit5: 'a624cbf05a5638b9',
+  car: '255c5f00484f85a9',
   dust: '313b4c93c03503ec',
   frost: 'f6d1cef0ca2ba8c0',
   hangarbay: 'c8e529a7c0707c81',
@@ -147,11 +148,10 @@ describe('sceneFor', () => {
     expect(K.sceneFor({ cockpit: 'civix' })).toBe('cockpit1');
   });
 
-  it('the space car is a car, not one of the four ships: it gives the plain cockpit', () => {
+  it('the space car, by any of her names, gives her own: the inside of the HC-5', () => {
     expect(U.COCKPITS.car.craft).toBe('car');
-    expect(K.UNIVERSE_SCENES).not.toContain('car');
-    expect(K.sceneFor({ cockpit: 'car' })).toBe('cockpit');
-    expect(K.sceneFor({ cockpit: 'HC-5' })).toBe('cockpit');
+    for (const key of ['car', 'HC-5', 'hc-5', 'hardtop']) expect(K.sceneFor({ cockpit: key }), key).toBe('car');
+    expect(K.SPACE_CONFIG.sceneLabels?.car).toBe('HC-5 space car');
   });
 
   it('any other ship gives the plain cockpit; no ship gives nothing', () => {

@@ -10,7 +10,7 @@ export type Trim = "civilian" | "utility" | "military" | "luxury";
 export type CreedMark = "leaf" | "rank" | "sash" | "medallion" | "wrap" | "patch";
 export type RoomType = "bridge" | "reactor" | "engine" | "weapons" | "fuel" | "cargo" | "crew";
 export type CockpitId = "cockpit1" | "cockpit6" | "cockpit4" | "cockpit5" | "car";
-export type HullId = "civix" | "takoma" | "silvrado" | "aurum";
+export type HullId = "civix" | "takoma" | "silvrado" | "aurum" | "hardtop";
 export type ShipCockpitId = "cockpit1" | "cockpit6" | "cockpit4" | "cockpit5";
 export type Craft = "ship" | "car";
 export type ShipTypeId = "shuttle" | "courier" | "tug" | "fighter" | "cutter" | "interceptor" | "hauler" | "gunship" | "freighter" | "corvette" | "destroyer" | "tanker" | "bulker" | "frigate" | "cruiser";
@@ -24,7 +24,7 @@ export interface Livery { name: string; short: string; colour: string; base: Fac
 export interface Room { name: string; label: string; crewed: boolean }
 /** Seven shades dark to light; accent is three. */
 export interface CockpitPaint { hull: string[]; frame: string[]; steel: string[]; accent: string[]; face: string }
-export interface Cockpit { craft: Craft; name: string; type: string; trim: Trim; hull: HullId | null; len: number; family: Family; glass: GlassId; door: DoorKind; ink: string; role: RoleId; maker: FactionId; field: FactionId[] }
+export interface Cockpit { craft: Craft; name: string; type: string; trim: Trim; hull: HullId; len: number; family: Family; glass: GlassId; door: DoorKind; ink: string; role: RoleId; maker: FactionId; field: FactionId[] }
 export interface ShipType { name: string; len: number; role: RoleId; maker: FactionId; field: FactionId[]; livery?: LiveryId }
 export interface Place { name: string; kind: PlaceKind; in: PlaceId | null; owner: FactionId | null; about: string; ships?: ShipId[] }
 

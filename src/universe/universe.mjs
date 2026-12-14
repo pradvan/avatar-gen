@@ -8,7 +8,7 @@
 // game prints capitals. Ids never change: saves and code key on them.
 
 /** Bumped by one on every change to this file's data. A copy says which it is. */
-export const VERSION = 5;
+export const VERSION = 6;
 
 /**
  * The six factions. colour: the one colour a side is known by everywhere (flags, names, standings). emblem: its sign in
@@ -55,7 +55,7 @@ export const ROOMS = {
 /**
  * The cockpits: four ships and a space car. craft: "ship" or "car" (a car is not a ship: SHIP_COCKPITS and SHIP_IDS
  * leave it out). name: her designation (the type's letters and her length in metres). type: the designation spelled
- * out. trim: her cockpit's fit. hull: her hull's id in ship-gen, null while ship-gen draws none. len: metres. family,
+ * out. trim: her cockpit's fit. hull: her hull's id in ship-gen (the car's too: ship-gen draws her from outside). len: metres. family,
  * glass, door: as a faction's. ink: the colour of her instruments. maker: whose lines she has. field: who flies her.
  * In the order a picker shows them.
  */
@@ -64,7 +64,7 @@ export const COCKPITS = {
   cockpit6: { craft: "ship", name: "DE-32", type: "Destroyer Escort", trim: "utility", hull: "takoma", len: 32.3, family: "straight", glass: "bomber", door: "blast", ink: "#3cdc64", role: "war", maker: "nomads", field: ["nomads", "settlers"] },
   cockpit4: { craft: "ship", name: "FF-37", type: "Frigate", trim: "military", hull: "silvrado", len: 37.4, family: "round", glass: "bands", door: "iris", ink: "#ff5040", role: "war", maker: "pirates", field: ["pirates", "cult"] },
   cockpit5: { craft: "ship", name: "PG-27", type: "Patrol Gunboat", trim: "luxury", hull: "aurum", len: 27.4, family: "straight", glass: "raked", door: "double", ink: "#ffd890", role: "war", maker: "corp", field: ["corp", "independent"] },
-  car: { craft: "car", name: "HC-5", type: "Hardtop Cruiser", trim: "civilian", hull: null, len: 5.4, family: "round", glass: "wrap", door: "hinged", ink: "#22b0a4", role: "trade", maker: "settlers", field: ["settlers", "independent"] },
+  car: { craft: "car", name: "HC-5", type: "Hardtop Cruiser", trim: "civilian", hull: "hardtop", len: 5.4, family: "round", glass: "wrap", door: "hinged", ink: "#22b0a4", role: "trade", maker: "settlers", field: ["settlers", "independent"] },
 };
 
 /**

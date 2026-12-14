@@ -2513,7 +2513,7 @@ var AvatarGen = (function(exports) {
 	}
 	// src/universe/universe.mjs
 	/** Bumped by one on every change to this file's data. A copy says which it is. */
-	var VERSION = 5;
+	var VERSION = 6;
 	/**
 	* The six factions. colour: the one colour a side is known by everywhere (flags, names, standings). emblem: its sign in
 	* words. mark: the shape it wears on the chest. home: its home station. family, glass, door: how it builds its ships
@@ -2676,7 +2676,7 @@ var AvatarGen = (function(exports) {
 	/**
 	* The cockpits: four ships and a space car. craft: "ship" or "car" (a car is not a ship: SHIP_COCKPITS and SHIP_IDS
 	* leave it out). name: her designation (the type's letters and her length in metres). type: the designation spelled
-	* out. trim: her cockpit's fit. hull: her hull's id in ship-gen, null while ship-gen draws none. len: metres. family,
+	* out. trim: her cockpit's fit. hull: her hull's id in ship-gen (the car's too: ship-gen draws her from outside). len: metres. family,
 	* glass, door: as a faction's. ink: the colour of her instruments. maker: whose lines she has. field: who flies her.
 	* In the order a picker shows them.
 	*/
@@ -2746,7 +2746,7 @@ var AvatarGen = (function(exports) {
 			name: "HC-5",
 			type: "Hardtop Cruiser",
 			trim: "civilian",
-			hull: null,
+			hull: "hardtop",
 			len: 5.4,
 			family: "round",
 			glass: "wrap",
@@ -3269,7 +3269,7 @@ var AvatarGen = (function(exports) {
 	}
 	/** Everything in one object, for a caller that wants to walk it. */
 	var UNIVERSE = {
-		VERSION: 5,
+		VERSION: 6,
 		FACTIONS,
 		FACTION_ALIAS,
 		LIVERIES,
@@ -3543,6 +3543,82 @@ var AvatarGen = (function(exports) {
 	/** The FF-37's cockpit: one long band of glass in sand frames, red instruments. */
 	function paintCockpit4(buf, seed) {
 		paintCanopy(buf, seed, "cockpit4");
+	}
+	/** The ivory of the car's wheel, visors and dial faces, dark to light (cockpit-gen's car.cjs paints the same). */
+	var IVORY = [
+		"#2c251c",
+		"#54493a",
+		"#86775e",
+		"#b2a284",
+		"#d2c4a4",
+		"#e8dec4",
+		"#f8f2e2"
+	];
+	/** The car's cherry red, for the needles. */
+	var CHERRY = "#c02428";
+	/**
+	* The HC-5 from the driver's seat, looking back at the sitter: one wide windshield in a chrome frame, curving round
+	* at its ends; ivory sun visors and the mirror along the roof; a seafoam dash with chrome strips; the rim of the
+	* ivory wheel in the lower left and two chrome-ringed dials in the lower right. Her paint is the list's.
+	*/
+	function paintCar(buf, seed) {
+		const p = COCKPIT_PAINT.car, sea = p.hull, chrome = p.frame, steel = p.steel;
+		space(buf, seed);
+		const pane = (x, y) => {
+			const bow = Math.round(Math.abs(y - 24) / 9);
+			return box(x, y, 4 + bow, 9, 59 - bow, 37, 7);
+		};
+		for (let y = 0; y < SILL; y++) for (let x = 0; x < S$2; x++) {
+			if (pane(x, y)) {
+				if ((x + y === 30 || x + y === 32) && y < 22) buf.setPixel(x, y, "#d8f0ff", .12);
+				continue;
+			}
+			let d = 9;
+			for (let dy = -2; dy <= 2 && d > 1; dy++) for (let dx = -2; dx <= 2; dx++) if (pane(x + dx, y + dy)) d = Math.min(d, Math.max(Math.abs(dx), Math.abs(dy)));
+			if (d === 1) buf.setPixel(x, y, x < 32 && y < 30 ? chrome[5] : chrome[3]);
+			else if (d === 2) buf.setPixel(x, y, chrome[1]);
+			else buf.setPixel(x, y, y < 9 ? along(sea, .05 + y * .012) : along(sea, .22 + Math.abs(x - 31.5) / 180));
+		}
+		for (const x0 of [6, 40]) {
+			for (let y = 1; y < 8; y++) for (let x = x0; x < x0 + 18; x++) {
+				if (!box(x, y, x0, 1, x0 + 17, 7, 2)) continue;
+				buf.setPixel(x, y, y === 1 ? IVORY[6] : y === 7 ? IVORY[2] : (x + y) % 7 === 0 ? IVORY[4] : IVORY[5]);
+			}
+			buf.fillRect(x0 + 2, 2, 14, 1, IVORY[4]);
+		}
+		buf.fillRect(31, 0, 2, 4, chrome[3]);
+		for (let y = 4; y < 9; y++) for (let x = 26; x < 38; x++) if (box(x, y, 26, 4, 37, 8, 2)) buf.setPixel(x, y, y === 4 || x === 26 ? chrome[5] : y === 8 || x === 37 ? chrome[1] : "#0c1a26");
+		buf.fillRect(28, 5, 3, 1, "#5a7890");
+		for (let y = SILL; y < S$2; y++) buf.fillRect(0, y, S$2, 1, along(sea, y < 43 ? .72 - (y - SILL) * .05 : .42 - (y - SILL) / 70));
+		buf.fillRect(0, SILL, S$2, 1, chrome[5]);
+		buf.fillRect(0, 39, S$2, 1, chrome[3]);
+		buf.fillRect(0, 47, S$2, 1, chrome[4]);
+		buf.fillRect(0, 48, S$2, 1, chrome[1]);
+		for (const [cx, cy, a] of [[
+			49,
+			54,
+			.4 + hash2(1, 41, seed) * 1.4
+		], [
+			58.5,
+			54,
+			.9 + hash2(2, 41, seed) * 1.2
+		]]) {
+			for (let y = cy - 5; y <= cy + 5; y++) for (let x = Math.floor(cx - 5); x <= cx + 5; x++) {
+				const r = Math.hypot(x + .5 - cx, y + .5 - cy);
+				if (r > 4.9) continue;
+				buf.setPixel(x, y, r > 3.9 ? x + y < cx + cy ? chrome[5] : chrome[2] : r > 3.2 ? steel[1] : IVORY[5]);
+			}
+			for (let i = 0; i < 4; i++) buf.setPixel(Math.round(cx - .5 - Math.cos(a) * i * .85), Math.round(cy - .5 - Math.sin(a) * i * .85), CHERRY);
+		}
+		for (let y = 40; y < S$2; y++) for (let x = 0; x < 30; x++) {
+			const r = Math.hypot(x + .5 - 6, y + .5 - 74);
+			if (r >= 23 && r < 26.2) buf.setPixel(x, y, r < 23.8 ? IVORY[2] : r > 25.4 ? IVORY[3] : y < 56 ? IVORY[6] : IVORY[5]);
+		}
+		for (let i = 0; i < 9; i++) {
+			buf.setPixel(18 - i, 54 + i, chrome[4]);
+			buf.setPixel(19 - i, 54 + i, chrome[2]);
+		}
+		vignette(buf, .22);
 	}
 	/** The PG-27's cockpit: tall raked panes in silver and gold, cream dials. */
 	function paintCockpit5(buf, seed) {
@@ -4473,6 +4549,7 @@ var AvatarGen = (function(exports) {
 			cockpit6: paintCockpit6,
 			cockpit4: paintCockpit4,
 			cockpit5: paintCockpit5,
+			car: paintCar,
 			dust: paintDust,
 			frost: paintFrost,
 			hangarbay: paintHangarBay,
@@ -4483,6 +4560,7 @@ var AvatarGen = (function(exports) {
 			cockpit6: `${COCKPITS.cockpit6.name} cockpit`,
 			cockpit4: `${COCKPITS.cockpit4.name} cockpit`,
 			cockpit5: `${COCKPITS.cockpit5.name} cockpit`,
+			car: `${COCKPITS.car.name} space car`,
 			dust: PLACES.dust.name,
 			frost: PLACES.frost.name,
 			hangarbay: PLACES.hangar.name,
@@ -6191,11 +6269,12 @@ var AvatarGen = (function(exports) {
 	};
 	/** Open space, whichever region of it. */
 	var REGION_SCENES = ["nebula"];
-	/** A cockpit that is not one of the four ships (another ship, or the space car). */
+	/** A cockpit the list has no scene of its own for (another ship). */
 	var ANY_COCKPIT = "cockpit";
 	/** The scenes painted for the ships and places of the list, none of them rolled by a seed. */
 	var UNIVERSE_SCENES = [
 		...SHIP_COCKPITS,
+		"car",
 		"dust",
 		"frost",
 		"hangarbay",
@@ -6205,7 +6284,7 @@ var AvatarGen = (function(exports) {
 	/**
 	* The scene name for a cockpit ship or a place of the shared list, to pass as backgroundType.
 	*
-	* cockpit: one of the four cockpit ships gives her own cockpit; any other ship gives the plain cockpit.
+	* cockpit: one of the four cockpit ships or the space car gives her own cockpit; any other ship gives the plain cockpit.
 	* place: a planet, the station or the hangar gives its own scene; a deck gives the scene of what it stands in
 	* (dustworks is dust, arrivals is freeport); a region of space, or a deck out in one, gives nebula.
 	* With both, the cockpit wins: the sitter is aboard.

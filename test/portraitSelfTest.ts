@@ -386,7 +386,7 @@ const BG_KEYS = [
   'none', 'solid', 'gradient', 'blur',
   'hangar', 'nebula', 'cockpit', 'cantina', 'station',
   'engine', 'planet', 'bridge', 'cargo', 'nightcity',
-  'cockpit1', 'cockpit6', 'cockpit4', 'cockpit5', 'dust', 'frost', 'hangarbay', 'freeport',
+  'cockpit1', 'cockpit6', 'cockpit4', 'cockpit5', 'car', 'dust', 'frost', 'hangarbay', 'freeport',
 ] as const;
 
 function walkerIdle(over: Record<string, unknown>): HTMLCanvasElement {

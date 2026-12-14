@@ -294,7 +294,7 @@ describe('studio sub-tab address', () => {
 });
 
 describe('the scenes of the shared list in the studio', () => {
-  const NEW = ['cockpit1', 'cockpit6', 'cockpit4', 'cockpit5', 'dust', 'frost', 'hangarbay', 'freeport'];
+  const NEW = ['cockpit1', 'cockpit6', 'cockpit4', 'cockpit5', 'car', 'dust', 'frost', 'hangarbay', 'freeport'];
 
   it('are on the scene picker, under their names, and are picked, never rolled', () => {
     setAvatarConfig(SPACE_CONFIG);

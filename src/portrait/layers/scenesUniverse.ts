@@ -1,6 +1,6 @@
 /**
  * Backdrops for the places and ships of the shared list (src/universe/universe.mjs): the inside of each of the four
- * cockpit ships, the two planets from the ground, Freeport's hangar bay and its concourse.
+ * cockpit ships and of the space car, the two planets from the ground, Freeport's hangar bay and its concourse.
  *
  * They are opt-in: no job and no civilian rolls one, so every seed keeps the backdrop it had. Pass the name as
  * backgroundType, or ask sceneFor({ cockpit, place }) for it.
@@ -230,6 +230,72 @@ export function paintCockpit1(buf: PixelBuffer, seed: number): void { paintCanop
 export function paintCockpit6(buf: PixelBuffer, seed: number): void { paintCanopy(buf, seed, 'cockpit6'); }
 /** The FF-37's cockpit: one long band of glass in sand frames, red instruments. */
 export function paintCockpit4(buf: PixelBuffer, seed: number): void { paintCanopy(buf, seed, 'cockpit4'); }
+// ---------------------------------------------------------------------------
+// The space car
+// ---------------------------------------------------------------------------
+
+/** The ivory of the car's wheel, visors and dial faces, dark to light (cockpit-gen's car.cjs paints the same). */
+const IVORY = ['#2c251c', '#54493a', '#86775e', '#b2a284', '#d2c4a4', '#e8dec4', '#f8f2e2'] as const;
+/** The car's cherry red, for the needles. */
+const CHERRY = '#c02428';
+
+/**
+ * The HC-5 from the driver's seat, looking back at the sitter: one wide windshield in a chrome frame, curving round
+ * at its ends; ivory sun visors and the mirror along the roof; a seafoam dash with chrome strips; the rim of the
+ * ivory wheel in the lower left and two chrome-ringed dials in the lower right. Her paint is the list's.
+ */
+export function paintCar(buf: PixelBuffer, seed: number): void {
+  const p = COCKPIT_PAINT.car, sea = p.hull, chrome = p.frame, steel = p.steel;
+  space(buf, seed);
+  // the windshield: wide, its top corners rounded off, its ends bowed outward like a wrap-round screen
+  const pane = (x: number, y: number) => { const bow = Math.round(Math.abs(y - 24) / 9); return box(x, y, 4 + bow, 9, 59 - bow, SILL - 1, 7); };
+  for (let y = 0; y < SILL; y++) {
+    for (let x = 0; x < S; x++) {
+      if (pane(x, y)) { if ((x + y === 30 || x + y === 32) && y < 22) buf.setPixel(x, y, '#d8f0ff', 0.12); continue; }
+      let d = 9;
+      for (let dy = -2; dy <= 2 && d > 1; dy++) for (let dx = -2; dx <= 2; dx++) if (pane(x + dx, y + dy)) d = Math.min(d, Math.max(Math.abs(dx), Math.abs(dy)));
+      if (d === 1) buf.setPixel(x, y, x < 32 && y < 30 ? chrome[5]! : chrome[3]!); // the chrome bead round the glass, lit from the upper left
+      else if (d === 2) buf.setPixel(x, y, chrome[1]!);
+      else buf.setPixel(x, y, y < 9 ? along(sea, 0.05 + y * 0.012) : along(sea, 0.22 + Math.abs(x - 31.5) / 180)); // the headliner, then the pillars
+    }
+  }
+  // the sun visors, ivory, hinged at the roof on either side
+  for (const x0 of [6, 40]) {
+    for (let y = 1; y < 8; y++) for (let x = x0; x < x0 + 18; x++) {
+      if (!box(x, y, x0, 1, x0 + 17, 7, 2)) continue;
+      buf.setPixel(x, y, y === 1 ? IVORY[6]! : y === 7 ? IVORY[2]! : (x + y) % 7 === 0 ? IVORY[4]! : IVORY[5]!);
+    }
+    buf.fillRect(x0 + 2, 2, 14, 1, IVORY[4]!); // the stitching
+  }
+  // the mirror on its stalk, in the middle of the roof
+  buf.fillRect(31, 0, 2, 4, chrome[3]!);
+  for (let y = 4; y < 9; y++) for (let x = 26; x < 38; x++) if (box(x, y, 26, 4, 37, 8, 2)) buf.setPixel(x, y, y === 4 || x === 26 ? chrome[5]! : y === 8 || x === 37 ? chrome[1]! : '#0c1a26');
+  buf.fillRect(28, 5, 3, 1, '#5a7890'); // the sky behind her, caught in the glass
+
+  // the dash: seafoam under a chrome strip, a second strip lower down
+  for (let y = SILL; y < S; y++) buf.fillRect(0, y, S, 1, along(sea, y < SILL + 5 ? 0.72 - (y - SILL) * 0.05 : 0.42 - (y - SILL) / 70));
+  buf.fillRect(0, SILL, S, 1, chrome[5]!);
+  buf.fillRect(0, SILL + 1, S, 1, chrome[3]!);
+  buf.fillRect(0, SILL + 9, S, 1, chrome[4]!);
+  buf.fillRect(0, SILL + 10, S, 1, chrome[1]!);
+  // two dials, lower right: chrome rings, ivory faces, cherry needles
+  for (const [cx, cy, a] of [[49, 54, 0.4 + hash2(1, 41, seed) * 1.4], [58.5, 54, 0.9 + hash2(2, 41, seed) * 1.2]] as const) {
+    for (let y = cy - 5; y <= cy + 5; y++) for (let x = Math.floor(cx - 5); x <= cx + 5; x++) {
+      const r = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+      if (r > 4.9) continue;
+      buf.setPixel(x, y, r > 3.9 ? (x + y < cx + cy ? chrome[5]! : chrome[2]!) : r > 3.2 ? steel[1]! : IVORY[5]!);
+    }
+    for (let i = 0; i < 4; i++) buf.setPixel(Math.round(cx - 0.5 - Math.cos(a) * i * 0.85), Math.round(cy - 0.5 - Math.sin(a) * i * 0.85), CHERRY);
+  }
+  // the wheel's ivory rim, lower left, and a spoke going off toward its hub
+  for (let y = SILL + 2; y < S; y++) for (let x = 0; x < 30; x++) {
+    const r = Math.hypot(x + 0.5 - 6, y + 0.5 - 74);
+    if (r >= 23 && r < 26.2) buf.setPixel(x, y, r < 23.8 ? IVORY[2]! : r > 25.4 ? IVORY[3]! : y < 56 ? IVORY[6]! : IVORY[5]!);
+  }
+  for (let i = 0; i < 9; i++) { buf.setPixel(18 - i, 54 + i, chrome[4]!); buf.setPixel(19 - i, 54 + i, chrome[2]!); }
+  vignette(buf, 0.22);
+}
+
 /** The PG-27's cockpit: tall raked panes in silver and gold, cream dials. */
 export function paintCockpit5(buf: PixelBuffer, seed: number): void { paintCanopy(buf, seed, 'cockpit5'); }
 

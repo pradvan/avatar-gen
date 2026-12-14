@@ -21,7 +21,7 @@ import {
   paintNightcity, paintPlanet, paintStation,
 } from '../portrait/layers/scenes';
 import {
-  paintCockpit1, paintCockpit4, paintCockpit5, paintCockpit6, paintDust, paintFreeport, paintFrost, paintHangarBay,
+  paintCar, paintCockpit1, paintCockpit4, paintCockpit5, paintCockpit6, paintDust, paintFreeport, paintFrost, paintHangarBay,
 } from '../portrait/layers/scenesUniverse';
 import { COCKPITS, PLACES } from '../universe/universe.mjs';
 
@@ -203,6 +203,7 @@ export const SPACE_CONFIG: AvatarConfig = {
     cockpit6: paintCockpit6,
     cockpit4: paintCockpit4,
     cockpit5: paintCockpit5,
+    car: paintCar,
     dust: paintDust,
     frost: paintFrost,
     hangarbay: paintHangarBay,
@@ -213,6 +214,7 @@ export const SPACE_CONFIG: AvatarConfig = {
     cockpit6: `${COCKPITS.cockpit6.name} cockpit`,
     cockpit4: `${COCKPITS.cockpit4.name} cockpit`,
     cockpit5: `${COCKPITS.cockpit5.name} cockpit`,
+    car: `${COCKPITS.car.name} space car`,
     dust: PLACES.dust.name,
     frost: PLACES.frost.name,
     hangarbay: PLACES.hangar.name,
