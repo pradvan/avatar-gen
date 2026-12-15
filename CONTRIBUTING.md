@@ -36,7 +36,7 @@ People save seeds, so a seed must keep giving the same face.
 
 ## Updating the README pictures
 
-`npm run images` redraws every picture and GIF in `docs/` from `src/` (it builds its own copy, so no bundle step). `docs/studio.png` is a 1280x760 screenshot of the studio at `#seed=87210&tab=hair&row=hairStyle`.
+`npm run images` redraws every picture and GIF in `docs/` from `src/` (it builds its own copy, so no bundle step). `node scripts/showcase.mjs video <dir>` renders the videos the same way (it needs ffmpeg). The pictures in `docs/games/` are from the games and are not redrawn. `docs/studio.png` is a 1280x760 screenshot of the studio at `#seed=87210&tab=hair&row=hairStyle`.
 
 ## Code of conduct
 

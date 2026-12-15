@@ -69,7 +69,7 @@
     "test": "vitest run",
     "bundle": "node scripts/bundle.mjs",
     "test:studio": "node scripts/studio-check.mjs",
-    "images": "node scripts/readme-images.mjs"
+    "images": "node scripts/showcase.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",

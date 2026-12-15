@@ -2,106 +2,140 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**A pixel art procedural generator for faces and bodies, for games and apps.** Hand-crafted pixel by pixel and drawn by code. One number rolls one person: a 64x64 portrait with a face, hair, clothes, a hat, accessories and a backdrop, plus a matching full-body sprite that walks. Faces can come alive: they blink, glance around, talk in sync with text, wink, flinch and look worried when things go badly.
+**A pixel art procedural generator for people.** One number rolls one person: a 64x64 portrait that blinks, glances, talks and flinches, and the same person again as a walking body, a 6x16 doll you can shoot apart pixel by pixel, a 3x8 crowd doll and a jointed body of voxels. Hand-crafted pixel by pixel, drawn by code. No image files, no dependencies, one file to copy into your game.
 
-![Six generated faces, alive: one talks, one winks, one takes a hit, the others blink and glance around](docs/alive.gif)
+![A wall of generated faces rolling by seed, then settling and coming alive: one talks, one winks, two take hits](docs/alive.gif)
 
-**[Try the Avatar Studio](https://pradvan.github.io/avatar-gen/)**: roll faces, pick every part, make them talk, and download a PNG.
+**[Try it in your browser](https://multipirates.com/tools/avatar-gen/lab?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme)**: the Avatar Studio, no install. Roll a face, pick every part, make it talk, shoot the doll, download a PNG.
 
-One of my open-source pixel art kits. The others, with a lab you can play with in the browser, are on [multipirates.com/tools](https://multipirates.com/tools?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme); the cockpits these faces sit in are [cockpit-gen](https://github.com/pradvan/cockpit-gen).
+One of my open-source pixel art kits: [cockpit-gen](https://github.com/pradvan/cockpit-gen) draws the cockpits these faces sit in and [ship-gen](https://github.com/pradvan/ship-gen) the ships. All of them are on [multipirates.com/tools](https://multipirates.com/tools?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme).
 
-## Why this exists
+## One number, one person
 
-I have been building these little pixel people for years, one game after another, improving them a bit at a time: better heads and hair, more skin tones and hair textures, head coverings, eye shapes, faces that age, bodies that walk, faces that breathe and blink. They now run the pilots in [Scrapship.io](https://scrapship.io), from the match HUD to the news anchors. Every face part, palette and rule in it is hand-crafted, pixel by pixel; the code only draws from them. I make it myself, and Claude helps me build it faster.
+Save a seed, not a picture. The same seed and choices give the same pixels on every machine, at every size the kit draws.
 
-I'm releasing it so other people can use it in their own projects, and so we can keep improving it together. If you make something with it, add a hair style, draw a new hat or fix a bug, I'd love to see it: open an issue or a pull request.
+![Eighteen people from eighteen seeds, with different jobs, factions, skin, hair, hats and backdrops](docs/crew.png)
 
-## What it does
+![One seed at a time as a portrait, a walking body, a doll, a crowd doll and a voxel body](docs/sizes.gif)
 
-- **Deterministic.** The same seed and choices always give the same pixels, on every machine. Save a number, not an image.
-- **Portraits:** face shape, skin, five eye shapes, nose, mouth, age, freckles and marks, 29 hair styles, beards, hats and head coverings (hijab, turban, hood), glasses and other accessories, outfits and colours, job and faction looks, ten painted backdrops a seed can roll and eight more to pick (four cockpits, two planets, a hangar bay, a station), damage marks (0 to 3) and expressions.
-- **Living faces:** blinks, glances, head drift, breathing, passing expressions, a flinch when hit, a wink, looking down, sleeping, lip sync from text, eyes that follow the pointer. A pure function of the seed and the clock, so it is testable and the same on every screen. Many faces can be alive at once.
-- **The doll in voxels:** the same person as a jointed body of voxels: for a 3D renderer, or as a picture from any angle for 2.5D and pixel games, moving without a step.
-- **A tiny doll:** the same person in 6x16 pixels (and 3x8 for crowds), with four facings, a walk, a crawl, blinks and breath, and an optional body model that lets it be shot apart pixel by pixel.
-- **Full body:** a 24x28 sprite from the same identity, with idle, a smooth eight frame walk, sitting, leaning, working, sleeping, cheering, combat moves, and front, side, back and top views.
-- **Make it your own:** every attribute (pools, weights, jobs, scenes, palettes, factions, names) lives in one config object. Ship the space look as it is, or swap in your own (a village example is included).
-- **No dependencies.** Plain `<canvas>`, TypeScript source, and single-file drop-ins for plain JavaScript.
+| | Size | What it is for |
+|---|---|---|
+| **Portrait** | 64 x 64 | Faces for a HUD, a chat, a profile, a news desk. Still, or alive. |
+| **Body** | 24 x 28 | A side-on sprite with a smooth eight frame walk and dozens of poses. |
+| **Doll** | 6 x 16 | One pixel a body cell: four facings, work poses, wounds that take pixels off. |
+| **Crowd doll** | 3 x 8 | A whole street on one screen. |
+| **Voxel doll** | 12 x 32 voxels | Ten jointed parts for a 3D renderer, or a picture from any angle. |
 
-## Gallery
+## Faces that live
 
-Every picture here is drawn by the kit from a seed and its hand-made parts, with no image files. `npm run images` redraws them all.
+A face is a pure function of its seed and the clock: it blinks, glances aside, drifts, breathes and lets a look pass over it. Tell it more and it winks, smiles, looks where the pointer is, sleeps, flinches when hit and wears the damage. Give it a line of text and the mouth follows the letters.
 
-### A crew from sixteen seeds
+![Three faces: one speaking a line with its mouth following the letters, one winking and glancing, one taking three hits](docs/faces.gif)
 
-![Sixteen generated faces with different jobs, skin, hair, hats and backdrops](docs/faces.png)
+Because nothing in it is random at draw time, the same moment shows on every screen, and it can be tested.
 
-### Everyone belongs
+![One face at rest, blinking, winking, glancing, looking down, smiling, saying A and O, doubting, and hit once, twice and three times](docs/living.png)
 
-Nine skin tones, hair textures from coils and locs to cornrows and braids, head coverings, five eye shapes, freckles, older faces. Every combination works with every other, and who someone is (skin, hair, coverings) is never locked behind a job or a level.
+## Every part is yours to pick
+
+Leave everything to the seed, or set any part and let the seed fill in the rest. Setting one thing never changes another.
+
+![One person with the hair, hair colour, hat, skin, clothes and backdrop changed one at a time](docs/parts.gif)
+
+**Nine skin tones.** Who someone is (skin, hair, coverings) is never locked behind a job or a level, and every combination works with every other.
 
 ![One face in nine skin tones](docs/skin.png)
 
-### 29 hair styles
+**29 hair styles** in twelve colours, from coils, locs, cornrows and braids to a pompadour and space buns.
 
 ![One face per hair style](docs/hair.png)
 
-### Hats and head coverings
+**19 hats and head coverings**, hijab, turban and hood among them.
 
 ![One face per hat or head covering](docs/hats.png)
 
-### Ten painted backdrops
+**19 garments** in 21 colourways.
 
-![One face in front of each backdrop](docs/scenes.png)
+![One face per garment](docs/clothes.png)
 
-### Ships and places to sit in
+**The small things:** nine beards, five eye shapes, older faces, freckles and marks, and fourteen things to wear on a face.
 
-Eight more backdrops that no seed rolls: you pick them. The cockpits of four ships, each in her own frames and instrument colour, two planets from the ground, a hangar bay and a station concourse. They are the ships and places of [one list shared with the other kits](#one-list-with-the-other-kits).
+![One face per beard, eye shape, age, skin mark and accessory](docs/details.png)
 
-![Eight faces: in the cockpits of the PC-17, DE-32, FF-37 and PG-27, on Dust, on Frost, in the Hangar Bay and in Freeport](docs/universe.png)
+## Somewhere to be
 
-### Faces that feel alive
+Nineteen painted backdrops. A seed rolls one of the first ten from its job; the other nine you pick by name: the cockpits of four ships and a retro space car, two planets from the ground, a hangar bay and a station.
 
-Blink, wink, glance, lip sync, smile, worry and flinch. The same moment on every screen, because it is a pure function of the seed and the clock.
+![One face in front of each of the nineteen backdrops](docs/scenes.png)
 
-![One face through every living cue](docs/living.png)
+**Six factions**, each with its colours and its mark on the chest.
 
-### A body for every face
+![Three people from each of the six factions](docs/factions.png)
 
-The same identity as a walking sprite, with a smooth eight frame stride and dozens of other poses.
+## Your world, not mine
 
-![Six people walking](docs/walk.gif)
+Everything a face can be sits in one config object. The default is a space game. Swap the config and the same seeds become villagers or sailors: new jobs, clothes, colours and scenes, with the faces kept. Both of these ship in the repo.
 
-### A doll in 6 x 16 pixels
+![The same six seeds in the space look, the village example and the sea look](docs/worlds.png)
 
-The same person again, small enough for a whole crowd on one screen: four facings, a step, shot apart, crawling.
+## A body for every face
 
-![The doll beside its portrait for four seeds: four facings, a step, shot apart, crawling](docs/doll.png)
+The same identity as a 24x28 sprite: idle, a smooth eight frame walk, sitting, leaning, working, a console, cheering, sleeping, a full set of fight moves, and front, back and top views.
 
-And smaller still, 3 x 8, for a crowd or a far-off view: walking, lying where they fell, crawling, armed.
+![Two people through the body poses](docs/body.png)
 
-![Twelve crowd dolls, 3 by 8 pixels: standing, walking, one lying down, one crawling, two holding blasters](docs/crowd.png)
+## A doll you can shoot apart
 
-### The same doll in voxels
+The same person in 6x16 pixels, one pixel for every cell of the body. It walks, crawls, climbs, welds, carries, kneels, reaches and holds a blaster in sixteen directions. An optional body model takes pixels off where a shot lands, drops what is no longer held, and says what the body can still do: lose both legs and it crawls on.
 
-And solid: the doll's pixels become a body of voxels in ten jointed parts, painted by the same rules, so it can be
-seen from any side, from above, lit, and moved without a step. Draw the body in a 3D renderer of your own, or ask for
-a picture of it from any angle for a 2.5D or a pixel game.
+![Five dolls under fire: pixels carved off, limbs falling, one crawling on without legs](docs/shot.gif)
 
-![The voxel doll for four seeds beside the pixel doll: turned through eight facings, from above, walking, climbing, welding, carrying, kneeling, reaching](docs/voxel.png)
+![Three dolls in four facings, a step, five work poses, armed, shot, and crawling](docs/doll.png)
 
-### Your world, not ours
+**And smaller still.** The crowd doll is 3x8 pixels, for a street, a deck or a far-off view.
 
-The default look is a space game. Swap one config and the same seeds become villagers: new jobs, clothes, colours and scenes, with the faces kept.
+![A street of crowd dolls walking both ways](docs/crowd.gif)
 
-![The same six seeds in the space config and the village example](docs/worlds.png)
+## The same doll in voxels
 
-A third look ships in the kit: the sea. Admirals in cocked hats on the quarterdeck, privateers, merchants in the harbor, governors in the chart room, corsairs out on the open sea, with frock coats, sailor stripes and kerchiefs. Use it whole with `setAvatarConfig(SEA_CONFIG)`, or keep your own look and draw one sea person by name: the sea hats, clothes, colours and scenes draw under any config (`{ headwear: 'admiral_hat', clothing: 'frock_coat', clothingColor: 'sea_navy', backgroundType: 'quarterdeck' }`). Open the studio with `#theme=sea`.
+The doll's pixels become a body of voxels in ten jointed parts, painted by the same rules. Joints turn by any angle, so nothing steps. Draw the parts in a 3D renderer of your own, or ask the kit for a picture from any angle for a 2.5D or a pixel game.
 
-![The sea look: an admiral, a privateer, a merchant, a governor and a corsair, two of each](docs/sea.png)
+![Six voxel people walking, climbing, welding, carrying, kneeling and reaching while they turn, then seen from above](docs/voxel.gif)
+
+![Two voxel dolls beside their pixel dolls: turned through eight facings, from above, and at work](docs/voxel.png)
+
+## In my games
+
+These people run in my [MultiPirates](https://multipirates.com/?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme) games. Each game took its own copy of the kit and went its own way with it.
+
+| | | |
+|---|---|---|
+| ![Scrapship: a news anchor at the desk reading the war bulletin, lips moving](docs/games/scrapship.gif) | ![Deckfire: a pilot in a top-down fight shot apart](docs/games/deckfire.gif) | ![Canopy Down: the pilot rides the lift up to the ship and boards](docs/games/canopy-down.gif) |
+| **Scrapship**: the news anchors, lip synced | **Deckfire**: pilots that come apart | **Canopy Down** (closed beta): the walk to the ship |
+
+**Scrapship** (free, live) uses the faces everywhere: your pilot in the HUD, the editor, and six news desks where anchors read the war. Pilots thrown from a wreck are dolls.
+
+| | |
+|---|---|
+| ![Scrapship: a faction's anchor at the news desk](docs/games/scrapship-faces.jpg) | ![Scrapship: a pilot thrown clear of a wreck](docs/games/scrapship-pilots.jpg) |
+
+**Hardstep** (open beta) is 3D, so its crew are voxel dolls: in the mess, in the rooms of the ship, on the hangar deck under the walkers. The people who run from your walker in the arena are crowd dolls.
+
+| | |
+|---|---|
+| ![Hardstep: voxel crew in the ship's mess](docs/games/hardstep-mess.jpg) | ![Hardstep: the hangar, crew on the deck under the walkers](docs/games/hardstep-hangar.jpg) |
+
+## Why this exists
+
+I have been building these little pixel people for years, one game after another, improving them a bit at a time: better heads and hair, more skin tones and hair textures, head coverings, eye shapes, faces that age, bodies that walk, faces that breathe and blink, then dolls, then voxels. Every face part, palette and rule in it is hand-crafted, pixel by pixel; the code only draws from them. I make it myself, and Claude helps me build it faster.
+
+I'm releasing it so other people can use it in their own projects, and so we can keep improving it together. If you make something with it, add a hair style, draw a new hat or fix a bug, I'd love to see it: open an issue or a pull request.
+
+Every picture above is drawn by the kit from seeds: `npm run images` redraws them all (the game pictures are from the games).
 
 ## Try it
 
-Play with it online in the [Avatar Studio](https://pradvan.github.io/avatar-gen/), nothing to install, or run it yourself:
+Play with it online in the [Avatar Studio](https://multipirates.com/tools/avatar-gen/lab?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme), or run it yourself:
 
 ```sh
 git clone https://github.com/pradvan/avatar-gen.git
@@ -110,18 +144,25 @@ npm install
 npm run dev
 ```
 
+![The Avatar Studio](docs/studio.png)
+
+In the middle, a big living face with its name, ROLL and DOWNLOAD (PNG at 8x), and buttons to make it talk, blink, wink, flinch, follow the pointer, look down, sleep, change expression and say a line you type, with the body walking beside them. On the right, tabs of pictures (face, hair, clothes, background, more, and the doll): tap one to set that part. Every tab and row has its own ROLL, and LOCK keeps a row through every roll. On the left, a face from a name, and every face you met this session. Space rolls, the arrow keys move between tabs, and the address holds the face, so a bookmark brings it back. The **Doll** tab has the doll to walk, turn, arm and shoot apart, the crowd, and the voxel doll.
+
 ## Use it in a game
+
+**A kit to copy, not a library to depend on.** Your project takes its own copy and changes it freely.
 
 ### Plain JavaScript, no build step
 
-Copy one file from [`bundle/`](bundle):
+Copy one file from [`bundle/`](bundle). Each stands alone: no imports, data inlined, unminified so you can read and edit it in place.
 
-- `avatar-face.iife.js`: a classic `<script src>`; it sets `window.AvatarGen`.
-- `avatar-face.js`: an ES module for `<script type="module">` or `import`.
-- `avatar-doll.js` / `avatar-doll.iife.js`: faces plus the small dolls (6x16 and 3x8), without the full-body walker.
-- `avatar-gen.js` / `avatar-gen.iife.js`: the same plus full bodies.
+| File | What is in it |
+|---|---|
+| `avatar-face.js` / `avatar-face.iife.js` | Faces: portraits and living faces. |
+| `avatar-doll.js` / `avatar-doll.iife.js` | Faces, the doll, the crowd doll and the voxel doll. |
+| `avatar-gen.js` / `avatar-gen.iife.js` | Everything, with the full bodies. |
 
-Each file stands alone (no imports, data inlined, unminified so you can read and edit it in place).
+The `.js` files are ES modules; the `.iife.js` files are classic scripts that set `window.AvatarGen`.
 
 ```html
 <script src="avatar-face.iife.js"></script>
@@ -135,30 +176,31 @@ Each file stands alone (no imports, data inlined, unminified so you can read and
 
 ### TypeScript
 
-Copy `src/` into your project (for example `src/avatar/`) and import `src/avatar/face.ts` (faces) or `src/avatar/index.ts` (faces and bodies). It needs `resolveJsonModule` for the data files.
+Copy `src/` into your project (for example `src/avatar/`) and import `src/avatar/face.ts` (faces) or `src/avatar/index.ts` (everything). It needs `resolveJsonModule` for the data files.
 
 ```ts
 import {
   resolveIdentity, portraitParamsOf, walkerAppearanceOf,
-  CharacterPortraitGenerator, AvatarWalkerGenerator,
+  CharacterPortraitGenerator, AvatarWalkerGenerator, LivingFace, Doll, VoxelDoll,
 } from './avatar';
 
-const id = resolveIdentity(1337, { job: 'pirate', factionArchetype: 'cult' });
+const id = resolveIdentity(1337, { job: 'pirate', factionArchetype: 'cult' });   // one seed, one person
 
-const portrait = new CharacterPortraitGenerator(id.seed)
+const portrait = new CharacterPortraitGenerator(id.seed)                         // a 64x64 canvas
   .generateCanvas({ ...portraitParamsOf(id), backgroundType: 'cantina', damage: 1 });
-
-const body = new AvatarWalkerGenerator().generateFrames(walkerAppearanceOf(id));
-// body.idle, body.walk[0..3], body.sit, ...
+const face = new LivingFace(portraitParamsOf(id));                               // face.at(now, cue) each frame
+const body = new AvatarWalkerGenerator().generateFrames(walkerAppearanceOf(id)); // body.idle, body.walk, body.sit, ...
+const look = Doll.dollLook(id);                                                  // Doll.drawDoll(ctx, null, look, pose, x, y, 8)
+const voxels = VoxelDoll.voxelBody(look);                                        // ten jointed parts
 ```
 
-Shortcuts: `generatePortraitCanvas(seed, params?)` and `generatePortraitName(seed, gender?)`.
+Shortcuts: `generatePortraitCanvas(seed, params?)`, `generatePortraitName(seed, gender?)` and `seedFromName(name)` (a name gets its own face).
 
-Draw portraits scaled up with `imageSmoothingEnabled = false` (or CSS `image-rendering: pixelated`).
+Draw everything scaled up with `imageSmoothingEnabled = false` (or CSS `image-rendering: pixelated`). For bigger changes, fork this repo, change `src/`, run `npm run bundle`, and copy the result.
 
-**A kit to copy, not a library to depend on.** The idea is that your project takes its own copy and changes it freely: pools, jobs, backdrops, how attributes are picked. For bigger changes, fork this repo, change `src/`, run `npm run bundle`, and copy the result.
+## Reference
 
-## Living faces
+### Living faces
 
 `lifeAt(seed, now, cue)` says what a face is doing at a moment, as a pure function of the seed and the clock: a blink in every 3.4 s slot (the odd double), glances aside and down, a slow head drift, breath and passing looks. `LivingFace` draws it, repainting only the layer that changed; the head moves as one piece and the light stays put as it turns.
 
@@ -184,7 +226,7 @@ function frame(now) {
 
 There is also `AnimatedPortraitPlayer`, an older self-running player that owns a canvas and animates with chance (talking, blinking, mouse tracking, flinch with a glitch burst, `expressionForMood`). Use `LivingFace` when you want the same moment on every screen or want to test it.
 
-## The doll
+### The doll and the voxel doll
 
 A third size of the same identity: 6 pixels wide and 16 tall, one pixel for every cell of its body. It is in the full entry (`index.ts`, `avatar-gen.js`) and the doll entry (`doll-entry.ts`, `avatar-doll.js`: faces and dolls, no walker) as four namespaces, so it never clashes with the walker or the living face.
 
@@ -211,7 +253,7 @@ function frame(now) {
 - **`HeldItem`**: something held, drawn in 16 directions by placing every pixel on a whole pixel (never a turned picture), with a sample `BLASTER`.
 - **`PixelFont`**: a 3x5 font for name tags over dolls.
 
-### The voxel doll
+#### The voxel doll
 
 The same look as a body of voxels: two voxels a doll pixel (12 wide, 32 tall, about 2,100 voxels of which 1,200 show),
 in ten rigid parts: head, torso, upper arms, forearms, thighs, shins. Each part is a list of voxels about its joint
@@ -242,7 +284,7 @@ function frame(now: number) {
 
 In the studio, the **Doll** tab shows the doll beside the portrait: turn it, walk, crawl, blink, fire, and **Shoot it** to click pixels off. Under it, a strip of crowd dolls walks past.
 
-## What it costs
+### What it costs
 
 Measured in Chromium as a phone (844x390 at 3 pixels a pixel, the processor slowed 4 times): a still portrait takes about 4 to 8 ms to make, a living face 10 to 15 ms (it is 13 small canvases), and a face on screen well under 1 ms a frame at rest. Showing is cheap; making is the part to plan for.
 
@@ -262,7 +304,7 @@ Measured in Chromium as a phone (844x390 at 3 pixels a pixel, the processor slow
 - **Many dolls.** `new Doll.DollSprites()` keeps a small picture of each doll in each pose: `sprites.draw(ctx, body, look, pose, x, y, scale)` in place of `Doll.drawDoll(...)`, `sprites.drawCrowd(...)` in place of `Doll.drawCrowd(...)`. One `drawImage` a doll in place of about a hundred rectangles, the same pixels. It needs `ctx.imageSmoothingEnabled = false` and the look object held between frames.
 - **Reading it.** `avatarStats` counts what was made and repainted (`setAvatarPerf({ stats: true })` also times it); `setAvatarPerf({ cache: false })` turns every shortcut off and draws the slow way, the same pixels, to compare.
 
-## What you can set
+### What you can set
 
 `resolveIdentity(seed, overrides)` takes any of: `job`, `gender`, `skinTone`, `hairStyle`, `hairColor`, `facialHair`, `eyeColor`, `eyeShape` (round, large, narrow, almond, small), `age` (adult, older), `skinMark` (none, freckles, mole, beauty_mark), `headwear`, `clothing`, `clothingColor`, `accessories`, `factionArchetype`, `faceShape`, `noseType`, `faceWidthJitter` (-0.05 to 0.05) and `faceHeightJitter` (-0.03 to 0.03) for the head's small stretch, and `hasScar`. Anything you leave out comes from the seed. Setting one field never changes another.
 
@@ -275,7 +317,7 @@ Helpers for building an editor: `eyewearOf` / `extraOf` / `withAccessories(rolle
 
 Bodies: `generateFrames(look)` gives every pose (`walk` is the four key frames); `generateStride(look)` gives the smooth eight frame walk; `generateOrthoFrames(look)` the front, side, back and top views.
 
-## Make it your own
+### Make it your own
 
 Every "what can a face be" choice sits in one object, `SPACE_CONFIG` in [`src/config/space.ts`](src/config/space.ts): gender and colour weights, hair and facial-hair pools, noses, eye shapes, ages, skin marks, head coverings, hats, accessories, roll chances, jobs (garments, colours, backdrops and the job's own hat, beard and accessory pools), civilian sets, factions (colours and creed mark), scenes (name to painter function, and a display name where it wants one), colour names, extra palettes, name pools and editor option lists.
 
@@ -302,7 +344,7 @@ Rules a config follows:
 
 What is space flavour in the default: the jobs (pirate, bounty hunter, patrol guard, escort, trader, miner, salvager, smuggler, pilot), the scenes (hangar, nebula, cockpit, cantina, station, engine, planet, bridge, cargo, nightcity, and the nine picked by name: cockpit1, cockpit6, cockpit4, cockpit5, car, dust, frost, hangarbay, freeport), the factions and some colours (cyan, purple and pink hair; red, gold and cybernetic eyes). The face pools themselves are neutral.
 
-## One list with the other kits
+### One list with the other kits
 
 The six factions, the four cockpit ships, the space car and the places a face can be seen in are not this kit's own invention: they come from the MultiPirates universe: one small list, kept in a private repo, that [ship-gen](https://github.com/pradvan/ship-gen), [cockpit-gen](https://github.com/pradvan/cockpit-gen) and this kit all carry a copy of (`src/universe/universe.mjs`, stamped in `src/universe/UNIVERSE-VERSION`). A test holds the tables here to it, so the Pirates wear the same red and the FF-37 is the same frigate in every kit and every game.
 
@@ -324,12 +366,6 @@ sceneFor({ place: 'belt' });       // 'nebula'
 
 The list itself is exported too: `UNIVERSE`, `UNIVERSE_VERSION`, `FACTIONS`, `FACTION_ALIAS`, `COCKPITS`, `SHIP_TYPES`, `SHIP_IDS`, `PLACES`, and the helpers `factionId("merc")`, `factionOf`, `shipOf("FF-37")`, `placesOf`, `decksIn`, `whereIs("hangar")`, `regionOf` and `upper`. `UNIVERSE_SCENES` lists the eight scenes. The list is kept in the MultiPirates universe, a private repo: do not edit the copy here.
 
-## The Avatar Studio
-
-![The Avatar Studio](docs/studio.png)
-
-`npm run dev` opens the studio locally (or use the [hosted one](https://pradvan.github.io/avatar-gen/)). In the middle, a big living face with its name and what it is at a glance, ROLL and DOWNLOAD (PNG at 8x), and under it buttons to make it talk, blink, wink, flinch, follow the pointer, look down, sleep, change expression and say a line you type, plus the body walking. On the right, tabs of pictures (face, hair, clothes, background, more, and the doll), each split into rows; tap a picture to set that part. Every tab and row has its own ROLL, and LOCK keeps a row through every roll. On the left, a face from a name, and every face you met this session: click one to bring it back as it was. Space rolls, the arrow keys move between tabs, and the address holds the face, so a bookmark brings it back.
-
 ## Project layout
 
 ```
@@ -350,9 +386,9 @@ src/
 bundle/       drop-in single files (rebuilt by npm run bundle)
 demo/         the Avatar Studio (index.html at the root)
 examples/     plain.html (the drop-in file, no build) and village.ts (a second config)
-scripts/      bundle, contact sheets for checking art, the README images, the studio browser check
+scripts/      bundle, contact sheets for checking art, the showcase (README pictures, GIFs, videos), the studio browser check
 test/         unit and integration tests, with pixel-hash goldens
-docs/         the README images
+docs/         the README pictures and GIFs
 ```
 
 ## Development
