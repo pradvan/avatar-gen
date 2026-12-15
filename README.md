@@ -419,6 +419,18 @@ The identity rolls, body sprites and dolls are pinned by pixel-hash goldens (`te
 
 Contributions are welcome: new hair styles, hats, garments, backdrops, expressions, configs for other settings, bug fixes, docs. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## If you use it
+
+It is free, for any game or app, free or paid. If avatar-gen ends up in yours, I would love a shout-out and a link back: in your credits, on your game's page or in its README. Any of these is perfect:
+
+```
+Pixel people by avatar-gen (https://github.com/pradvan/avatar-gen), by Philip Radvan, MultiPirates (https://multipirates.com)
+```
+
+The licence does not make you do it (it only asks you to keep the copyright notice), but it helps other game makers find the kit, and it helps me keep working on it.
+
+And please show me what you make. Open an issue with a screenshot, or tag [@aiwithphil](https://x.com/aiwithphil) on X. Seeing these in other people's games is the best part of giving them away.
+
 ## Licence
 
-[MIT](LICENSE), by Philip Radvan.
+[MIT](LICENSE), by Philip Radvan. Use it in anything, free or commercial; keep the copyright notice.
