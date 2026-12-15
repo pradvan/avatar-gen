@@ -5,7 +5,7 @@ import { join } from 'node:path';
 // The README is the kit's front page: a picture it names must be in the repo, and docs/ holds nothing it does not show.
 describe('the README pictures', () => {
   const readme = readFileSync('README.md', 'utf8');
-  const named = [...readme.matchAll(/\]\((docs\/[^)\s]+)\)/g)].map((m) => m[1]!);
+  const named = [...readme.matchAll(/(?:\]\(|src=")(docs\/[^)\s"]+)[)"]/g)].map((m) => m[1]!);
 
   it('every picture the README names is in docs/', () => {
     expect(named.length).toBeGreaterThan(20);
