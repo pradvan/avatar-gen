@@ -8,6 +8,10 @@
 
 **[Try it in your browser](https://multipirates.com/tools/avatar-gen/lab?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme)**: the Avatar Studio, no install. Roll a face, pick every part, make it talk, shoot the doll, download a PNG.
 
+[![Watch the video: a wall of faces comes alive, one person at five sizes, dolls shot apart, a voxel crew at work](docs/video.jpg)](https://youtu.be/Dn_kpaMiCcI)
+
+Every frame of that video is drawn by the kit itself (`node scripts/showcase.mjs video <dir>`).
+
 One of my open-source pixel art kits: [cockpit-gen](https://github.com/pradvan/cockpit-gen) draws the cockpits these faces sit in and [ship-gen](https://github.com/pradvan/ship-gen) the ships. All of them are on [multipirates.com/tools](https://multipirates.com/tools?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme).
 
 ## One number, one person
