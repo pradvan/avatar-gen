@@ -6,13 +6,13 @@
 
 ![A wall of generated faces rolling by seed, then settling and coming alive: one talks, one winks, two take hits](docs/alive.gif)
 
-**[Try it in your browser](https://multipirates.com/tools/avatar-gen/lab?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme)**: the Avatar Studio, no install. Roll a face, pick every part, make it talk, shoot the doll, download a PNG.
+**[Try it in your browser](https://radvangames.com/tools/avatar-gen/lab?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme)**: the Avatar Studio, no install. Roll a face, pick every part, make it talk, shoot the doll, download a PNG.
 
 [![Watch the video: a wall of faces comes alive, one person at five sizes, dolls shot apart, a voxel crew at work](docs/video.jpg)](https://youtu.be/Dn_kpaMiCcI)
 
 Every frame of that video is drawn by the kit itself (`node scripts/showcase.mjs video <dir>`).
 
-One of my open-source pixel art kits: [cockpit-gen](https://github.com/pradvan/cockpit-gen) draws the cockpits these faces sit in and [ship-gen](https://github.com/pradvan/ship-gen) the ships. All of them are on [multipirates.com/tools](https://multipirates.com/tools?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme).
+One of my open-source pixel art kits: [cockpit-gen](https://github.com/pradvan/cockpit-gen) draws the cockpits these faces sit in and [ship-gen](https://github.com/pradvan/ship-gen) the ships. All of them are on [radvangames.com/tools](https://radvangames.com/tools?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme).
 
 ## One number, one person
 
@@ -139,7 +139,7 @@ Every picture above is drawn by the kit from seeds: `npm run images` redraws the
 
 ## Try it
 
-Play with it online in the [Avatar Studio](https://multipirates.com/tools/avatar-gen/lab?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme), or run it yourself:
+Play with it online in the [Avatar Studio](https://radvangames.com/tools/avatar-gen/lab?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme), or run it yourself:
 
 ```sh
 git clone https://github.com/pradvan/avatar-gen.git
@@ -424,7 +424,7 @@ Contributions are welcome: new hair styles, hats, garments, backdrops, expressio
 It is free, for any game or app, free or paid. If avatar-gen ends up in yours, I would love a shout-out and a link back: in your credits, on your game's page or in its README. Any of these is perfect:
 
 ```
-Pixel people by avatar-gen (https://github.com/pradvan/avatar-gen), by Philip Radvan, Rad Van Games (https://multipirates.com)
+Pixel people by avatar-gen (https://github.com/pradvan/avatar-gen), by Philip Radvan, Rad Van Games (https://radvangames.com)
 ```
 
 The licence does not make you do it (it only asks you to keep the copyright notice), but it helps other game makers find the kit, and it helps me keep working on it.
@@ -435,7 +435,7 @@ And please show me what you make. Open an issue with a screenshot, or tag [@aiwi
 
 <img src="docs/philip-radvan.jpg" width="96" height="96" alt="Philip Radvan" align="left">
 
-I'm Philip Radvan. Rad Van Games is my game studio, and [MultiPirates](https://multipirates.com/?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme) is the universe most of my games share. I make avatar-gen for my own games and give it away. More about me, and how to reach me: [multipirates.com/about](https://multipirates.com/about?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme).
+I'm Philip Radvan. [Rad Van Games](https://radvangames.com/?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme) is my game studio, and [MultiPirates](https://multipirates.com/?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme) is the universe most of my games share. I make avatar-gen for my own games and give it away. More about me, and how to reach me: [radvangames.com/about](https://radvangames.com/about?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme).
 
 <br clear="left">
 
