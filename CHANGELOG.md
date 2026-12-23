@@ -3,6 +3,11 @@
 What changed in avatar-gen, newest first. A game takes a copy of `bundle/` (never a dependency): read the entry for
 the version you copy before you swap it in.
 
+## 0.2.1 (2026-12-23)
+
+- The shared list at version 14: The Cantina (a deck of Freeport: `sceneFor` gives the station), three more star
+  systems, a cockpit for every ship type and each side's ship paint. Nothing a seed draws changes.
+
 ## 0.2.0 (2026-12-23)
 
 The 6 x 16 doll walks and holds a gun properly. **A doll facing left or right, and every walking doll, is drawn

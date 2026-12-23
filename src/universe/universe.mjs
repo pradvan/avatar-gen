@@ -1,6 +1,6 @@
 // universe-gen (the MultiPirates universe, a private repo): copy this file into a kit or a game, do not edit it there
 // The one list every kit and game of this universe is held to: its six factions, the cockpits (four ships and a car), the ship
-// types, the rooms a ship is made of, the places there are to go, and the way between them (universes, galaxies, star
+// types (each with a cockpit of her own), the rooms a ship is made of, the places there are to go, and the way between them (universes, galaxies, star
 // systems, the links a ship jumps along and the wormholes between universes). Data only, no drawing: a ship's lines are
 // ship-gen's, a cockpit's art cockpit-gen's, a face's avatar-gen's. Each of them carries a copy of this file and a test
 // that fails when its own tables say something else.
@@ -9,7 +9,7 @@
 // game prints capitals. Ids never change: saves and code key on them.
 
 /** Bumped by one on every change to this file's data. A copy says which it is. */
-export const VERSION = 10;
+export const VERSION = 14;
 
 /**
  * The six factions. colour: the one colour a side is known by everywhere (flags, names, standings). emblem: its sign in
@@ -128,6 +128,74 @@ export const COCKPIT_PAINT = {
   },
 };
 
+/**
+ * What a side paints her ships in, dark to light: plating (her hull from outside; inside, her window frames), trim (her
+ * stripes) and lamp (the light in her ports). police is the livery's. One place for them: the ship outside and a type's
+ * cabin inside are the same colours.
+ */
+export const SHIP_PAINT = {
+  settlers: { plating: ["#0d130f", "#1b281e", "#2f4233", "#4a634d", "#6d8a6c", "#9cb894", "#d8e8cc"], trim: ["#3d2a0c", "#d08a2a", "#ffd07a"], lamp: "#fff2b0" },
+  corp: { plating: ["#0a0e1a", "#161f33", "#24324e", "#394e70", "#587398", "#86a2c0", "#c8dcea"], trim: ["#6a2a14", "#c8541e", "#ffa050"], lamp: "#ffe9a8" },
+  pirates: { plating: ["#140b0e", "#2b1517", "#4a211c", "#6e3324", "#965032", "#c07a4c", "#eab884"], trim: ["#3a3a30", "#8a8a70", "#e8e4c0"], lamp: "#7dffd8" },
+  cult: { plating: ["#08070d", "#13111b", "#201d2c", "#322e42", "#4b465e", "#6f6a84", "#a29eb4"], trim: ["#5a0f1c", "#b01e2c", "#ff5a48"], lamp: "#ff8a6a" },
+  nomads: { plating: ["#12100a", "#272213", "#433a1f", "#655a2e", "#8c7f44", "#b6a868", "#e6da9c"], trim: ["#17404a", "#2e7a84", "#7fd4d0"], lamp: "#ffd98a" },
+  independent: { plating: ["#0b0c0e", "#17191d", "#272b31", "#3b4048", "#555c66", "#7b838e", "#b3bac2"], trim: ["#3a2e08", "#c8a020", "#f4dc6a"], lamp: "#fff2b0" },
+  police: { plating: ["#0a0e16", "#1a2230", "#39465a", "#7e8ea2", "#c2ccd6", "#e6ecf2", "#ffffff"], trim: ["#0c2a8a", "#1e5aff", "#8ab4ff"], lamp: "#fff2b0" },
+};
+
+/**
+ * Every ship type's own cockpit, by type id: one cockpit a type, whoever flies her (another side repaints it: cabinPaint).
+ * after: the working vehicle her windows and her instruments are taken from. trim: her cockpit's fit. ink: the colour of
+ * her instruments. tint: a colour her frames are warmed with and how much of it (0 to 1), so two ships of one maker are
+ * not one colour; null for her maker's plain plating.
+ */
+export const TYPE_COCKPITS = {
+  shuttle: { after: "Minibus", trim: "civilian", ink: "#ffb84a", tint: null },
+  courier: { after: "Bush plane", trim: "utility", ink: "#7fe0a0", tint: null },
+  tug: { after: "Harbour tug", trim: "utility", ink: "#ff9a3c", tint: null },
+  fighter: { after: "Birdcage fighter", trim: "military", ink: "#ff5040", tint: ["#5a1418", 0.3] },
+  cutter: { after: "Police helicopter", trim: "utility", ink: "#6ab8ff", tint: null },
+  interceptor: { after: "Jet fighter", trim: "military", ink: "#8ad0ff", tint: ["#9ab0d0", 0.25] },
+  hauler: { after: "Cab-over truck", trim: "utility", ink: "#ffc040", tint: ["#a8641c", 0.3] },
+  gunship: { after: "Attack helicopter", trim: "military", ink: "#9ad84a", tint: ["#2a2c22", 0.5] },
+  freighter: { after: "Cargo plane", trim: "utility", ink: "#e8c860", tint: ["#b0541c", 0.3] },
+  corvette: { after: "Patrol boat", trim: "military", ink: "#5ad0e0", tint: null },
+  destroyer: { after: "High speed train", trim: "military", ink: "#ff7a40", tint: ["#8a94a0", 0.4] },
+  tanker: { after: "Supertanker", trim: "utility", ink: "#b8e060", tint: ["#4a6a3a", 0.3] },
+  bulker: { after: "Combine harvester", trim: "civilian", ink: "#f0d040", tint: ["#c8a020", 0.3] },
+  frigate: { after: "Airliner", trim: "luxury", ink: "#70d8c8", tint: ["#141c40", 0.35] },
+  cruiser: { after: "Battleship", trim: "military", ink: "#c890ff", tint: null },
+};
+
+/** The fittings of a type's cabin, dark to light, and her dial face: the same in every paint. */
+export const CABIN_STEEL = ["#0d0d0d", "#1e1e1e", "#2f2f2f", "#444444", "#5b5b5b", "#737373", "#9c9596"];
+export const CABIN_FACE = "#0a0c0a";
+
+/** Whose paint a type wears when side flies her (her maker's when none is named): a SHIP_PAINT key. Her livery is worn only on her maker's own. */
+export function paintId(type, side) {
+  const t = SHIP_TYPES[type]; if (!t) return null;
+  const f = factionId(side) || (side === "police" ? "police" : t.maker);
+  if (f === "police") return "police";
+  return t.livery && f === t.maker ? t.livery : f;
+}
+
+/**
+ * A type's cabin paint when side flies her, as COCKPIT_PAINT has a cockpit's: hull (her cabin walls: the darkest tones of
+ * the plating), frame (the plating itself, warmed by her tint), steel, accent (her side's trim) and face. null for no such type.
+ */
+export function cabinPaint(type, side) {
+  const id = paintId(type, side); if (!id) return null;
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, t) => "#" + rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * t).toString(16).padStart(2, "0")).join("");
+  const p = SHIP_PAINT[id], tint = TYPE_COCKPITS[type].tint, walls = SHIP_PAINT[LIVERIES[id] ? LIVERIES[id].base : id].plating;
+  const d = walls.map((c) => (tint ? mix(c, mix(tint[0], "#000000", 0.6), tint[1] * 0.4) : c));
+  return {
+    hull: [mix(d[0], "#000000", 0.45), d[0], mix(d[0], d[1], 0.5), d[1], mix(d[1], d[2], 0.5), d[2], mix(d[2], d[3], 0.6)],
+    frame: tint ? p.plating.map((c) => mix(c, tint[0], tint[1])) : [...p.plating],
+    steel: [...CABIN_STEEL], accent: [...p.trim], face: CABIN_FACE,
+  };
+}
+
 /** The cockpits that are ships (the space car is not), in COCKPITS order. */
 export const SHIP_COCKPITS = Object.keys(COCKPITS).filter((id) => COCKPITS[id].craft === "ship");
 
@@ -166,6 +234,9 @@ export const SYSTEMS = {
   ochre: { name: "Ochre", galaxy: "drift", at: [0.38, 0.42] },
   hesper: { name: "Hesper", galaxy: "drift", at: [-0.32, -0.34] },
   stormlight: { name: "Stormlight", galaxy: "shoals", at: [0.3, -0.24] },
+  lastberth: { name: "Last Berth", galaxy: "front", at: [-0.44, 0.02] },
+  pilotlight: { name: "Pilot Light", galaxy: "crossing", at: [-0.44, 0.34] },
+  gravel: { name: "Gravel", galaxy: "drift", at: [0.28, -0.42] },
   fleetwater: { name: "Fleetwater", galaxy: "coasts", at: [0, 0] },
   homewaters: { name: "Home Waters", galaxy: "deepwater", at: [0, 0] },
 };
@@ -177,6 +248,7 @@ export const SYSTEMS = {
 export const LINKS = [
   ["lantern", "sixnames"], ["lantern", "stormlight"], ["sixnames", "milenine"], ["sixnames", "stormlight"],
   ["sixnames", "ochre"], ["milenine", "hesper"], ["ochre", "hesper"],
+  ["sixnames", "lastberth"], ["lantern", "pilotlight"], ["ochre", "gravel"], ["hesper", "gravel"],
 ];
 
 /** The wormholes, by the universe each leads to. from: the home system it stands in. to: the system it comes out in. */
@@ -198,9 +270,9 @@ export const PLACES = {
   // the regions of space
   deep: { name: "Open Space", kind: "region", in: null, owner: null, about: "Empty space between the lanes." },
   lane: { name: "Shipping Lane", kind: "region", in: null, system: "milenine", owner: null, about: "Traffic, advertising boards and the law." },
-  belt: { name: "Asteroid Belt", kind: "region", in: null, system: "milenine", owner: null, about: "Rock and ore, and the mines cut into it." },
-  yard: { name: "Scrapyard", kind: "region", in: null, system: "milenine", owner: null, about: "Dead ships waiting for the breakers." },
-  depot: { name: "Fuel Depot", kind: "region", in: null, system: "milenine", owner: null, about: "Tank farms adrift: one spark sets off the lot." },
+  belt: { name: "Asteroid Belt", kind: "region", in: null, system: "gravel", owner: null, about: "Rock and ore, and the mines cut into it." },
+  yard: { name: "Scrapyard", kind: "region", in: null, system: "lastberth", owner: null, about: "Dead ships waiting for the breakers." },
+  depot: { name: "Fuel Depot", kind: "region", in: null, system: "pilotlight", owner: null, about: "Tank farms adrift: one spark sets off the lot." },
   field: { name: "Minefield", kind: "region", in: null, system: "milenine", owner: null, about: "Mines left over from an old war." },
   // the station and the planets
   freeport: { name: "Freeport", kind: "station", in: "lane", system: "lantern", owner: "independent", about: "The mercenaries' port on the lane, open to anyone who pays the berth." },
@@ -214,6 +286,7 @@ export const PLACES = {
   arrivals: { name: "Arrivals Hall", kind: "deck", in: "freeport", owner: null, about: "Freeport's passenger hall." },
   admin: { name: "Admin Deck", kind: "deck", in: "freeport", owner: null, about: "Freeport's offices, over the long drop." },
   brig: { name: "The Brig", kind: "deck", in: "freeport", owner: null, about: "Freeport's cells." },
+  cantina: { name: "The Cantina", kind: "deck", in: "freeport", owner: null, about: "Freeport's bar, where all six sides drink." },
   // the decks: out in the regions
   boarding: { name: "Boarding Action", kind: "deck", in: "lane", owner: null, ships: ["cockpit4", "cockpit6"], about: "Two ships alongside in the lane, joined by airlock tubes." },
   shipbreakers: { name: "Shipbreakers", kind: "deck", in: "yard", owner: null, about: "A hulk in the scrapyard, half stripped." },
@@ -234,17 +307,73 @@ export const WORLD_TYPES = ["temperate", "gas_giant", "rocky", "water", "desert"
 export const AIRS = ["none", "rain", "snow", "sand", "toxic_rain", "dust", "embers", "spores"];
 
 /**
+ * How far along the people of a place are, 1 to 3: what their things are made of and what they run on. It is not
+ * how many of them there are (that is SETTLEMENTS): a frontier settlement and a frontier city are both built of what was
+ * to hand, and a high village is small and new.
+ */
+export const TECHS = {
+  1: { id: "frontier", name: "Frontier", about: "Built of what was to hand: brick, timber and sheet, lanterns, wheels on dirt." },
+  2: { id: "settled", name: "Settled", about: "A working town: concrete and steel, street lamps, satellites overhead, ground cars that hover." },
+  3: { id: "high", name: "High", about: "Glass and light: lit towers, flying traffic, signs that never go dark." },
+};
+
+/** Every trade a town can have a house for, in the order they are counted. */
+export const TRADES = ["market", "repair", "cantina", "clonelab", "spaceport", "arena", "bountyboard", "hairsalon", "accessories", "casino"];
+
+/**
+ * How big a place people live in is, smallest first: seven sizes, each with its number (size, 1 to 7), what it
+ * looks like from the ground, and the trades found there (a bigger place has all the trades of a smaller one). A
+ * kit that draws a town draws it to this scale; a game that lets you walk into a shop finds only these shops; a
+ * game where a town grows (Tidewar, Landfall) grows it up these steps, by these names.
+ */
+export const SETTLEMENTS = {
+  settlement: { size: 1, name: "Settlement", about: "A few huts and a landing mark. Open sky all round.", trades: /* @__PURE__ */ TRADES.slice(0, 3) },
+  village: { size: 2, name: "Village", about: "One street of low houses and a mast or two.", trades: /* @__PURE__ */ TRADES.slice(0, 5) },
+  town: { size: 3, name: "Town", about: "A few streets, some of it three floors high.", trades: /* @__PURE__ */ TRADES.slice(0, 7) },
+  city: { size: 4, name: "City", about: "Blocks behind the shops and a cluster of towers.", trades: /* @__PURE__ */ TRADES.slice(0, 10) },
+  metropolis: { size: 5, name: "Metropolis", about: "Towers in every direction, taller than the view from the street.", trades: /* @__PURE__ */ TRADES.slice(0, 10) },
+  megacity: { size: 6, name: "Megacity", about: "Towers on towers, joined by bridges; the sky is a strip between them.", trades: /* @__PURE__ */ TRADES.slice(0, 10) },
+  hive: { size: 7, name: "Hive", about: "One building from horizon to horizon. Nobody alive has seen its ground.", trades: /* @__PURE__ */ TRADES.slice(0, 10) },
+};
+
+/** A settlement by its id or its size (1 to 7): { id, size, name, about, trades }; null when there is none. */
+export function settlementOf(key) {
+  const id = typeof key === "number" ? Object.keys(SETTLEMENTS).find((k) => SETTLEMENTS[k].size === key) : String(key || "").toLowerCase();
+  return id && Object.prototype.hasOwnProperty.call(SETTLEMENTS, id) ? { id, ...SETTLEMENTS[id] } : null;
+}
+
+/**
+ * How much grows and lives wild on a world, least first: five steps, each with its number (level, 0 to 4). It is
+ * apart from who has settled there: a hive can stand on a barren rock, and a teeming world can have nobody on it.
+ */
+export const WILDLIFE = {
+  barren: { level: 0, name: "Barren", about: "Nothing grows and nothing flies. Rock, ice or ash." },
+  sparse: { level: 1, name: "Sparse", about: "A plant here and there, and a bird now and then." },
+  patchy: { level: 2, name: "Patchy", about: "Stands of growth with open ground between, and birds over them." },
+  lush: { level: 3, name: "Lush", about: "Green most of the way across; flocks, and things in the air at dusk." },
+  teeming: { level: 4, name: "Teeming", about: "Overgrown. Something moves wherever you look." },
+};
+
+/** A step of WILDLIFE by its id or its level (0 to 4): { id, level, name, about }; null when there is none. */
+export function wildlifeOf(key) {
+  const id = typeof key === "number" ? Object.keys(WILDLIFE).find((k) => WILDLIFE[k].level === key) : String(key || "").toLowerCase();
+  return id && Object.prototype.hasOwnProperty.call(WILDLIFE, id) ? { id, ...WILDLIFE[id] } : null;
+}
+
+/**
  * What each planet of the atlas is, the same in every kit and game that goes there. type: a WORLD_TYPES word, the
  * ground and the sky. air: an AIRS word, what is in the air there most days. hour: the hour of its day it is known
  * by (0 to 24). set: the id of its tile set, where a game lays the ground out in tiles (a deck's "ground:").
+ * tech: a TECHS number, how far along its people are. settlement: a SETTLEMENTS id, how big the place you land at is.
+ * wildlife: a WILDLIFE id, how much grows and lives wild there.
  * Every planet in PLACES has an entry, and nothing else does.
  */
 export const WORLDS = {
-  dust: { type: "desert", air: "dust", hour: 15, set: "dust" },
-  frost: { type: "ice", air: "snow", hour: 18.6, set: "frost" },
-  tide: { type: "water", air: "rain", hour: 11, set: "tide" },
-  cinder: { type: "volcanic", air: "embers", hour: 19.5, set: "cinder" },
-  verdance: { type: "jungle", air: "spores", hour: 9, set: "verdance" },
+  dust: { type: "desert", air: "dust", hour: 15, set: "dust", tech: 1, settlement: "settlement", wildlife: "sparse" },
+  frost: { type: "ice", air: "snow", hour: 18.6, set: "frost", tech: 2, settlement: "village", wildlife: "barren" },
+  tide: { type: "water", air: "rain", hour: 11, set: "tide", tech: 2, settlement: "town", wildlife: "patchy" },
+  cinder: { type: "volcanic", air: "embers", hour: 19.5, set: "cinder", tech: 2, settlement: "town", wildlife: "barren" },
+  verdance: { type: "jungle", air: "spores", hour: 9, set: "verdance", tech: 2, settlement: "village", wildlife: "teeming" },
 };
 
 /** What a planet is: { id, name, about, system, owner, type, air, hour, set, decks }; null when the atlas has no such planet. */
@@ -356,4 +485,4 @@ export function route(a, b) {
 }
 
 /** Everything in one object, for a caller that wants to walk it. */
-export const UNIVERSE = { VERSION, UNIVERSES, GALAXIES, SYSTEMS, LINKS, WORMHOLES, FACTIONS, FACTION_ALIAS, LIVERIES, ROLES, GLASS, DOORS, FAMILIES, TRIMS, ROOMS, COCKPITS, COCKPIT_PAINT, SHIP_COCKPITS, SHIP_TYPES, SHIP_IDS, PLACE_KINDS, PLACES, WORLD_TYPES, AIRS, WORLDS };
+export const UNIVERSE = { VERSION, UNIVERSES, GALAXIES, SYSTEMS, LINKS, WORMHOLES, FACTIONS, FACTION_ALIAS, LIVERIES, ROLES, GLASS, DOORS, FAMILIES, TRIMS, ROOMS, COCKPITS, COCKPIT_PAINT, SHIP_COCKPITS, SHIP_TYPES, SHIP_IDS, SHIP_PAINT, TYPE_COCKPITS, CABIN_STEEL, CABIN_FACE, PLACE_KINDS, PLACES, WORLD_TYPES, AIRS, TECHS, TRADES, SETTLEMENTS, WILDLIFE, WORLDS };

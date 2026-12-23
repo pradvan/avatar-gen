@@ -167,7 +167,7 @@ describe('sceneFor', () => {
     const want: Record<U.PlaceId, string> = {
       deep: 'nebula', lane: 'nebula', belt: 'nebula', yard: 'nebula', depot: 'nebula', field: 'nebula',
       freeport: 'freeport', dust: 'dust', frost: 'frost', tide: 'planet', cinder: 'planet', verdance: 'planet',
-      hangar: 'hangarbay', arrivals: 'freeport', admin: 'freeport', brig: 'freeport',
+      hangar: 'hangarbay', arrivals: 'freeport', admin: 'freeport', brig: 'freeport', cantina: 'freeport',
       boarding: 'nebula', shipbreakers: 'nebula', tankfarm: 'nebula', rockmine: 'nebula',
       dustworks: 'dust', icestation: 'frost', breakwater: 'planet', foundry: 'planet', greenwater: 'planet',
     };

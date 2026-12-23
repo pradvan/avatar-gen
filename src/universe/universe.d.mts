@@ -17,7 +17,7 @@ export type ShipTypeId = "shuttle" | "courier" | "tug" | "fighter" | "cutter" | 
 export type ShipId = ShipTypeId | ShipCockpitId;
 export type PlaceKind = "region" | "station" | "planet" | "deck";
 export type RegionId = "deep" | "lane" | "belt" | "yard" | "depot" | "field";
-export type PlaceId = RegionId | "freeport" | "dust" | "frost" | "tide" | "cinder" | "verdance" | "hangar" | "arrivals" | "admin" | "brig" | "boarding" | "shipbreakers" | "tankfarm" | "rockmine" | "dustworks" | "icestation" | "breakwater" | "foundry" | "greenwater";
+export type PlaceId = RegionId | "freeport" | "dust" | "frost" | "tide" | "cinder" | "verdance" | "hangar" | "arrivals" | "admin" | "brig" | "cantina" | "boarding" | "shipbreakers" | "tankfarm" | "rockmine" | "dustworks" | "icestation" | "breakwater" | "foundry" | "greenwater";
 
 export interface Faction { name: string; short: string; colour: string; emblem: string; mark: CreedMark; motto: string; home: string; family: Family; glass: GlassId; door: DoorKind }
 export interface Livery { name: string; short: string; colour: string; base: FactionId }
@@ -49,12 +49,38 @@ export const SHIP_TYPES: Record<ShipTypeId, ShipType>;
 /** The cockpits that are ships (the space car is not). */
 export const SHIP_COCKPITS: ShipCockpitId[];
 export const SHIP_IDS: ShipId[];
+export type PaintId = FactionId | "police";
+export interface ShipPaint { plating: string[]; trim: string[]; lamp: string }
+/** What a side paints her ships in (police: the livery's). */
+export const SHIP_PAINT: Record<PaintId, ShipPaint>;
+export interface TypeCockpit { after: string; trim: Trim; ink: string; tint: [string, number] | null }
+/** Every ship type's own cockpit: one a type, whoever flies her. */
+export const TYPE_COCKPITS: Record<ShipTypeId, TypeCockpit>;
+export const CABIN_STEEL: string[];
+export const CABIN_FACE: string;
+/** Whose paint a type wears when side flies her (her maker's, or her livery, when none is named). */
+export function paintId(type: string, side?: string | null): PaintId | null;
+/** A type's cabin paint when side flies her, as COCKPIT_PAINT has a cockpit's. */
+export function cabinPaint(type: string, side?: string | null): CockpitPaint | null;
 export const PLACE_KINDS: PlaceKind[];
 export const PLACES: Record<PlaceId, Place>;
 export type WorldType = "temperate" | "gas_giant" | "rocky" | "water" | "desert" | "ice" | "jungle" | "toxic" | "volcanic" | "swamp" | "tundra" | "savanna" | "ash";
 export type Air = "none" | "rain" | "snow" | "sand" | "toxic_rain" | "dust" | "embers" | "spores";
 export type PlanetId = "dust" | "frost" | "tide" | "cinder" | "verdance";
-export interface World { type: WorldType; air: Air; hour: number; set: string }
+export type TechLevel = 1 | 2 | 3;
+export interface Tech { id: "frontier" | "settled" | "high"; name: string; about: string }
+export const TECHS: Record<TechLevel, Tech>;
+export type Trade = "market" | "repair" | "cantina" | "clonelab" | "spaceport" | "arena" | "bountyboard" | "hairsalon" | "accessories" | "casino";
+export const TRADES: Trade[];
+export type SettlementId = "settlement" | "village" | "town" | "city" | "metropolis" | "megacity" | "hive";
+export interface Settlement { size: 1 | 2 | 3 | 4 | 5 | 6 | 7; name: string; about: string; trades: Trade[] }
+export const SETTLEMENTS: Record<SettlementId, Settlement>;
+export function settlementOf(key: string | number): ({ id: SettlementId } & Settlement) | null;
+export type WildlifeId = "barren" | "sparse" | "patchy" | "lush" | "teeming";
+export interface Wildlife { level: 0 | 1 | 2 | 3 | 4; name: string; about: string }
+export const WILDLIFE: Record<WildlifeId, Wildlife>;
+export function wildlifeOf(key: string | number): ({ id: WildlifeId } & Wildlife) | null;
+export interface World { type: WorldType; air: Air; hour: number; set: string; tech: TechLevel; settlement: SettlementId; wildlife: WildlifeId }
 export const WORLD_TYPES: WorldType[];
 export const AIRS: Air[];
 export const WORLDS: Record<PlanetId, World>;
@@ -74,7 +100,7 @@ export function regionOf(place: PlaceId): RegionId | null;
 
 export type UniverseId = "home" | "tidewar" | "crush";
 export type GalaxyId = "front" | "crossing" | "homestead" | "drift" | "shoals" | "coasts" | "deepwater";
-export type SystemId = "sixnames" | "lantern" | "milenine" | "ochre" | "hesper" | "stormlight" | "fleetwater" | "homewaters";
+export type SystemId = "sixnames" | "lantern" | "milenine" | "ochre" | "hesper" | "stormlight" | "lastberth" | "pilotlight" | "gravel" | "fleetwater" | "homewaters";
 export interface Galaxy { name: string; universe: UniverseId; zone: "safe" | "contested" | "lawless"; at: [number, number] }
 export interface StarSystem { name: string; galaxy: GalaxyId; at: [number, number] }
 export interface Leg { from?: SystemId; to: SystemId; kind: "jump" | "wormhole"; via?: UniverseId }
@@ -97,5 +123,5 @@ export function route(a: string, b: string): Leg[] | null;
 export const UNIVERSE: {
   VERSION: number; UNIVERSES: Record<UniverseId, { name: string; about: string }>; GALAXIES: Record<GalaxyId, Galaxy>; SYSTEMS: Record<SystemId, StarSystem>; LINKS: [SystemId, SystemId][]; WORMHOLES: Record<string, { from: SystemId; to: SystemId }>; FACTIONS: Record<FactionId, Faction>; FACTION_ALIAS: Record<string, FactionId>; LIVERIES: Record<LiveryId, Livery>; ROLES: Record<RoleId, string>;
   GLASS: GlassId[]; DOORS: DoorKind[]; FAMILIES: Family[]; TRIMS: Trim[]; ROOMS: Record<RoomType, Room>; COCKPITS: Record<CockpitId, Cockpit>; COCKPIT_PAINT: Record<CockpitId, CockpitPaint>; SHIP_COCKPITS: ShipCockpitId[];
-  SHIP_TYPES: Record<ShipTypeId, ShipType>; SHIP_IDS: ShipId[]; PLACE_KINDS: PlaceKind[]; PLACES: Record<PlaceId, Place>; WORLD_TYPES: WorldType[]; AIRS: Air[]; WORLDS: Record<PlanetId, World>;
+  SHIP_TYPES: Record<ShipTypeId, ShipType>; SHIP_IDS: ShipId[]; SHIP_PAINT: Record<PaintId, ShipPaint>; TYPE_COCKPITS: Record<ShipTypeId, TypeCockpit>; CABIN_STEEL: string[]; CABIN_FACE: string; PLACE_KINDS: PlaceKind[]; PLACES: Record<PlaceId, Place>; WORLD_TYPES: WorldType[]; AIRS: Air[]; TECHS: Record<TechLevel, Tech>; TRADES: Trade[]; SETTLEMENTS: Record<SettlementId, Settlement>; WILDLIFE: Record<WildlifeId, Wildlife>; WORLDS: Record<PlanetId, World>;
 };
