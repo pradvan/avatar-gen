@@ -161,3 +161,33 @@ describe('crowd goldens', () => {
     expect(now).toEqual(CROWD_GOLDEN);
   });
 });
+
+describe('a doll in a scene', () => {
+  const night: [number, number, number] = [92, 108, 160];
+  it('takes the light of the scene: every colour multiplied with it, part by part', () => {
+    expect(Doll.lit('#ffffff', night)).toBe('#5c6ca0');
+    expect(Doll.lit('#804020', '#5c6ca0')).toBe(Doll.lit('#804020', night));
+    expect(Doll.lit('#804020', '#ffffff')).toBe('#804020');
+    expect(Doll.lit('#804020', null)).toBe('#804020');
+    const look = lookOf(77), plain = Doll.dollPixels(null, look), dark = Doll.dollPixels(null, look, undefined, night);
+    expect(dark.length).toBe(plain.length);
+    dark.forEach((p, i) => { expect(p.x).toBe(plain[i]!.x); expect(p.colour).toBe(Doll.lit(plain[i]!.colour, night)); });
+    expect(dark.some((p, i) => p.colour !== plain[i]!.colour)).toBe(true);
+    const crowd = Doll.crowdPixels(look), crowdDark = Doll.crowdPixels(look, undefined, { light: night });
+    crowdDark.forEach((p, i) => expect(p.colour).toBe(Doll.lit(crowd[i]!.colour, night)));
+  });
+  it('draws with the lit colours, and with no light as before', () => {
+    const fills: string[] = [];
+    const ctx = { set fillStyle(v: string) { fills.push(v); }, fillRect() {} } as unknown as CanvasRenderingContext2D;
+    const look = lookOf(77);
+    Doll.drawDoll(ctx, null, look, undefined, 0, 0, 1, night);
+    const lit = new Set(Doll.dollPixels(null, look, undefined, night).map((p) => p.colour));
+    expect(fills.length).toBeGreaterThan(3);
+    for (const f of fills) expect(lit.has(f)).toBe(true);
+    fills.length = 0;
+    Doll.drawDoll(ctx, null, look);
+    const plain = new Set(Doll.dollPixels(null, look).map((p) => p.colour));
+    for (const f of fills) expect(plain.has(f)).toBe(true);
+  });
+});
+

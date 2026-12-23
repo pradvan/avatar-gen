@@ -13,7 +13,7 @@
  *   L.R   boots
  */
 import type { Part } from './grid';
-import { PANTS, type DollLook, type Facing } from './look';
+import { PANTS, lit, type DollLight, type DollLook, type Facing } from './look';
 import type { Pose } from './pose';
 import { REST } from './pose';
 
@@ -58,6 +58,8 @@ export interface CrowdOptions {
   crawl?: boolean;
   /** 0 to 3, for the crawl. */
   phase?: number;
+  /** The light of the scene it stands in (see lit): every colour is multiplied with it. */
+  light?: DollLight | null;
 }
 
 /**
@@ -66,7 +68,7 @@ export interface CrowdOptions {
  */
 export function crowdPixels(look: DollLook, pose: Pose = REST, options: CrowdOptions = {}): CrowdPixel[] {
   const out: CrowdPixel[] = [];
-  eachPixel(look, pose, options, (x, y, colour, part) => { out.push({ x, y, colour, part }); });
+  eachPixel(look, pose, options, (x, y, colour, part) => { out.push({ x, y, colour: lit(colour, options.light), part }); });
   return out;
 }
 
@@ -109,7 +111,7 @@ export function drawCrowd(ctx: CanvasRenderingContext2D, look: DollLook, pose: P
   const s = Math.max(1, Math.round(scale));
   let last = '';
   eachPixel(look, pose, options, (px, py, colour) => {
-    if (colour !== last) { ctx.fillStyle = colour; last = colour; } // a run of one colour sets it once
+    if (colour !== last) { ctx.fillStyle = lit(colour, options.light); last = colour; } // a run of one colour sets it once
     ctx.fillRect(x + px * s, y + py * s, s, s);
   });
 }

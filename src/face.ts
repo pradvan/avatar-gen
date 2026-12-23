@@ -49,7 +49,7 @@ export { dressBustCreed, dressIconCreed, dressFactionBackdrop, type PlotPx } fro
 // the shared list this kit is held to (factions, cockpit ships, ship types, places), as every kit of the family
 // exports it, and the backdrop for a ship or a place of it
 export {
-  UNIVERSE, VERSION as UNIVERSE_VERSION, FACTIONS, FACTION_ALIAS, COCKPITS, COCKPIT_PAINT, SHIP_COCKPITS, SHIP_TYPES, SHIP_IDS, PLACES,
+  UNIVERSE, VERSION as UNIVERSE_VERSION, FACTIONS, FACTION_ALIAS, COCKPITS, COCKPIT_PAINT, SHIP_COCKPITS, SHIP_TYPES, SHIP_IDS, PLACES, WORLDS, WORLD_TYPES, AIRS, worldOf,
   factionId, factionOf, shipOf, placesOf, decksIn, whereIs, regionOf, upper,
 } from './universe/universe.mjs';
 export type {

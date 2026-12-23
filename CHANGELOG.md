@@ -3,6 +3,17 @@
 What changed in avatar-gen, newest first. A game takes a copy of `bundle/` (never a dependency): read the entry for
 the version you copy before you swap it in.
 
+## 0.1.3 (2026-12-22)
+
+Nothing a seed draws changes.
+
+- A doll takes the light of the scene it stands in: `drawDoll(..., light)`, `dollPixels(..., light)` and the crowd
+  doll's `options.light` multiply every colour with a light, the way the planet kit lights its streets by the hour.
+  `Doll.lit(colour, light)` does one colour.
+- The shared list at version 10: the worlds Cinder and Verdance, three more decks, and `WORLDS` / `worldOf` (what
+  each world is: its type, its air, its hour), exported with `WORLD_TYPES` and `AIRS`. `sceneFor` gives the plain
+  `planet` backdrop for the worlds that have no scene of their own yet (Tide, Cinder, Verdance) and their decks.
+
 ## 0.1.2 (2026-12-14)
 
 - A new backdrop, `car`: the inside of the HC-5 space car, from the driver's seat. A wide windshield in a chrome

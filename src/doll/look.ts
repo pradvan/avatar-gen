@@ -236,3 +236,27 @@ export function paintedCells(look: DollLook, facing: Facing): string[] {
   for (let cell = 0; cell < CELLS; cell++) if (PART_OF[cell]) out.push(cellColour(look, cell, facing));
   return out;
 }
+
+/** A light on a doll: a colour ('#5c6ca0' for a night; '#ffffff' changes nothing) or its three parts, 0 to 255. */
+export type DollLight = string | readonly [number, number, number];
+
+const LIT = new Map<string, Map<string, string>>();
+
+/**
+ * A colour under a light: multiplied with it, part by part, the way a scene lights its ground and its walls. Drawing
+ * takes the same light (drawDoll, dollPixels, drawCrowd, crowdPixels), so a doll standing in a scene is lit by the
+ * scene's hour. Each colour is worked out once for a light.
+ */
+export function lit(colour: string, light: DollLight | null | undefined): string {
+  if (!light || colour.length !== 7 || colour[0] !== '#') return colour;
+  const key = typeof light === 'string' ? light : light.join(',');
+  let seen = LIT.get(key);
+  if (!seen) { if (LIT.size > 32) LIT.clear(); seen = new Map(); LIT.set(key, seen); }
+  let out = seen.get(colour);
+  if (out === undefined) {
+    const l = typeof light === 'string' ? [1, 3, 5].map((i) => parseInt(light.slice(i, i + 2), 16)) : light;
+    out = '#' + [1, 3, 5].map((i, c) => Math.max(0, Math.min(255, Math.round((parseInt(colour.slice(i, i + 2), 16) * l[c]!) / 255))).toString(16).padStart(2, '0')).join('');
+    seen.set(colour, out);
+  }
+  return out;
+}

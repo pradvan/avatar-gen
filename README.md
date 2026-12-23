@@ -257,6 +257,20 @@ function frame(now) {
 - **`HeldItem`**: something held, drawn in 16 directions by placing every pixel on a whole pixel (never a turned picture), with a sample `BLASTER`.
 - **`PixelFont`**: a 3x5 font for name tags over dolls.
 
+**A doll in a scene takes the scene's light.** `drawDoll` and `dollPixels` take a last argument, `light`, and the
+crowd doll takes it as `options.light`: a colour (or its three parts, 0 to 255) that every colour of the doll is
+multiplied with, the way a painted scene lights its ground and its walls. `'#ffffff'` changes nothing, `'#5c6ca0'`
+is a night. `Doll.lit(colour, light)` is the same sum for one colour. [planet-gen](https://github.com/pradvan/planet-gen)'s
+street hands its walker painter the hour's light for exactly this:
+
+```ts
+street.setWalkerPainter((ctx, w) => {
+  const id = resolveIdentity(w.seed), look = Doll.dollLook(id);   // keep these by seed in a game
+  const pose = Doll.dollPoseAt(id.seed, w.time, { facing: w.facing > 0 ? 'right' : 'left', moving: w.moving, dirX: w.facing, walked: w.moving ? w.time / 800 : 0 });
+  Doll.drawDoll(ctx, null, look, pose, w.x - 2, w.y - 2, 1, w.light);   // the frame has two pixels of room round the doll
+});
+```
+
 #### The voxel doll
 
 The same look as a body of voxels: two voxels a doll pixel (12 wide, 32 tall, about 2,100 voxels of which 1,200 show),
@@ -368,7 +382,7 @@ sceneFor({ place: 'hangar' });     // 'hangarbay'
 sceneFor({ place: 'belt' });       // 'nebula'
 ```
 
-The list itself is exported too: `UNIVERSE`, `UNIVERSE_VERSION`, `FACTIONS`, `FACTION_ALIAS`, `COCKPITS`, `SHIP_TYPES`, `SHIP_IDS`, `PLACES`, and the helpers `factionId("merc")`, `factionOf`, `shipOf("FF-37")`, `placesOf`, `decksIn`, `whereIs("hangar")`, `regionOf` and `upper`. `UNIVERSE_SCENES` lists the eight scenes. The list is kept in the MultiPirates universe, a private repo: do not edit the copy here.
+The list itself is exported too: `UNIVERSE`, `UNIVERSE_VERSION`, `FACTIONS`, `FACTION_ALIAS`, `COCKPITS`, `SHIP_TYPES`, `SHIP_IDS`, `PLACES`, `WORLDS` (what each world is: its type, its air, its hour), and the helpers `worldOf("frost")`, `factionId("merc")`, `factionOf`, `shipOf("FF-37")`, `placesOf`, `decksIn`, `whereIs("hangar")`, `regionOf` and `upper`. `UNIVERSE_SCENES` lists the eight scenes. The list is kept in the MultiPirates universe, a private repo: do not edit the copy here.
 
 ## Project layout
 

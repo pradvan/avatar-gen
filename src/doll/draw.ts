@@ -4,7 +4,7 @@
  * on the same row of the frame: a body that lost its legs sinks to them.
  */
 import { CELLS, HEIGHT, WIDTH, PART_OF, cellX, cellY, fresh, sink, type Part } from './grid';
-import { cellColour, shownColour, type DollLook } from './look';
+import { cellColour, lit, shownColour, type DollLight, type DollLook } from './look';
 import { MARGIN, REST, type Pose } from './pose';
 
 export const FRAME_WIDTH = WIDTH + MARGIN * 2;
@@ -62,18 +62,21 @@ function eachPixel(cells: Uint8Array | null, look: DollLook, pose: Pose, each: (
 }
 
 /** The pixels of a doll in a pose, in drawing order, on its FRAME_WIDTH x FRAME_HEIGHT frame. */
-export function dollPixels(cells: Uint8Array | null, look: DollLook, pose: Pose = REST): DollPixel[] {
+export function dollPixels(cells: Uint8Array | null, look: DollLook, pose: Pose = REST, light?: DollLight | null): DollPixel[] {
   const out: DollPixel[] = [];
-  eachPixel(cells, look, pose, (x, y, colour, cell, part) => { out.push({ x, y, colour, cell, part }); });
+  eachPixel(cells, look, pose, (x, y, colour, cell, part) => { out.push({ x, y, colour: lit(colour, light), cell, part }); });
   return out;
 }
 
-/** Draw a doll onto a canvas with its frame's top left at x, y, each pixel `scale` canvas pixels. Clears nothing. */
-export function drawDoll(ctx: CanvasRenderingContext2D, cells: Uint8Array | null, look: DollLook, pose: Pose = REST, x = 0, y = 0, scale = 1): void {
+/**
+ * Draw a doll onto a canvas with its frame's top left at x, y, each pixel `scale` canvas pixels. Clears nothing.
+ * `light` is the light of the scene it stands in (see lit): every colour is multiplied with it.
+ */
+export function drawDoll(ctx: CanvasRenderingContext2D, cells: Uint8Array | null, look: DollLook, pose: Pose = REST, x = 0, y = 0, scale = 1, light?: DollLight | null): void {
   const s = Math.max(1, Math.round(scale));
   let last = '';
   eachPixel(cells, look, pose, (px, py, colour) => {
-    if (colour !== last) { ctx.fillStyle = colour; last = colour; } // a run of one colour sets it once
+    if (colour !== last) { ctx.fillStyle = lit(colour, light); last = colour; } // a run of one colour sets it once
     ctx.fillRect(x + px * s, y + py * s, s, s);
   });
 }

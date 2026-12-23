@@ -17,7 +17,7 @@ export type ShipTypeId = "shuttle" | "courier" | "tug" | "fighter" | "cutter" | 
 export type ShipId = ShipTypeId | ShipCockpitId;
 export type PlaceKind = "region" | "station" | "planet" | "deck";
 export type RegionId = "deep" | "lane" | "belt" | "yard" | "depot" | "field";
-export type PlaceId = RegionId | "freeport" | "dust" | "frost" | "hangar" | "arrivals" | "admin" | "brig" | "boarding" | "shipbreakers" | "tankfarm" | "rockmine" | "dustworks" | "icestation";
+export type PlaceId = RegionId | "freeport" | "dust" | "frost" | "tide" | "cinder" | "verdance" | "hangar" | "arrivals" | "admin" | "brig" | "boarding" | "shipbreakers" | "tankfarm" | "rockmine" | "dustworks" | "icestation" | "breakwater" | "foundry" | "greenwater";
 
 export interface Faction { name: string; short: string; colour: string; emblem: string; mark: CreedMark; motto: string; home: string; family: Family; glass: GlassId; door: DoorKind }
 export interface Livery { name: string; short: string; colour: string; base: FactionId }
@@ -26,7 +26,7 @@ export interface Room { name: string; label: string; crewed: boolean }
 export interface CockpitPaint { hull: string[]; frame: string[]; steel: string[]; accent: string[]; face: string }
 export interface Cockpit { craft: Craft; name: string; type: string; trim: Trim; hull: HullId; len: number; family: Family; glass: GlassId; door: DoorKind; ink: string; role: RoleId; maker: FactionId; field: FactionId[] }
 export interface ShipType { name: string; len: number; role: RoleId; maker: FactionId; field: FactionId[]; livery?: LiveryId }
-export interface Place { name: string; kind: PlaceKind; in: PlaceId | null; owner: FactionId | null; about: string; ships?: ShipId[] }
+export interface Place { name: string; kind: PlaceKind; in: PlaceId | null; system?: string; owner: FactionId | null; about: string; ships?: ShipId[] }
 
 /** Bumped by one on every change to the data. */
 export const VERSION: number;
@@ -51,6 +51,14 @@ export const SHIP_COCKPITS: ShipCockpitId[];
 export const SHIP_IDS: ShipId[];
 export const PLACE_KINDS: PlaceKind[];
 export const PLACES: Record<PlaceId, Place>;
+export type WorldType = "temperate" | "gas_giant" | "rocky" | "water" | "desert" | "ice" | "jungle" | "toxic" | "volcanic" | "swamp" | "tundra" | "savanna" | "ash";
+export type Air = "none" | "rain" | "snow" | "sand" | "toxic_rain" | "dust" | "embers" | "spores";
+export type PlanetId = "dust" | "frost" | "tide" | "cinder" | "verdance";
+export interface World { type: WorldType; air: Air; hour: number; set: string }
+export const WORLD_TYPES: WorldType[];
+export const AIRS: Air[];
+export const WORLDS: Record<PlanetId, World>;
+export function worldOf(key: string): ({ id: PlanetId; name: string; about: string; system: string | null; owner: FactionId | null; decks: PlaceId[] } & World) | null;
 
 export function upper(name: string): string;
 /** Any id or alias ("merc") to the faction id; null when there is none. */
@@ -64,8 +72,30 @@ export function decksIn(place: PlaceId): PlaceId[];
 export function whereIs(place: PlaceId): PlaceId[];
 export function regionOf(place: PlaceId): RegionId | null;
 
+export type UniverseId = "home" | "tidewar" | "crush";
+export type GalaxyId = "front" | "crossing" | "homestead" | "drift" | "shoals" | "coasts" | "deepwater";
+export type SystemId = "sixnames" | "lantern" | "milenine" | "ochre" | "hesper" | "stormlight" | "fleetwater" | "homewaters";
+export interface Galaxy { name: string; universe: UniverseId; zone: "safe" | "contested" | "lawless"; at: [number, number] }
+export interface StarSystem { name: string; galaxy: GalaxyId; at: [number, number] }
+export interface Leg { from?: SystemId; to: SystemId; kind: "jump" | "wormhole"; via?: UniverseId }
+export const UNIVERSES: Record<UniverseId, { name: string; about: string }>;
+export const GALAXIES: Record<GalaxyId, Galaxy>;
+export const SYSTEMS: Record<SystemId, StarSystem>;
+/** Pairs of systems a ship jumps between, either way. */
+export const LINKS: [SystemId, SystemId][];
+/** By the universe each leads to. */
+export const WORMHOLES: Record<string, { from: SystemId; to: SystemId }>;
+/** The system a place is in (its own or that of what it stands in); null in open space. */
+export function systemOf(place: string): SystemId | null;
+export function universeOf(key: string): UniverseId | null;
+export function systemsIn(galaxy: GalaxyId): SystemId[];
+export function placesIn(system: SystemId): PlaceId[];
+export function legsFrom(system: SystemId): Leg[];
+/** The fewest legs from a to b (system or place ids); [] when the same system, null when there is no way. */
+export function route(a: string, b: string): Leg[] | null;
+
 export const UNIVERSE: {
-  VERSION: number; FACTIONS: Record<FactionId, Faction>; FACTION_ALIAS: Record<string, FactionId>; LIVERIES: Record<LiveryId, Livery>; ROLES: Record<RoleId, string>;
+  VERSION: number; UNIVERSES: Record<UniverseId, { name: string; about: string }>; GALAXIES: Record<GalaxyId, Galaxy>; SYSTEMS: Record<SystemId, StarSystem>; LINKS: [SystemId, SystemId][]; WORMHOLES: Record<string, { from: SystemId; to: SystemId }>; FACTIONS: Record<FactionId, Faction>; FACTION_ALIAS: Record<string, FactionId>; LIVERIES: Record<LiveryId, Livery>; ROLES: Record<RoleId, string>;
   GLASS: GlassId[]; DOORS: DoorKind[]; FAMILIES: Family[]; TRIMS: Trim[]; ROOMS: Record<RoomType, Room>; COCKPITS: Record<CockpitId, Cockpit>; COCKPIT_PAINT: Record<CockpitId, CockpitPaint>; SHIP_COCKPITS: ShipCockpitId[];
-  SHIP_TYPES: Record<ShipTypeId, ShipType>; SHIP_IDS: ShipId[]; PLACE_KINDS: PlaceKind[]; PLACES: Record<PlaceId, Place>;
+  SHIP_TYPES: Record<ShipTypeId, ShipType>; SHIP_IDS: ShipId[]; PLACE_KINDS: PlaceKind[]; PLACES: Record<PlaceId, Place>; WORLD_TYPES: WorldType[]; AIRS: Air[]; WORLDS: Record<PlanetId, World>;
 };

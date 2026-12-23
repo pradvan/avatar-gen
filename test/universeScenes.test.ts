@@ -166,10 +166,10 @@ describe('sceneFor', () => {
   it('a place gives its own scene; a deck the scene of what it stands in; space is the nebula', () => {
     const want: Record<U.PlaceId, string> = {
       deep: 'nebula', lane: 'nebula', belt: 'nebula', yard: 'nebula', depot: 'nebula', field: 'nebula',
-      freeport: 'freeport', dust: 'dust', frost: 'frost',
+      freeport: 'freeport', dust: 'dust', frost: 'frost', tide: 'planet', cinder: 'planet', verdance: 'planet',
       hangar: 'hangarbay', arrivals: 'freeport', admin: 'freeport', brig: 'freeport',
       boarding: 'nebula', shipbreakers: 'nebula', tankfarm: 'nebula', rockmine: 'nebula',
-      dustworks: 'dust', icestation: 'frost',
+      dustworks: 'dust', icestation: 'frost', breakwater: 'planet', foundry: 'planet', greenwater: 'planet',
     };
     expect(Object.keys(want)).toEqual(Object.keys(U.PLACES));
     for (const id of Object.keys(U.PLACES) as U.PlaceId[]) {

@@ -2511,7 +2511,7 @@ function paintNightcity(buf, seed) {
 }
 // src/universe/universe.mjs
 /** Bumped by one on every change to this file's data. A copy says which it is. */
-var VERSION = 6;
+var VERSION = 10;
 /**
 * The six factions. colour: the one colour a side is known by everywhere (flags, names, standings). emblem: its sign in
 * words. mark: the shape it wears on the chest. home: its home station. family, glass, door: how it builds its ships
@@ -3066,6 +3066,139 @@ var COCKPIT_PAINT = {
 var SHIP_COCKPITS = Object.keys(COCKPITS).filter((id) => COCKPITS[id].craft === "ship");
 /** Every ship there is: the types, then the cockpit ships (by cockpit id). The space car is not a ship. */
 var SHIP_IDS = [...Object.keys(SHIP_TYPES), ...SHIP_COCKPITS];
+/**
+* The universes. home is the one the six sides fight over; each other one is reached through a wormhole (WORMHOLES).
+* about: one line on what it is.
+*/
+var UNIVERSES = {
+	home: {
+		name: "Home",
+		about: "Six sides, one lane, and a war whose sectors change hands every week."
+	},
+	tidewar: {
+		name: "Tidewar",
+		about: "A world of coasts and fleets."
+	},
+	crush: {
+		name: "Crush Depth",
+		about: "A sea war, on the water and under it."
+	}
+};
+/**
+* The galaxies, by id. universe: which it is in. zone: what you are in for there (safe, contested, lawless). at: its
+* middle on a map of its universe, [x, y] as parts of the map's width and height, y down.
+*/
+var GALAXIES = {
+	front: {
+		name: "The Front",
+		universe: "home",
+		zone: "contested",
+		at: [.63, .43]
+	},
+	crossing: {
+		name: "The Crossing",
+		universe: "home",
+		zone: "contested",
+		at: [.385, .25]
+	},
+	homestead: {
+		name: "The Homestead",
+		universe: "home",
+		zone: "safe",
+		at: [.87, .24]
+	},
+	drift: {
+		name: "The Drift",
+		universe: "home",
+		zone: "safe",
+		at: [.85, .7]
+	},
+	shoals: {
+		name: "The Red Shoals",
+		universe: "home",
+		zone: "lawless",
+		at: [.14, .24]
+	},
+	coasts: {
+		name: "The Coasts",
+		universe: "tidewar",
+		zone: "contested",
+		at: [.5, .5]
+	},
+	deepwater: {
+		name: "Deep Water",
+		universe: "crush",
+		zone: "contested",
+		at: [.5, .5]
+	}
+};
+/** The star systems, by id. galaxy: which it is in. at: where in its galaxy, [x, y] in a circle of radius 1, y down. */
+var SYSTEMS = {
+	sixnames: {
+		name: "Six Names",
+		galaxy: "front",
+		at: [.27, .1]
+	},
+	lantern: {
+		name: "Lantern",
+		galaxy: "crossing",
+		at: [.22, .2]
+	},
+	milenine: {
+		name: "Mile Nine",
+		galaxy: "homestead",
+		at: [.04, .12]
+	},
+	ochre: {
+		name: "Ochre",
+		galaxy: "drift",
+		at: [.38, .42]
+	},
+	hesper: {
+		name: "Hesper",
+		galaxy: "drift",
+		at: [-.32, -.34]
+	},
+	stormlight: {
+		name: "Stormlight",
+		galaxy: "shoals",
+		at: [.3, -.24]
+	},
+	fleetwater: {
+		name: "Fleetwater",
+		galaxy: "coasts",
+		at: [0, 0]
+	},
+	homewaters: {
+		name: "Home Waters",
+		galaxy: "deepwater",
+		at: [0, 0]
+	}
+};
+/**
+* The links a ship jumps along, each a pair of systems, either way. The rule they were drawn by: systems of one galaxy
+* link to each other, and each galaxy links to its two nearest (a galaxy of several systems by the one that fits).
+*/
+var LINKS$1 = [
+	["lantern", "sixnames"],
+	["lantern", "stormlight"],
+	["sixnames", "milenine"],
+	["sixnames", "stormlight"],
+	["sixnames", "ochre"],
+	["milenine", "hesper"],
+	["ochre", "hesper"]
+];
+/** The wormholes, by the universe each leads to. from: the home system it stands in. to: the system it comes out in. */
+var WORMHOLES = {
+	tidewar: {
+		from: "stormlight",
+		to: "fleetwater"
+	},
+	crush: {
+		from: "sixnames",
+		to: "homewaters"
+	}
+};
 /** The kinds of place. A region, a station and a planet are flown to; a deck is walked. */
 var PLACE_KINDS = [
 	"region",
@@ -3075,7 +3208,8 @@ var PLACE_KINDS = [
 ];
 /**
 * The atlas: every place, by id. kind: a PLACE_KINDS word. in: the place it stands in (a deck on its station, a
-* station in its region), or null. owner: the faction whose it is, or null. ships: the ships a deck is set aboard.
+* station in its region), or null. system: the star system it is in, where it is in one (what stands in it is there
+* too: systemOf). owner: the faction whose it is, or null. ships: the ships a deck is set aboard.
 * about: one line on what it is.
 */
 var PLACES = {
@@ -3090,6 +3224,7 @@ var PLACES = {
 		name: "Shipping Lane",
 		kind: "region",
 		in: null,
+		system: "milenine",
 		owner: null,
 		about: "Traffic, advertising boards and the law."
 	},
@@ -3097,6 +3232,7 @@ var PLACES = {
 		name: "Asteroid Belt",
 		kind: "region",
 		in: null,
+		system: "milenine",
 		owner: null,
 		about: "Rock and ore, and the mines cut into it."
 	},
@@ -3104,6 +3240,7 @@ var PLACES = {
 		name: "Scrapyard",
 		kind: "region",
 		in: null,
+		system: "milenine",
 		owner: null,
 		about: "Dead ships waiting for the breakers."
 	},
@@ -3111,6 +3248,7 @@ var PLACES = {
 		name: "Fuel Depot",
 		kind: "region",
 		in: null,
+		system: "milenine",
 		owner: null,
 		about: "Tank farms adrift: one spark sets off the lot."
 	},
@@ -3118,6 +3256,7 @@ var PLACES = {
 		name: "Minefield",
 		kind: "region",
 		in: null,
+		system: "milenine",
 		owner: null,
 		about: "Mines left over from an old war."
 	},
@@ -3125,6 +3264,7 @@ var PLACES = {
 		name: "Freeport",
 		kind: "station",
 		in: "lane",
+		system: "lantern",
 		owner: "independent",
 		about: "The mercenaries' port on the lane, open to anyone who pays the berth."
 	},
@@ -3132,6 +3272,7 @@ var PLACES = {
 		name: "Dust",
 		kind: "planet",
 		in: null,
+		system: "ochre",
 		owner: null,
 		about: "A desert world of ore camps under a hard sun."
 	},
@@ -3139,8 +3280,33 @@ var PLACES = {
 		name: "Frost",
 		kind: "planet",
 		in: null,
+		system: "milenine",
 		owner: null,
 		about: "An ice world: stations in the polar dusk."
+	},
+	tide: {
+		name: "Tide",
+		kind: "planet",
+		in: null,
+		system: "stormlight",
+		owner: null,
+		about: "A storm-wrapped sea world of islands: six fleets in orbit, the war fought below (Landfall)."
+	},
+	cinder: {
+		name: "Cinder",
+		kind: "planet",
+		in: null,
+		system: "hesper",
+		owner: null,
+		about: "A lava world close to its star: foundries on black rock, beside rivers of fire."
+	},
+	verdance: {
+		name: "Verdance",
+		kind: "planet",
+		in: null,
+		system: "hesper",
+		owner: null,
+		about: "A garden world of farms and fens, and the water the Reach drinks."
 	},
 	hangar: {
 		name: "Hangar Bay",
@@ -3212,8 +3378,109 @@ var PLACES = {
 		in: "frost",
 		owner: null,
 		about: "A station on Frost."
+	},
+	breakwater: {
+		name: "Breakwater",
+		kind: "deck",
+		in: "tide",
+		owner: null,
+		about: "A landing camp on an island of Tide, behind its sea wall."
+	},
+	foundry: {
+		name: "Foundry",
+		kind: "deck",
+		in: "cinder",
+		owner: null,
+		about: "A foundry on Cinder, cast beside a river of fire."
+	},
+	greenwater: {
+		name: "Greenwater",
+		kind: "deck",
+		in: "verdance",
+		owner: null,
+		about: "A water works in the fens of Verdance."
 	}
 };
+/** The kinds of world there are, as the planet kit draws them from the ground and from space. */
+var WORLD_TYPES = [
+	"temperate",
+	"gas_giant",
+	"rocky",
+	"water",
+	"desert",
+	"ice",
+	"jungle",
+	"toxic",
+	"volcanic",
+	"swamp",
+	"tundra",
+	"savanna",
+	"ash"
+];
+/** What can be in a world's air: what falls, blows, or drifts. */
+var AIRS = [
+	"none",
+	"rain",
+	"snow",
+	"sand",
+	"toxic_rain",
+	"dust",
+	"embers",
+	"spores"
+];
+/**
+* What each planet of the atlas is, the same in every kit and game that goes there. type: a WORLD_TYPES word, the
+* ground and the sky. air: an AIRS word, what is in the air there most days. hour: the hour of its day it is known
+* by (0 to 24). set: the id of its tile set, where a game lays the ground out in tiles (a deck's "ground:").
+* Every planet in PLACES has an entry, and nothing else does.
+*/
+var WORLDS = {
+	dust: {
+		type: "desert",
+		air: "dust",
+		hour: 15,
+		set: "dust"
+	},
+	frost: {
+		type: "ice",
+		air: "snow",
+		hour: 18.6,
+		set: "frost"
+	},
+	tide: {
+		type: "water",
+		air: "rain",
+		hour: 11,
+		set: "tide"
+	},
+	cinder: {
+		type: "volcanic",
+		air: "embers",
+		hour: 19.5,
+		set: "cinder"
+	},
+	verdance: {
+		type: "jungle",
+		air: "spores",
+		hour: 9,
+		set: "verdance"
+	}
+};
+/** What a planet is: { id, name, about, system, owner, type, air, hour, set, decks }; null when the atlas has no such planet. */
+function worldOf(key) {
+	const id = String(key || "").toLowerCase();
+	if (!Object.prototype.hasOwnProperty.call(WORLDS, id)) return null;
+	const p = PLACES[id];
+	return {
+		id,
+		name: p.name,
+		about: p.about,
+		system: p.system || null,
+		owner: p.owner,
+		...WORLDS[id],
+		decks: Object.keys(PLACES).filter((d) => PLACES[d].kind === "deck" && PLACES[d].in === id)
+	};
+}
 /** A name in capitals, as a game with a capitals-only font prints it. */
 var upper = (name) => String(name).toUpperCase();
 /** The faction id for any id or alias ("merc" gives "independent"); null when there is no such faction. */
@@ -3267,7 +3534,12 @@ function regionOf(place) {
 }
 /** Everything in one object, for a caller that wants to walk it. */
 var UNIVERSE = {
-	VERSION: 6,
+	VERSION: 10,
+	UNIVERSES,
+	GALAXIES,
+	SYSTEMS,
+	LINKS: LINKS$1,
+	WORMHOLES,
 	FACTIONS,
 	FACTION_ALIAS,
 	LIVERIES,
@@ -3283,7 +3555,10 @@ var UNIVERSE = {
 	SHIP_TYPES,
 	SHIP_IDS,
 	PLACE_KINDS,
-	PLACES
+	PLACES,
+	WORLD_TYPES,
+	AIRS,
+	WORLDS
 };
 // src/portrait/layers/scenesUniverse.ts
 var S$2 = 64;
@@ -6265,6 +6540,8 @@ var PLACE_SCENES = {
 	hangar: ["hangarbay", "hangar"],
 	freeport: ["freeport", "station"]
 };
+/** A world with no scene of its own yet (Tide, Cinder, Verdance): a planet in the window. */
+var PLANET_SCENES = ["planet"];
 /** Open space, whichever region of it. */
 var REGION_SCENES = ["nebula"];
 /** A cockpit the list has no scene of its own for (another ship). */
@@ -6283,7 +6560,7 @@ var own = (rec, key) => Object.prototype.hasOwnProperty.call(rec, key);
 * The scene name for a cockpit ship or a place of the shared list, to pass as backgroundType.
 *
 * cockpit: one of the four cockpit ships or the space car gives her own cockpit; any other ship gives the plain cockpit.
-* place: a planet, the station or the hangar gives its own scene; a deck gives the scene of what it stands in
+* place: Dust, Frost, the station or the hangar gives its own scene, another world the plain planet; a deck gives the scene of what it stands in
 * (dustworks is dust, arrivals is freeport); a region of space, or a deck out in one, gives nebula.
 * With both, the cockpit wins: the sitter is aboard.
 *
@@ -6300,7 +6577,7 @@ function sceneFor(ask = {}) {
 		if (ship && can(ANY_COCKPIT)) return ANY_COCKPIT;
 	}
 	if (ask.place && own(PLACES, ask.place)) for (const id of whereIs(ask.place)) {
-		const scene = (PLACE_SCENES[id] ?? (PLACES[id].kind === "region" ? REGION_SCENES : [])).find(can);
+		const scene = (PLACE_SCENES[id] ?? (PLACES[id].kind === "region" ? REGION_SCENES : PLACES[id].kind === "planet" ? PLANET_SCENES : [])).find(can);
 		if (scene) return scene;
 	}
 }
@@ -16132,6 +16409,37 @@ function paintedCells(look, facing) {
 	for (let cell = 0; cell < 96; cell++) if (PART_OF[cell]) out.push(cellColour(look, cell, facing));
 	return out;
 }
+var LIT = /* @__PURE__ */ new Map();
+/**
+* A colour under a light: multiplied with it, part by part, the way a scene lights its ground and its walls. Drawing
+* takes the same light (drawDoll, dollPixels, drawCrowd, crowdPixels), so a doll standing in a scene is lit by the
+* scene's hour. Each colour is worked out once for a light.
+*/
+function lit(colour, light) {
+	if (!light || colour.length !== 7 || colour[0] !== "#") return colour;
+	const key = typeof light === "string" ? light : light.join(",");
+	let seen = LIT.get(key);
+	if (!seen) {
+		if (LIT.size > 32) LIT.clear();
+		seen = /* @__PURE__ */ new Map();
+		LIT.set(key, seen);
+	}
+	let out = seen.get(colour);
+	if (out === void 0) {
+		const l = typeof light === "string" ? [
+			1,
+			3,
+			5
+		].map((i) => parseInt(light.slice(i, i + 2), 16)) : light;
+		out = "#" + [
+			1,
+			3,
+			5
+		].map((i, c) => Math.max(0, Math.min(255, Math.round(parseInt(colour.slice(i, i + 2), 16) * l[c] / 255))).toString(16).padStart(2, "0")).join("");
+		seen.set(colour, out);
+	}
+	return out;
+}
 // src/doll/pose.ts
 var REST = Object.freeze({
 	facing: "front",
@@ -16373,26 +16681,29 @@ function eachPixel$1(cells, look, pose, each) {
 	}
 }
 /** The pixels of a doll in a pose, in drawing order, on its FRAME_WIDTH x FRAME_HEIGHT frame. */
-function dollPixels(cells, look, pose = REST) {
+function dollPixels(cells, look, pose = REST, light) {
 	const out = [];
 	eachPixel$1(cells, look, pose, (x, y, colour, cell, part) => {
 		out.push({
 			x,
 			y,
-			colour,
+			colour: lit(colour, light),
 			cell,
 			part
 		});
 	});
 	return out;
 }
-/** Draw a doll onto a canvas with its frame's top left at x, y, each pixel `scale` canvas pixels. Clears nothing. */
-function drawDoll(ctx, cells, look, pose = REST, x = 0, y = 0, scale = 1) {
+/**
+* Draw a doll onto a canvas with its frame's top left at x, y, each pixel `scale` canvas pixels. Clears nothing.
+* `light` is the light of the scene it stands in (see lit): every colour is multiplied with it.
+*/
+function drawDoll(ctx, cells, look, pose = REST, x = 0, y = 0, scale = 1, light) {
 	const s = Math.max(1, Math.round(scale));
 	let last = "";
 	eachPixel$1(cells, look, pose, (px, py, colour) => {
 		if (colour !== last) {
-			ctx.fillStyle = colour;
+			ctx.fillStyle = lit(colour, light);
 			last = colour;
 		}
 		ctx.fillRect(x + px * s, y + py * s, s, s);
@@ -16473,7 +16784,7 @@ function crowdPixels(look, pose = REST, options = {}) {
 		out.push({
 			x,
 			y,
-			colour,
+			colour: lit(colour, options.light),
 			part
 		});
 	});
@@ -16523,7 +16834,7 @@ function drawCrowd(ctx, look, pose = REST, x = 0, y = 0, scale = 1, options = {}
 	let last = "";
 	eachPixel(look, pose, options, (px, py, colour) => {
 		if (colour !== last) {
-			ctx.fillStyle = colour;
+			ctx.fillStyle = lit(colour, options.light);
 			last = colour;
 		}
 		ctx.fillRect(x + px * s, y + py * s, s, s);
@@ -16743,6 +17054,7 @@ var doll_exports = /* @__PURE__ */ __exportAll({
 	fresh: () => fresh,
 	gripOf: () => gripOf,
 	legLength: () => legLength,
+	lit: () => lit,
 	living: () => living,
 	paintedCells: () => paintedCells,
 	partOf: () => partOf,
@@ -18291,4 +18603,4 @@ var voxel_exports = /* @__PURE__ */ __exportAll({
 	voxelPoseAt: () => voxelPoseAt,
 	voxelSprite: () => voxelSprite
 });
-export { ALL_GARMENTS, AnimatedPortraitPlayer, AvatarWalkerGenerator, BLINK_MS, BUILTIN_BACKGROUNDS, CIVILIAN_COLORWAYS, CIVILIAN_GARMENTS, COCKPITS, COCKPIT_PAINT, COLORWAYS, COLORWAY_KEYS, CREED_MARKS, CharacterPortraitGenerator, DEFAULT_ACCESSORY_POOL, DEFAULT_HAT_POOL, DEFAULT_LIGHT_DIRECTION, DRAWABLE_ACCESSORIES, DRAWABLE_AGES, DRAWABLE_EYE_SHAPES, DRAWABLE_GARMENTS, DRAWABLE_GENDERS, DRAWABLE_HEADWEAR, DRAWABLE_NOSES, DRAWABLE_SKIN_MARKS, doll_exports as Doll, hurt_exports as DollWounds, EARRING_CHANCE, EXTRA_SIGNATURES, EYEWEAR, EYE_COLOR_OPTIONS, EYE_COLOR_WEIGHTS, FACE_DAMAGE, FACE_LENGTHS, FACE_SHAPE_KEYS, FACE_WIDTHS, FACTIONS, FACTION_ALIAS, FACTION_ARCHETYPES, FACTION_INK, FLINCH_MS, GARMENT_FAMILY, GENDER_FACIAL_HAIR_POOLS, GENDER_HAIR_POOLS, GLANCE_MS, HAIR_COLOR_OPTIONS, HAIR_COLOR_WEIGHTS, HEADWEAR_CHANCE, held_exports as HeldItem, JOB_APPEARANCE, LAYER_PARALLAX_CONFIG, LIGHTING_PRESETS, LivingFace, LivingFacePool, MOOD_MS, MOUSE_HOLD_MS, MOUTH_SHAPES, NOSE_TYPES, NPC_JOBS, PLACES, PORTRAIT_SIZE, PixelBuffer, font_exports as PixelFont, PortraitPalettesData, PortraitStylesData, PortraitTemplatesData, SCAR_CHANCE, SCENE_BACKGROUNDS, SEA_COLORWAYS, SEA_CONFIG, SEA_PALETTES, SEA_SCENES, SHIP_COCKPITS, SHIP_IDS, SHIP_TYPES, SKIN_OPTIONS, SKIN_TONE_WEIGHTS, SPACE_CONFIG, STRIDE_FRAMES, SeededRNG, TOUCH_HOLD_MS, UNIVERSE, UNIVERSE_SCENES, VERSION as UNIVERSE_VERSION, voxel_exports as VoxelDoll, WarmQueue, applyGearVisual, attributeChoices, avatarStats, blendColors, checkAvatarConfig, colorwayLabel, damageLevelFor, darkenColor, decksIn, defaultBackgroundFor, drawableFaceShapes, drawableFacialHair, drawableHairStyles, dressBustCreed, dressFactionBackdrop, dressIconCreed, dressWalkerCreed, expressionForMood, extendAvatarConfig, extraOf, eyewearOf, faceDamageMarks, factionColorwayKey, factionFromColorway, factionFromSeed, factionId, factionJewel, factionKey, factionLook, factionMark, factionNames, factionNight, factionOf, fill, flipWalkerKeepEarringLeft, generatePortraitCanvas, generatePortraitName, getAccessoryPalette, getAvatarConfig, getClothingPalette, getEyePalette, getFaceTemplate, getFacialHairStyle, getFeaturePlacement, getHairPalette, getHairStyle, getJobPortraitConfig, getSkinPalette, hasFaceMark, hash2, hex, hexToRgb, isFactionArchetype, lengthName, lidOf, lifeAt, lightenColor, loadBundledData, mouthAt, mouthOpenFor, normalizeGarment, paintBlur, paintGradient, placesOf, pointerLook, portraitParamsOf, regionOf, resetAvatarConfig, resetAvatarStats, resolveIdentity, rgbToHex, sceneFor, seedFromName, setAvatarConfig, setAvatarPerf, shipOf, signatureFor, smoothWalkPoses, stars, toStoredIdentity, upper, vignette, walkerAppearanceOf, walkerFrameHasEarring, whereIs, widthName, withAccessories };
+export { AIRS, ALL_GARMENTS, AnimatedPortraitPlayer, AvatarWalkerGenerator, BLINK_MS, BUILTIN_BACKGROUNDS, CIVILIAN_COLORWAYS, CIVILIAN_GARMENTS, COCKPITS, COCKPIT_PAINT, COLORWAYS, COLORWAY_KEYS, CREED_MARKS, CharacterPortraitGenerator, DEFAULT_ACCESSORY_POOL, DEFAULT_HAT_POOL, DEFAULT_LIGHT_DIRECTION, DRAWABLE_ACCESSORIES, DRAWABLE_AGES, DRAWABLE_EYE_SHAPES, DRAWABLE_GARMENTS, DRAWABLE_GENDERS, DRAWABLE_HEADWEAR, DRAWABLE_NOSES, DRAWABLE_SKIN_MARKS, doll_exports as Doll, hurt_exports as DollWounds, EARRING_CHANCE, EXTRA_SIGNATURES, EYEWEAR, EYE_COLOR_OPTIONS, EYE_COLOR_WEIGHTS, FACE_DAMAGE, FACE_LENGTHS, FACE_SHAPE_KEYS, FACE_WIDTHS, FACTIONS, FACTION_ALIAS, FACTION_ARCHETYPES, FACTION_INK, FLINCH_MS, GARMENT_FAMILY, GENDER_FACIAL_HAIR_POOLS, GENDER_HAIR_POOLS, GLANCE_MS, HAIR_COLOR_OPTIONS, HAIR_COLOR_WEIGHTS, HEADWEAR_CHANCE, held_exports as HeldItem, JOB_APPEARANCE, LAYER_PARALLAX_CONFIG, LIGHTING_PRESETS, LivingFace, LivingFacePool, MOOD_MS, MOUSE_HOLD_MS, MOUTH_SHAPES, NOSE_TYPES, NPC_JOBS, PLACES, PORTRAIT_SIZE, PixelBuffer, font_exports as PixelFont, PortraitPalettesData, PortraitStylesData, PortraitTemplatesData, SCAR_CHANCE, SCENE_BACKGROUNDS, SEA_COLORWAYS, SEA_CONFIG, SEA_PALETTES, SEA_SCENES, SHIP_COCKPITS, SHIP_IDS, SHIP_TYPES, SKIN_OPTIONS, SKIN_TONE_WEIGHTS, SPACE_CONFIG, STRIDE_FRAMES, SeededRNG, TOUCH_HOLD_MS, UNIVERSE, UNIVERSE_SCENES, VERSION as UNIVERSE_VERSION, voxel_exports as VoxelDoll, WORLDS, WORLD_TYPES, WarmQueue, applyGearVisual, attributeChoices, avatarStats, blendColors, checkAvatarConfig, colorwayLabel, damageLevelFor, darkenColor, decksIn, defaultBackgroundFor, drawableFaceShapes, drawableFacialHair, drawableHairStyles, dressBustCreed, dressFactionBackdrop, dressIconCreed, dressWalkerCreed, expressionForMood, extendAvatarConfig, extraOf, eyewearOf, faceDamageMarks, factionColorwayKey, factionFromColorway, factionFromSeed, factionId, factionJewel, factionKey, factionLook, factionMark, factionNames, factionNight, factionOf, fill, flipWalkerKeepEarringLeft, generatePortraitCanvas, generatePortraitName, getAccessoryPalette, getAvatarConfig, getClothingPalette, getEyePalette, getFaceTemplate, getFacialHairStyle, getFeaturePlacement, getHairPalette, getHairStyle, getJobPortraitConfig, getSkinPalette, hasFaceMark, hash2, hex, hexToRgb, isFactionArchetype, lengthName, lidOf, lifeAt, lightenColor, loadBundledData, mouthAt, mouthOpenFor, normalizeGarment, paintBlur, paintGradient, placesOf, pointerLook, portraitParamsOf, regionOf, resetAvatarConfig, resetAvatarStats, resolveIdentity, rgbToHex, sceneFor, seedFromName, setAvatarConfig, setAvatarPerf, shipOf, signatureFor, smoothWalkPoses, stars, toStoredIdentity, upper, vignette, walkerAppearanceOf, walkerFrameHasEarring, whereIs, widthName, withAccessories, worldOf };

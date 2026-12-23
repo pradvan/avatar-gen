@@ -30,6 +30,8 @@ const PLACE_SCENES: Record<string, readonly string[]> = {
   hangar: ['hangarbay', 'hangar'],
   freeport: ['freeport', 'station'],
 };
+/** A world with no scene of its own yet (Tide, Cinder, Verdance): a planet in the window. */
+const PLANET_SCENES: readonly string[] = ['planet'];
 /** Open space, whichever region of it. */
 const REGION_SCENES: readonly string[] = ['nebula'];
 /** A cockpit the list has no scene of its own for (another ship). */
@@ -44,7 +46,7 @@ const own = (rec: object, key: string) => Object.prototype.hasOwnProperty.call(r
  * The scene name for a cockpit ship or a place of the shared list, to pass as backgroundType.
  *
  * cockpit: one of the four cockpit ships or the space car gives her own cockpit; any other ship gives the plain cockpit.
- * place: a planet, the station or the hangar gives its own scene; a deck gives the scene of what it stands in
+ * place: Dust, Frost, the station or the hangar gives its own scene, another world the plain planet; a deck gives the scene of what it stands in
  * (dustworks is dust, arrivals is freeport); a region of space, or a deck out in one, gives nebula.
  * With both, the cockpit wins: the sitter is aboard.
  *
@@ -62,7 +64,7 @@ export function sceneFor(ask: SceneAsk = {}): BackgroundType | undefined {
   }
   if (ask.place && own(PLACES, ask.place)) {
     for (const id of whereIs(ask.place as PlaceId)) {
-      const named = PLACE_SCENES[id] ?? (PLACES[id].kind === 'region' ? REGION_SCENES : []);
+      const named = PLACE_SCENES[id] ?? (PLACES[id].kind === 'region' ? REGION_SCENES : PLACES[id].kind === 'planet' ? PLANET_SCENES : []);
       const scene = named.find(can);
       if (scene) return scene;
     }

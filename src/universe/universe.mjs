@@ -1,6 +1,7 @@
 // universe-gen (the MultiPirates universe, a private repo): copy this file into a kit or a game, do not edit it there
 // The one list every kit and game of this universe is held to: its six factions, the cockpits (four ships and a car), the ship
-// types, the rooms a ship is made of, and the places there are to go. Data only, no drawing: a ship's lines are
+// types, the rooms a ship is made of, the places there are to go, and the way between them (universes, galaxies, star
+// systems, the links a ship jumps along and the wormholes between universes). Data only, no drawing: a ship's lines are
 // ship-gen's, a cockpit's art cockpit-gen's, a face's avatar-gen's. Each of them carries a copy of this file and a test
 // that fails when its own tables say something else.
 //
@@ -8,7 +9,7 @@
 // game prints capitals. Ids never change: saves and code key on them.
 
 /** Bumped by one on every change to this file's data. A copy says which it is. */
-export const VERSION = 6;
+export const VERSION = 10;
 
 /**
  * The six factions. colour: the one colour a side is known by everywhere (flags, names, standings). emblem: its sign in
@@ -133,26 +134,81 @@ export const SHIP_COCKPITS = Object.keys(COCKPITS).filter((id) => COCKPITS[id].c
 /** Every ship there is: the types, then the cockpit ships (by cockpit id). The space car is not a ship. */
 export const SHIP_IDS = [...Object.keys(SHIP_TYPES), ...SHIP_COCKPITS];
 
+/**
+ * The universes. home is the one the six sides fight over; each other one is reached through a wormhole (WORMHOLES).
+ * about: one line on what it is.
+ */
+export const UNIVERSES = {
+  home: { name: "Home", about: "Six sides, one lane, and a war whose sectors change hands every week." },
+  tidewar: { name: "Tidewar", about: "A world of coasts and fleets." },
+  crush: { name: "Crush Depth", about: "A sea war, on the water and under it." },
+};
+
+/**
+ * The galaxies, by id. universe: which it is in. zone: what you are in for there (safe, contested, lawless). at: its
+ * middle on a map of its universe, [x, y] as parts of the map's width and height, y down.
+ */
+export const GALAXIES = {
+  front: { name: "The Front", universe: "home", zone: "contested", at: [0.63, 0.43] },
+  crossing: { name: "The Crossing", universe: "home", zone: "contested", at: [0.385, 0.25] },
+  homestead: { name: "The Homestead", universe: "home", zone: "safe", at: [0.87, 0.24] },
+  drift: { name: "The Drift", universe: "home", zone: "safe", at: [0.85, 0.7] },
+  shoals: { name: "The Red Shoals", universe: "home", zone: "lawless", at: [0.14, 0.24] },
+  coasts: { name: "The Coasts", universe: "tidewar", zone: "contested", at: [0.5, 0.5] },
+  deepwater: { name: "Deep Water", universe: "crush", zone: "contested", at: [0.5, 0.5] },
+};
+
+/** The star systems, by id. galaxy: which it is in. at: where in its galaxy, [x, y] in a circle of radius 1, y down. */
+export const SYSTEMS = {
+  sixnames: { name: "Six Names", galaxy: "front", at: [0.27, 0.1] },
+  lantern: { name: "Lantern", galaxy: "crossing", at: [0.22, 0.2] },
+  milenine: { name: "Mile Nine", galaxy: "homestead", at: [0.04, 0.12] },
+  ochre: { name: "Ochre", galaxy: "drift", at: [0.38, 0.42] },
+  hesper: { name: "Hesper", galaxy: "drift", at: [-0.32, -0.34] },
+  stormlight: { name: "Stormlight", galaxy: "shoals", at: [0.3, -0.24] },
+  fleetwater: { name: "Fleetwater", galaxy: "coasts", at: [0, 0] },
+  homewaters: { name: "Home Waters", galaxy: "deepwater", at: [0, 0] },
+};
+
+/**
+ * The links a ship jumps along, each a pair of systems, either way. The rule they were drawn by: systems of one galaxy
+ * link to each other, and each galaxy links to its two nearest (a galaxy of several systems by the one that fits).
+ */
+export const LINKS = [
+  ["lantern", "sixnames"], ["lantern", "stormlight"], ["sixnames", "milenine"], ["sixnames", "stormlight"],
+  ["sixnames", "ochre"], ["milenine", "hesper"], ["ochre", "hesper"],
+];
+
+/** The wormholes, by the universe each leads to. from: the home system it stands in. to: the system it comes out in. */
+export const WORMHOLES = {
+  tidewar: { from: "stormlight", to: "fleetwater" },
+  crush: { from: "sixnames", to: "homewaters" },
+};
+
 /** The kinds of place. A region, a station and a planet are flown to; a deck is walked. */
 export const PLACE_KINDS = ["region", "station", "planet", "deck"];
 
 /**
  * The atlas: every place, by id. kind: a PLACE_KINDS word. in: the place it stands in (a deck on its station, a
- * station in its region), or null. owner: the faction whose it is, or null. ships: the ships a deck is set aboard.
+ * station in its region), or null. system: the star system it is in, where it is in one (what stands in it is there
+ * too: systemOf). owner: the faction whose it is, or null. ships: the ships a deck is set aboard.
  * about: one line on what it is.
  */
 export const PLACES = {
   // the regions of space
   deep: { name: "Open Space", kind: "region", in: null, owner: null, about: "Empty space between the lanes." },
-  lane: { name: "Shipping Lane", kind: "region", in: null, owner: null, about: "Traffic, advertising boards and the law." },
-  belt: { name: "Asteroid Belt", kind: "region", in: null, owner: null, about: "Rock and ore, and the mines cut into it." },
-  yard: { name: "Scrapyard", kind: "region", in: null, owner: null, about: "Dead ships waiting for the breakers." },
-  depot: { name: "Fuel Depot", kind: "region", in: null, owner: null, about: "Tank farms adrift: one spark sets off the lot." },
-  field: { name: "Minefield", kind: "region", in: null, owner: null, about: "Mines left over from an old war." },
+  lane: { name: "Shipping Lane", kind: "region", in: null, system: "milenine", owner: null, about: "Traffic, advertising boards and the law." },
+  belt: { name: "Asteroid Belt", kind: "region", in: null, system: "milenine", owner: null, about: "Rock and ore, and the mines cut into it." },
+  yard: { name: "Scrapyard", kind: "region", in: null, system: "milenine", owner: null, about: "Dead ships waiting for the breakers." },
+  depot: { name: "Fuel Depot", kind: "region", in: null, system: "milenine", owner: null, about: "Tank farms adrift: one spark sets off the lot." },
+  field: { name: "Minefield", kind: "region", in: null, system: "milenine", owner: null, about: "Mines left over from an old war." },
   // the station and the planets
-  freeport: { name: "Freeport", kind: "station", in: "lane", owner: "independent", about: "The mercenaries' port on the lane, open to anyone who pays the berth." },
-  dust: { name: "Dust", kind: "planet", in: null, owner: null, about: "A desert world of ore camps under a hard sun." },
-  frost: { name: "Frost", kind: "planet", in: null, owner: null, about: "An ice world: stations in the polar dusk." },
+  freeport: { name: "Freeport", kind: "station", in: "lane", system: "lantern", owner: "independent", about: "The mercenaries' port on the lane, open to anyone who pays the berth." },
+  dust: { name: "Dust", kind: "planet", in: null, system: "ochre", owner: null, about: "A desert world of ore camps under a hard sun." },
+  frost: { name: "Frost", kind: "planet", in: null, system: "milenine", owner: null, about: "An ice world: stations in the polar dusk." },
+  tide: { name: "Tide", kind: "planet", in: null, system: "stormlight", owner: null, about: "A storm-wrapped sea world of islands: six fleets in orbit, the war fought below (Landfall)." },
+  cinder: { name: "Cinder", kind: "planet", in: null, system: "hesper", owner: null, about: "A lava world close to its star: foundries on black rock, beside rivers of fire." },
+  verdance: { name: "Verdance", kind: "planet", in: null, system: "hesper", owner: null, about: "A garden world of farms and fens, and the water the Reach drinks." },
   // the decks: aboard Freeport
   hangar: { name: "Hangar Bay", kind: "deck", in: "freeport", owner: null, about: "Freeport's dock, where every ship is boarded." },
   arrivals: { name: "Arrivals Hall", kind: "deck", in: "freeport", owner: null, about: "Freeport's passenger hall." },
@@ -166,7 +222,38 @@ export const PLACES = {
   // the decks: on the planets
   dustworks: { name: "Dustworks", kind: "deck", in: "dust", owner: null, about: "A mining camp on Dust." },
   icestation: { name: "Ice Station", kind: "deck", in: "frost", owner: null, about: "A station on Frost." },
+  breakwater: { name: "Breakwater", kind: "deck", in: "tide", owner: null, about: "A landing camp on an island of Tide, behind its sea wall." },
+  foundry: { name: "Foundry", kind: "deck", in: "cinder", owner: null, about: "A foundry on Cinder, cast beside a river of fire." },
+  greenwater: { name: "Greenwater", kind: "deck", in: "verdance", owner: null, about: "A water works in the fens of Verdance." },
 };
+
+/** The kinds of world there are, as the planet kit draws them from the ground and from space. */
+export const WORLD_TYPES = ["temperate", "gas_giant", "rocky", "water", "desert", "ice", "jungle", "toxic", "volcanic", "swamp", "tundra", "savanna", "ash"];
+
+/** What can be in a world's air: what falls, blows, or drifts. */
+export const AIRS = ["none", "rain", "snow", "sand", "toxic_rain", "dust", "embers", "spores"];
+
+/**
+ * What each planet of the atlas is, the same in every kit and game that goes there. type: a WORLD_TYPES word, the
+ * ground and the sky. air: an AIRS word, what is in the air there most days. hour: the hour of its day it is known
+ * by (0 to 24). set: the id of its tile set, where a game lays the ground out in tiles (a deck's "ground:").
+ * Every planet in PLACES has an entry, and nothing else does.
+ */
+export const WORLDS = {
+  dust: { type: "desert", air: "dust", hour: 15, set: "dust" },
+  frost: { type: "ice", air: "snow", hour: 18.6, set: "frost" },
+  tide: { type: "water", air: "rain", hour: 11, set: "tide" },
+  cinder: { type: "volcanic", air: "embers", hour: 19.5, set: "cinder" },
+  verdance: { type: "jungle", air: "spores", hour: 9, set: "verdance" },
+};
+
+/** What a planet is: { id, name, about, system, owner, type, air, hour, set, decks }; null when the atlas has no such planet. */
+export function worldOf(key) {
+  const id = String(key || "").toLowerCase();
+  if (!Object.prototype.hasOwnProperty.call(WORLDS, id)) return null;
+  const p = PLACES[id];
+  return { id, name: p.name, about: p.about, system: p.system || null, owner: p.owner, ...WORLDS[id], decks: Object.keys(PLACES).filter((d) => PLACES[d].kind === "deck" && PLACES[d].in === id) };
+}
 
 /** A name in capitals, as a game with a capitals-only font prints it. */
 export const upper = (name) => String(name).toUpperCase();
@@ -218,5 +305,55 @@ export function regionOf(place) {
   return id || null;
 }
 
+const own = (o, id) => typeof id === "string" && Object.prototype.hasOwnProperty.call(o, id);
+
+/** The star system a place is in: its own, or that of what it stands in; null when it is in none (open space). */
+export function systemOf(place) {
+  const id = whereIs(place).find((p) => PLACES[p].system);
+  return id ? PLACES[id].system : null;
+}
+
+/** The universe of a system, a galaxy or a place; null when there is none. */
+export function universeOf(key) {
+  const sys = own(SYSTEMS, key) ? key : own(GALAXIES, key) ? null : systemOf(key);
+  const gal = sys ? SYSTEMS[sys].galaxy : own(GALAXIES, key) ? key : null;
+  return gal ? GALAXIES[gal].universe : null;
+}
+
+/** The ids of the systems of a galaxy, in list order. */
+export const systemsIn = (galaxy) => Object.keys(SYSTEMS).filter((id) => SYSTEMS[id].galaxy === galaxy);
+
+/** The ids of the places that are in a system (deep inside counts), in atlas order. */
+export const placesIn = (system) => Object.keys(PLACES).filter((id) => systemOf(id) === system);
+
+/** Where a ship can go from a system in one leg: [{ to, kind: "jump" | "wormhole", via }], via the wormhole's id. */
+export function legsFrom(system) {
+  const out = [];
+  for (const [a, b] of LINKS) { if (a === system) out.push({ to: b, kind: "jump" }); else if (b === system) out.push({ to: a, kind: "jump" }); }
+  for (const id of Object.keys(WORMHOLES)) { const w = WORMHOLES[id]; if (w.from === system) out.push({ to: w.to, kind: "wormhole", via: id }); else if (w.to === system) out.push({ to: w.from, kind: "wormhole", via: id }); }
+  return out;
+}
+
+/**
+ * The way from one system to another, the fewest legs first: [{ from, to, kind, via }]. a and b are system ids or
+ * place ids. [] when they are the same system; null when either is nowhere or there is no way.
+ */
+export function route(a, b) {
+  const A = own(SYSTEMS, a) ? a : systemOf(a), B = own(SYSTEMS, b) ? b : systemOf(b);
+  if (!A || !B) return null;
+  if (A === B) return [];
+  const came = new Map([[A, null]]), queue = [A];
+  while (queue.length) {
+    const at = queue.shift();
+    for (const leg of legsFrom(at)) {
+      if (came.has(leg.to)) continue;
+      came.set(leg.to, { from: at, ...leg });
+      if (leg.to === B) { const legs = []; for (let l = came.get(B); l; l = came.get(l.from)) legs.unshift(l); return legs; }
+      queue.push(leg.to);
+    }
+  }
+  return null;
+}
+
 /** Everything in one object, for a caller that wants to walk it. */
-export const UNIVERSE = { VERSION, FACTIONS, FACTION_ALIAS, LIVERIES, ROLES, GLASS, DOORS, FAMILIES, TRIMS, ROOMS, COCKPITS, COCKPIT_PAINT, SHIP_COCKPITS, SHIP_TYPES, SHIP_IDS, PLACE_KINDS, PLACES };
+export const UNIVERSE = { VERSION, UNIVERSES, GALAXIES, SYSTEMS, LINKS, WORMHOLES, FACTIONS, FACTION_ALIAS, LIVERIES, ROLES, GLASS, DOORS, FAMILIES, TRIMS, ROOMS, COCKPITS, COCKPIT_PAINT, SHIP_COCKPITS, SHIP_TYPES, SHIP_IDS, PLACE_KINDS, PLACES, WORLD_TYPES, AIRS, WORLDS };
