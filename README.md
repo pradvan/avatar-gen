@@ -243,15 +243,19 @@ const look = Doll.dollLook(id);                        // its colours, from the 
 
 function frame(now) {
   const pose = Doll.dollPoseAt(id.seed, now, {           // pure: the same moment on every screen
-    facing: 'right', moving: true, dirX: 1, walked,      // walked = cells covered; the step follows the ground
+    facing: Doll.facingOf(aim), moving: true,            // which way it looks: four ways, side on drawn from the side
+    dirX, dirY, walked,                                  // the way it walks and the cells covered: the stride follows the ground
+    aim,                                                 // where it points what it holds (leave out for empty hands)
     shotAt, hitAt, hitAngle, blinkAt, calm,              // a kick, a jolt and a white flash, a blink on demand
   });
   ctx.clearRect(0, 0, 80, 160);
-  Doll.drawDoll(ctx, body, look, pose, 0, 0, 8);         // or Doll.dollPixels(...) for a list of pixels, no canvas
+  const grip = Doll.gripOf(body, pose);                  // the hand on the grip, and which of the item's 16 drawings
+  HeldItem.drawHeld(ctx, HeldItem.BLASTER, grip.direction, grip.x * 8, grip.y * 8, 8);   // the item first...
+  Doll.drawDoll(ctx, body, look, pose, 0, 0, 8);         // ...the doll over it. Or Doll.dollPixels(...): a list of pixels, no canvas
 }
 ```
 
-- **`Doll`**: the grid (`fresh()` is a whole body, `null` works too), `dollLook`, `cellColour`, `walkPose`, `crawlPose`, `facingOf`, `dollPoseAt`, `dollPixels`, `drawDoll`, `dollCanvas`, `gripOf` (where the hands are). The frame is 10x20: the grid with two pixels of room each side, the soles always on the same row.
+- **`Doll`**: the grid (`fresh()` is a whole body, `null` works too), `dollLook`, `cellColour`, `stridePose` (the walk, eight frames: a foot lands ahead, the body sinks onto it, the other leg comes through; legs swing from the hip), `walkPose` (the same in four frames), `crawlPose`, `facingOf`, `dollPoseAt`, `dollPixels`, `drawDoll`, `dollCanvas`, `gripOf` (where the hands are). Left and right are drawn side on: one leg behind the other and in its shade, one arm over the chest. With `aim` an arm reaches to the grip in 16 directions and takes the kick of a shot; facing the viewer the item is held low at the hip and facing away up at the shoulder, so it shows whichever way it points. The frame is 10x20: the grid with two pixels of room each side, the soles always on the same row.
 - **The crowd doll** (in `Doll` too): `crowdPixels(look, pose, { down, crawl })`, `drawCrowd`, `crowdCanvas`, `crowdGripOf`. The same look and poses in 3 x 8 pixels, on a 12 x 12 frame so a body lying down fits the same frame. No wounds and no face at that size; `HeldItem.TINY_BLASTER` is its two-pixel gun.
 - **`DollWounds`** (optional): `standAt` places a doll in your world, `trace` finds the first pixel a shot meets, `carve` and `detach` (or `shoot` for both) take pixels and drop what is no longer held, `fallenPieces` gives what fell ready to draw, `condition` says what the body can still do, and `encode` / `decode` turn wounds into a 24-character string. Torn edges show raw. How hard each part is hit and when a limb or a life is lost are `DEFAULT_RULES`; pass your own with `rulesWith({ cutRows: 1 })`.
 - **`HeldItem`**: something held, drawn in 16 directions by placing every pixel on a whole pixel (never a turned picture), with a sample `BLASTER`.
@@ -266,7 +270,7 @@ street hands its walker painter the hour's light for exactly this:
 ```ts
 street.setWalkerPainter((ctx, w) => {
   const id = resolveIdentity(w.seed), look = Doll.dollLook(id);   // keep these by seed in a game
-  const pose = Doll.dollPoseAt(id.seed, w.time, { facing: w.facing > 0 ? 'right' : 'left', moving: w.moving, dirX: w.facing, walked: w.moving ? w.time / 800 : 0 });
+  const pose = Doll.dollPoseAt(id.seed, w.time, { facing: w.facing > 0 ? 'right' : 'left', moving: w.moving, dirX: w.facing, dirY: 0, walked: w.moving ? w.time / 50 : 0 });
   Doll.drawDoll(ctx, null, look, pose, w.x - 2, w.y - 2, 1, w.light);   // the frame has two pixels of room round the doll
 });
 ```

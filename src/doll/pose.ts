@@ -4,6 +4,7 @@
  * the face), so every screen shows the same moment and it can be tested.
  */
 import type { Facing } from './look';
+import { heldDirection } from './held';
 
 /** How each part is shifted in this frame (in pixels), and what the face is doing. */
 export interface Pose {
@@ -24,20 +25,42 @@ export interface Pose {
   blink: boolean;
   /** Drawn all white for a moment: hit. */
   flash: boolean;
+  /**
+   * A stride: each leg swung from the hip, [the foot across (-2 to 2), the foot off the ground (0 to 2)]. The hip
+   * stays where it is and the leg leans to the foot, so a step is a leg that swings and not one that slides.
+   */
+  stepL: [number, number];
+  stepR: [number, number];
+  /** The hand of a hanging arm swung across (-1 to 1), the shoulder still. Seen side on. */
+  swingL: number;
+  swingR: number;
+  /** The way a step goes across (-1, 0, 1): what the 3 x 8 crowd doll reads. */
+  way: number;
+  /**
+   * What it holds is aimed in this direction (0 to 15, as HeldItem.heldDirection gives; -1: its hands are empty).
+   * One arm reaches to the grip: see gripOf.
+   */
+  aim: number;
+  /** The kick of a shot: the hand and what it holds come back a pixel. */
+  kick: number;
+  /** Side on but drawn as the front-on body with an arm each side (the crawl and the work poses are drawn so). */
+  flat: boolean;
 }
 
 export const REST: Readonly<Pose> = Object.freeze({
   facing: 'front', x: 0, y: 0, upperY: 0, legL: [0, 0], legR: [0, 0], armL: 0, armR: 0, armLX: 0, armRX: 0, blink: false, flash: false,
+  stepL: [0, 0], stepR: [0, 0], swingL: 0, swingR: 0, way: 0, aim: -1, kick: 0, flat: false,
 }) as Readonly<Pose>;
 
 /** A fresh pose to change (REST is frozen). */
 export function restPose(facing: Facing = 'front'): Pose {
-  return { ...REST, facing, legL: [0, 0], legR: [0, 0] };
+  return { ...REST, facing, legL: [0, 0], legR: [0, 0], stepL: [0, 0], stepR: [0, 0] };
 }
 
 /** One text per distinct frame, for caching drawn frames. */
 export function poseKey(pose: Pose): string {
-  return [pose.facing, pose.x, pose.y, pose.upperY, pose.legL.join('.'), pose.legR.join('.'), pose.armL, pose.armR, pose.armLX, pose.armRX, pose.blink ? 'b' : '', pose.flash ? 'f' : ''].join(',');
+  return [pose.facing, pose.x, pose.y, pose.upperY, pose.legL.join('.'), pose.legR.join('.'), pose.armL, pose.armR, pose.armLX, pose.armRX, pose.blink ? 'b' : '', pose.flash ? 'f' : '',
+    pose.stepL.join('.'), pose.stepR.join('.'), pose.swingL, pose.swingR, pose.way, pose.aim, pose.kick, pose.flat ? 'F' : ''].join(',');
 }
 
 /** Which way a doll looks, from an angle (0 = right, clockwise on screen: PI/2 = down, towards the viewer). */
@@ -47,22 +70,57 @@ export function facingOf(angle: number): Facing {
   return Math.sin(angle) > 0 ? 'front' : 'back';
 }
 
+/** Frames in a stride (two steps). */
+export const WALK_FRAMES = 8;
+
+/** How far a foot is from under the hip in each quarter of a step, as a share of the reach. */
+const SWING = [1, 0.5, 0, -0.5];
+
+function away(n: number): number {
+  return (n < 0 ? -Math.round(-n) : Math.round(n)) + 0; // (never -0)
+}
+
 /**
- * A frame of the walk. `phase` 0 to 3 runs with the ground covered: feet down, left leg up, feet down, right leg up.
- * A leg in the air is a pixel shorter and reaches a pixel the way the doll goes; the body dips as the feet land.
+ * A frame of the stride, 0 to WALK_FRAMES - 1, running with the ground covered. A step is four frames: the lead
+ * foot lands ahead with the other behind; the body sinks onto it; the back foot comes off the ground and passes;
+ * it swings ahead. Then the other leg. `dirX`, `dirY` is the way it walks on screen (any length): going across,
+ * the legs swing apart and together; going up or down the screen they only lift in turn. A hanging arm swings
+ * against its leg.
+ */
+export function stridePose(pose: Pose, frame: number, dirX: number, dirY = 0): Pose {
+  const length = Math.hypot(dirX, dirY);
+  const reach = length > 0.01 ? away((2 * dirX) / length) : 0;
+  return stride(pose, frame, reach, dirX);
+}
+
+function stride(pose: Pose, frame: number, reach: number, dirX: number): Pose {
+  const f = ((Math.floor(frame) % WALK_FRAMES) + WALK_FRAMES) % WALK_FRAMES;
+  const k = f % 4;
+  const ahead = away(reach * SWING[k]!);
+  // the first step leads with the right leg and brings the left one through; the second the other way round
+  const lead: [number, number] = [ahead, 0];
+  const trail: [number, number] = [0 - ahead, k >= 2 ? 1 : 0];
+  pose.stepR = f < 4 ? lead : trail;
+  pose.stepL = f < 4 ? trail : lead;
+  pose.swingR = Math.max(-1, Math.min(1, 0 - pose.stepR[0]));
+  pose.swingL = Math.max(-1, Math.min(1, 0 - pose.stepL[0]));
+  pose.way = dirX > 0.3 ? 1 : dirX < -0.3 ? -1 : 0;
+  if (k === 1) pose.upperY = 1;
+  return pose;
+}
+
+/** The frame of the stride after walking this many cells. */
+export function frameOf(walked: number): number {
+  return Math.floor((Math.max(0, walked) * 2) / STRIDE_CELLS) % WALK_FRAMES;
+}
+
+/**
+ * The walk in four frames, for a host that keeps four: `phase` 0 to 3 is feet down, the left leg coming through,
+ * feet down, the right leg coming through (stridePose has all eight). `dirX` is the way it goes across.
  */
 export function walkPose(pose: Pose, phase: number, dirX: number): Pose {
-  const reach = dirX > 0.3 ? 1 : dirX < -0.3 ? -1 : 0;
-  if (phase === 1) {
-    pose.legL = [reach, -1];
-    pose.armR = -1;
-  } else if (phase === 3) {
-    pose.legR = [reach, -1];
-    pose.armL = -1;
-  } else {
-    pose.upperY = 1;
-  }
-  return pose;
+  const way = dirX > 0.3 ? 1 : dirX < -0.3 ? -1 : 0;
+  return stride(pose, [1, 2, 5, 6][((Math.floor(phase) % 4) + 4) % 4]!, way * 2, dirX);
 }
 
 /**
@@ -70,6 +128,7 @@ export function walkPose(pose: Pose, phase: number, dirX: number): Pose {
  * covered: one hand reaches out and plants, the body is hauled after it and drops, then the other hand.
  */
 export function crawlPose(pose: Pose, phase: number, dirX: number, moving: boolean): Pose {
+  pose.flat = true;
   pose.armL = 1;
   pose.armR = 1;
   if (!moving) return pose;
@@ -106,6 +165,7 @@ export const WORK_MS = 260;
  */
 export function workPose(pose: Pose, work: Work, beat: number, dirX = 0): Pose {
   const reach = dirX > 0.3 ? 1 : dirX < -0.3 ? -1 : 0, b = ((beat % 4) + 4) % 4;
+  pose.flat = true;
   if (work === 'climb') {
     if (b % 2 === 0) { pose.armL = -2; pose.legR = [reach, -1]; } else { pose.armR = -2; pose.legL = [reach, -1]; }
     pose.upperY = b === 3 ? 1 : 0;
@@ -113,7 +173,7 @@ export function workPose(pose: Pose, work: Work, beat: number, dirX = 0): Pose {
     pose.armR = -1; pose.armRX = reach; pose.armL = reach ? 0 : -1; pose.armLX = reach;
     pose.upperY = b === 3 ? 1 : 0;
   } else if (work === 'carry') {
-    walkPose(pose, b, dirX); pose.armL = 0; pose.armR = 0; pose.armLX = reach; pose.armRX = reach;
+    walkPose(pose, b, dirX); pose.swingL = 0; pose.swingR = 0; pose.armLX = reach; pose.armRX = reach;
   } else if (work === 'kneel') {
     pose.y += 1; pose.legL = [0, -1]; pose.legR = [reach, -1]; pose.armL = 1; pose.armR = 1; pose.armLX = reach; pose.armRX = reach;
     pose.upperY = b === 1 ? 1 : 0;
@@ -141,10 +201,19 @@ export const MARGIN = 2;
 /** What a game tells the clock. Everything is optional. */
 export interface DollCue {
   facing?: Facing;
-  /** Is it moving now, which way across (for the reach of a step), and how far it has gone in cells. */
+  /**
+   * Is it moving now, which way on screen (`dirX` across, `dirY` down; any length), and how far it has gone in
+   * cells. Without `dirY` only the way across is read, as before.
+   */
   moving?: boolean;
   dirX?: number;
+  dirY?: number;
   walked?: number;
+  /**
+   * Where it points what it holds (radians, 0 = right, clockwise on screen), or null with empty hands. An arm
+   * reaches to the grip (gripOf says where, and which of the item's 16 directions to draw).
+   */
+  aim?: number | null;
   /** No legs: on the hands. */
   crawl?: boolean;
   /** When it last used what it holds (the kick), when it was last hit and from which angle. */
@@ -190,7 +259,8 @@ export function dollPoseAt(seed: number, now: number, cue: DollCue = {}): Pose {
   } else if (cue.crawl) {
     crawlPose(pose, phase, dirX, !!cue.moving);
   } else if (cue.moving) {
-    walkPose(pose, phase, dirX);
+    if (cue.dirY == null) stride(pose, frameOf(cue.walked ?? 0), (dirX > 0.3 ? 1 : dirX < -0.3 ? -1 : 0) * 2, dirX);
+    else stridePose(pose, frameOf(cue.walked ?? 0), dirX, cue.dirY);
   } else if (!cue.calm && (now + noise(seed, -1) * BREATH_MS) % BREATH_MS < BREATH_MS * 0.35) {
     pose.upperY = 1; // a breath out
   }
@@ -198,8 +268,11 @@ export function dollPoseAt(seed: number, now: number, cue: DollCue = {}): Pose {
   if ((!cue.calm && blinkingAt(seed, now)) || (cue.blinkAt != null && now >= cue.blinkAt && now < cue.blinkAt + BLINK_MS)) {
     pose.blink = true;
   }
+  // What it holds: an arm to the grip (not on its hands, and not at work)
+  if (cue.aim != null && !cue.crawl && !cue.work) pose.aim = heldDirection(cue.aim);
   if (cue.shotAt != null && now >= cue.shotAt && now - cue.shotAt < RECOIL_MS) {
-    if (pose.facing === 'right') pose.x -= 1;
+    if (pose.aim >= 0) pose.kick = 1; // the arm takes the kick
+    else if (pose.facing === 'right') pose.x -= 1;
     else if (pose.facing === 'left') pose.x += 1;
   }
   if (cue.hitAt != null && now >= cue.hitAt) {

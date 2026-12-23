@@ -176,7 +176,7 @@ const GOLDEN: Record<string, string> = {
   stillFaces: '509f94345c28f2c2',
   layers: '223d1e4fbdbadae0',
   player: '455567c8530798f5',
-  dolls: '4e545ce1169d7aa2',
+  dolls: '1efb3fbc01cbb8be',
   crowd: 'c80a3e0a221d9fbe',
   rest: 'fe89fbe86aa0b6df',
   talk: '40167bf0a6b315ad',

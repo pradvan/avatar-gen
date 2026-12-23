@@ -202,12 +202,14 @@ try {
     const crowdBox = await page.locator('#bay-crowd').boundingBox();
     check(crowdBox && crowdBox.x + crowdBox.width <= width, `${size}: the crowd strip shows on screen`);
     check((await page.textContent('#bay-status')).trim() === 'Whole.', `${size}: the doll starts whole`);
-    // Shoot it: a click on the left shoulder (stage 12, 14 of 30 x 28) takes the arm
+    // Shoot it: a click just under the left shoulder (stage 12, 15 of 30 x 28) takes the arm
     await page.click('#bay-shoot');
+    // (facing front and not following the pointer: side on, or reaching for its gun, the arm is not at that spot)
+    await page.click('#bay-front');
     // On a phone the face strip is pinned over the top of the page: bring the stage up from the bottom
     await page.evaluate(() => document.getElementById('bay').scrollIntoView({ block: 'end' }));
     const b = await page.locator('#bay').boundingBox();
-    await page.mouse.click(b.x + (12.5 / 30) * b.width, b.y + (14.5 / 28) * b.height);
+    await page.mouse.click(b.x + (12.5 / 30) * b.width, b.y + (15.5 / 28) * b.height); // (a pixel under the shoulder: there in a breath out too)
     check(/arm lost/i.test(await page.textContent('#bay-status')), `${size}: shooting the shoulder takes the arm (${(await page.textContent('#bay-status')).trim()})`);
     await page.click('#bay-crawl');
     check(/crawling/i.test(await page.textContent('#bay-status')) && await page.locator('#bay-crawl').isDisabled(), `${size}: Crawl takes the legs`);

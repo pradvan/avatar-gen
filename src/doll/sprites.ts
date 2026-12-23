@@ -47,7 +47,7 @@ function pack(n: number, v: number): number {
 /**
  * A pose as one number (nothing is made: this runs for every doll of every frame), with `extra` (0 to 15) on top.
  * -1 for a pose with a part moved by a fraction or by more than 8: such a doll is off whole pixels or outside its
- * frame (the margin is 2), and is drawn the plain way.
+ * frame (the margin is 2), and is drawn the plain way. The stride and the aim are a second number: strideNumber.
  */
 function poseNumber(p: Pose, extra: number): number {
   let n = extra * 4 + (p.facing === 'front' ? 0 : p.facing === 'back' ? 1 : p.facing === 'left' ? 2 : 3);
@@ -56,6 +56,16 @@ function poseNumber(p: Pose, extra: number): number {
   n = pack(pack(pack(pack(n, p.armL), p.armR), p.armLX), p.armRX);
   return n < 0 ? -1 : n * 4 + (p.blink ? 2 : 0) + (p.flash ? 1 : 0);
 }
+
+/** The rest of a pose as one number: the stride, the swing of the arms, the aim and its kick. 0 for a doll at rest. */
+function strideNumber(p: Pose): number {
+  let n = pack(pack(pack(pack(1, p.stepL[0]), p.stepL[1]), p.stepR[0]), p.stepR[1]);
+  n = pack(pack(pack(pack(n, p.swingL), p.swingR), p.way), p.kick);
+  if (n < 0 || p.aim !== (p.aim | 0) || p.aim < -1 || p.aim > 15) return -1;
+  return ((n - STRIDE_REST) * 17 + p.aim + 1) * 2 + (p.flat ? 1 : 0);
+}
+
+const STRIDE_REST = (((((((1 * 16 + 8) * 16 + 8) * 16 + 8) * 16 + 8) * 16 + 8) * 16 + 8) * 16 + 8) * 16 + 8;
 
 /** What is left of a body, as two numbers. */
 function bodyText(cells: Uint8Array): string {
@@ -69,7 +79,8 @@ function bodyText(cells: Uint8Array): string {
 
 export class DollSprites {
   readonly stats: DollSpriteStats = { kept: 0, pixels: 0, hits: 0, plain: 0 };
-  private readonly byLook = new WeakMap<DollLook, Map<Key, Kept>>();
+  // by the look, then by the stride and the aim (strideNumber), then by the rest of the pose and the body
+  private readonly byLook = new WeakMap<DollLook, Map<number, Map<Key, Kept>>>();
   private readonly maps = new Set<Map<Key, Kept>>();
 
   /** `maxPixels`: how many pixels of kept pictures to hold at most (a doll's frame is 200, a crowd doll's 144). */
@@ -77,9 +88,9 @@ export class DollSprites {
 
   /** Doll.drawDoll with the picture kept: the same arguments, the same pixels. */
   draw(ctx: CanvasRenderingContext2D, cells: Uint8Array | null, look: DollLook, pose: Pose = REST, x = 0, y = 0, scale = 1): void {
-    const n = poseNumber(pose, 0);
-    if (n >= 0 && this.usable(ctx, x, y)) {
-      const map = this.mapOf(look);
+    const n = poseNumber(pose, 0), m = n < 0 ? -1 : strideNumber(pose);
+    if (m >= 0 && this.usable(ctx, x, y)) {
+      const map = this.mapOf(look, m);
       // a whole body is found by a number (nothing made); a hurt one by a text
       const k: Key = cells ? n + bodyText(cells) : n;
       let had = map.get(k);
@@ -99,8 +110,9 @@ export class DollSprites {
   /** Doll.drawCrowd with the picture kept: the same arguments, the same pixels. */
   drawCrowd(ctx: CanvasRenderingContext2D, look: DollLook, pose: Pose = REST, x = 0, y = 0, scale = 1, options: CrowdOptions = {}): void {
     const n = poseNumber(pose, 8 + (options.down ? 1 : 0) + (options.crawl ? 2 + ((options.phase ?? 0) % 2 === 0 ? 0 : 4) : 0));
-    if (n >= 0 && this.usable(ctx, x, y)) {
-      const map = this.mapOf(look);
+    const m = n < 0 ? -1 : strideNumber(pose);
+    if (m >= 0 && this.usable(ctx, x, y)) {
+      const map = this.mapOf(look, m);
       let had = map.get(n);
       if (had === undefined || had === 1) had = this.sighted(look, map, n, had, CROWD_FRAME, CROWD_FRAME, null, pose, options);
       if (had !== 1 && had !== 2) {
@@ -130,9 +142,11 @@ export class DollSprites {
       && ctx.globalAlpha === 1 && ctx.globalCompositeOperation === 'source-over';
   }
 
-  private mapOf(look: DollLook): Map<Key, Kept> {
-    let map = this.byLook.get(look);
-    if (!map) this.byLook.set(look, map = new Map());
+  private mapOf(look: DollLook, stride: number): Map<Key, Kept> {
+    let strides = this.byLook.get(look);
+    if (!strides) this.byLook.set(look, strides = new Map());
+    let map = strides.get(stride);
+    if (!map) strides.set(stride, map = new Map());
     return map;
   }
 

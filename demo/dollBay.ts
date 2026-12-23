@@ -103,8 +103,11 @@ export class DollBay {
   pose(now: number): Doll.Pose {
     const walked = this.walking ? (now - this.walkFrom) * PACE : 0;
     const dirX = this.facing === 'right' ? 1 : this.facing === 'left' ? -1 : 0;
+    const dirY = this.facing === 'front' ? 1 : this.facing === 'back' ? -1 : 0;
     return Doll.dollPoseAt(this.seed, now, {
-      facing: this.facing, moving: this.walking, walked, dirX, crawl: this.crawling,
+      facing: this.facing, moving: this.walking, walked, dirX, dirY, crawl: this.crawling,
+      // armed: an arm reaches to the grip, and takes the kick of a shot
+      aim: this.armed ? (this.aim ? this.aimAngle : ANGLE[this.facing]) : null,
       shotAt: this.shotAt, hitAt: this.hitAt, hitAngle: this.hitAngle, blinkAt: this.blinkAt, calm: this.calm,
     });
   }
@@ -192,14 +195,16 @@ export class DollBay {
     const held: StagePixel[] = [];
     if (this.armed) {
       const grip = this.gripOnStage(pose);
-      const kick = this.shotAt != null && now - this.shotAt < Doll.RECOIL_MS ? 1 : 0;
+      // (a doll on its hands holds no aim: the item sits at its middle, and the kick is drawn here)
+      const kick = pose.aim < 0 && this.shotAt != null && now - this.shotAt < Doll.RECOIL_MS ? 1 : 0;
       const angle = this.aim ? this.aimAngle : ANGLE[this.facing];
       const gx = grip.x - Math.round(Math.cos(angle) * kick);
       const gy = grip.y - Math.round(Math.sin(angle) * kick);
-      for (const p of HeldItem.heldPixels(HeldItem.BLASTER, HeldItem.heldDirection(angle))) held.push({ x: gx + p.x, y: gy + p.y, colour: p.colour });
+      for (const p of HeldItem.heldPixels(HeldItem.BLASTER, pose.aim >= 0 ? pose.aim : HeldItem.heldDirection(angle))) held.push({ x: gx + p.x, y: gy + p.y, colour: p.colour });
     }
     const body = Doll.dollPixels(this.body, this.look, pose).map((p) => ({ x: DOLL_X + p.x, y: DOLL_Y + p.y, colour: p.colour }));
-    if (pose.facing === 'back') out.push(...held, ...body);
+    // (aimed, the item goes under the doll: the hand closes on the grip)
+    if (pose.facing === 'back' || pose.aim >= 0) out.push(...held, ...body);
     else out.push(...body, ...held);
     for (const p of this.pieces) for (const q of p.pixels) out.push({ x: Math.round(p.x + q.x), y: Math.round(p.y + q.y), colour: q.colour });
     return out.filter((p) => p.x >= 0 && p.y >= 0 && p.x < STAGE_W && p.y < STAGE_H);

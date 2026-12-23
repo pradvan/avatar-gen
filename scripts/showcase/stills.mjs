@@ -112,7 +112,7 @@ export function stills(save) {
     const poses = [
       ['front', null, () => Doll.restPose('front')], ['back', null, () => Doll.restPose('back')], ['left', null, () => Doll.restPose('left')], ['right', null, () => Doll.restPose('right')],
       ['a step', null, () => Doll.walkPose(Doll.restPose('right'), 1, 1)], ['climb', null, work('climb', 0)], ['weld', null, work('weld', 1)], ['carry', null, work('carry', 1)], ['kneel', null, work('kneel', 0)], ['reach', null, work('reach', 0)],
-      ['armed', null, () => Doll.restPose('right'), true], ['shot', hurt, () => Doll.restPose('front')], ['crawling', legless, () => Doll.crawlPose(Doll.restPose('right'), 0, 1, true)],
+      ['armed', null, () => ({ ...Doll.restPose('right'), aim: 0 }), true], ['shot', hurt, () => Doll.restPose('front')], ['crawling', legless, () => Doll.crawlPose(Doll.restPose('right'), 0, 1, true)],
     ];
     const cast = [[808, {}], [101, { job: 'pirate' }], [2024, { job: 'miner' }]], cells = [];
     cast.forEach(([seed, o], r) => {
@@ -121,8 +121,9 @@ export function stills(save) {
       fx.drawImage(new A.CharacterPortraitGenerator(id.seed).generateCanvas(A.portraitParamsOf(id)), 0, 0, 64, 64, 0, 0, FW * 2, FW * 2);
       for (const [label, body, pose, armed] of poses) {
         const [cv, ctx] = canvas(FW, FH), p = pose();
+        // (what it aims goes under the doll: the hand closes on the grip)
+        if (armed) { const at = Doll.gripOf(null, p); HeldItem.drawHeld(ctx, HeldItem.BLASTER, at.direction, at.x, at.y, 1); }
         Doll.drawDoll(ctx, body ? body() : null, look, p, 0, 0, 1);
-        if (armed) { const at = Doll.gripOf(null, p); HeldItem.drawHeld(ctx, HeldItem.BLASTER, 0, at.x, at.y, 1); }
         cells.push([r === cast.length - 1 ? label : '', cv]);
       }
     });

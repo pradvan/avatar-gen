@@ -12592,6 +12592,92 @@ function lit(colour, light) {
 	}
 	return out;
 }
+// src/doll/held.ts
+var held_exports = /* @__PURE__ */ __exportAll({
+	BLASTER: () => BLASTER,
+	HELD_DIRECTIONS: () => 16,
+	TINY_BLASTER: () => TINY_BLASTER,
+	drawHeld: () => drawHeld,
+	heldDirection: () => heldDirection,
+	heldPixels: () => heldPixels,
+	heldProblems: () => heldProblems
+});
+/** A small blaster, the sample item (6 x 2). */
+var BLASTER = {
+	pal: [
+		"#0b0d10",
+		"#59626f",
+		"#9aa5b3",
+		"#ff5a4f"
+	],
+	rows: [".11123", ".0...."],
+	gripX: 1,
+	gripY: 0
+};
+/** The blaster for the 3 x 8 crowd doll: two pixels. */
+var TINY_BLASTER = {
+	pal: ["#59626f", "#ff5a4f"],
+	rows: ["01"],
+	gripX: 0,
+	gripY: 0
+};
+function paletteIndex(char) {
+	return char >= "a" ? char.charCodeAt(0) - 87 : Number(char);
+}
+/** Problems in a piece of art (uneven rows, a colour not in the palette, a grip outside it). Empty when sound. */
+function heldProblems(art) {
+	const problems = [];
+	if (!art.rows.length) return ["no rows"];
+	const width = art.rows[0].length;
+	art.rows.forEach((row, y) => {
+		if (row.length !== width) problems.push(`row ${y} is ${row.length} wide, not ${width}`);
+		for (const char of row) {
+			if (char === ".") continue;
+			const index = paletteIndex(char);
+			if (!Number.isInteger(index) || index < 0 || index >= art.pal.length) problems.push(`row ${y} uses "${char}", which is not in the palette`);
+		}
+	});
+	if (art.gripX < 0 || art.gripX >= width || art.gripY < 0 || art.gripY >= art.rows.length) problems.push("the grip is outside the art");
+	return problems;
+}
+/** The drawn direction nearest to an angle (radians, 0 = right, clockwise on screen), 0 to directions - 1. */
+function heldDirection(angle, directions = 16) {
+	const step = Math.PI * 2 / directions;
+	return (Math.round(angle / step) % directions + directions) % directions;
+}
+/**
+* The art pointing in one of its directions, as pixels from the grip. Pointing left it is turned over so its top
+* stays up. Where two pixels land on one, the part nearer the hand shows.
+*/
+function heldPixels(art, direction, directions = 16) {
+	const angle = direction * Math.PI * 2 / directions;
+	const cos = Math.cos(angle);
+	const sin = Math.sin(angle);
+	const upright = cos < -.01 ? -1 : 1;
+	const taken = /* @__PURE__ */ new Map();
+	for (let column = art.rows[0].length - 1; column >= 0; column--) art.rows.forEach((row, rowIndex) => {
+		const char = row[column];
+		if (char === ".") return;
+		const along = column - art.gripX;
+		const across = (rowIndex - art.gripY) * upright;
+		const x = Math.round(along * cos - across * sin);
+		const y = Math.round(along * sin + across * cos);
+		taken.set(`${x},${y}`, {
+			x,
+			y,
+			colour: art.pal[paletteIndex(char)]
+		});
+	});
+	return Array.from(taken.values());
+}
+/** Draw the art at a grip point on a canvas, each pixel `scale` canvas pixels. */
+function drawHeld(ctx, art, direction, x, y, scale = 1, directions = 16) {
+	const s = Math.max(1, Math.round(scale));
+	for (const p of heldPixels(art, direction, directions)) {
+		ctx.fillStyle = p.colour;
+		ctx.fillRect(x + p.x * s, y + p.y * s, s, s);
+	}
+}
 // src/doll/pose.ts
 var REST = Object.freeze({
 	facing: "front",
@@ -12605,7 +12691,15 @@ var REST = Object.freeze({
 	armLX: 0,
 	armRX: 0,
 	blink: false,
-	flash: false
+	flash: false,
+	stepL: [0, 0],
+	stepR: [0, 0],
+	swingL: 0,
+	swingR: 0,
+	way: 0,
+	aim: -1,
+	kick: 0,
+	flat: false
 });
 /** A fresh pose to change (REST is frozen). */
 function restPose(facing = "front") {
@@ -12613,7 +12707,9 @@ function restPose(facing = "front") {
 		...REST,
 		facing,
 		legL: [0, 0],
-		legR: [0, 0]
+		legR: [0, 0],
+		stepL: [0, 0],
+		stepR: [0, 0]
 	};
 }
 /** One text per distinct frame, for caching drawn frames. */
@@ -12630,7 +12726,15 @@ function poseKey(pose) {
 		pose.armLX,
 		pose.armRX,
 		pose.blink ? "b" : "",
-		pose.flash ? "f" : ""
+		pose.flash ? "f" : "",
+		pose.stepL.join("."),
+		pose.stepR.join("."),
+		pose.swingL,
+		pose.swingR,
+		pose.way,
+		pose.aim,
+		pose.kick,
+		pose.flat ? "F" : ""
 	].join(",");
 }
 /** Which way a doll looks, from an angle (0 = right, clockwise on screen: PI/2 = down, towards the viewer). */
@@ -12639,26 +12743,64 @@ function facingOf(angle) {
 	if (Math.abs(x) >= .5) return x < 0 ? "left" : "right";
 	return Math.sin(angle) > 0 ? "front" : "back";
 }
+/** How far a foot is from under the hip in each quarter of a step, as a share of the reach. */
+var SWING = [
+	1,
+	.5,
+	0,
+	-.5
+];
+function away(n) {
+	return (n < 0 ? -Math.round(-n) : Math.round(n)) + 0;
+}
 /**
-* A frame of the walk. `phase` 0 to 3 runs with the ground covered: feet down, left leg up, feet down, right leg up.
-* A leg in the air is a pixel shorter and reaches a pixel the way the doll goes; the body dips as the feet land.
+* A frame of the stride, 0 to WALK_FRAMES - 1, running with the ground covered. A step is four frames: the lead
+* foot lands ahead with the other behind; the body sinks onto it; the back foot comes off the ground and passes;
+* it swings ahead. Then the other leg. `dirX`, `dirY` is the way it walks on screen (any length): going across,
+* the legs swing apart and together; going up or down the screen they only lift in turn. A hanging arm swings
+* against its leg.
+*/
+function stridePose(pose, frame, dirX, dirY = 0) {
+	const length = Math.hypot(dirX, dirY);
+	return stride$1(pose, frame, length > .01 ? away(2 * dirX / length) : 0, dirX);
+}
+function stride$1(pose, frame, reach, dirX) {
+	const f = (Math.floor(frame) % 8 + 8) % 8;
+	const k = f % 4;
+	const ahead = away(reach * SWING[k]);
+	const lead = [ahead, 0];
+	const trail = [0 - ahead, k >= 2 ? 1 : 0];
+	pose.stepR = f < 4 ? lead : trail;
+	pose.stepL = f < 4 ? trail : lead;
+	pose.swingR = Math.max(-1, Math.min(1, 0 - pose.stepR[0]));
+	pose.swingL = Math.max(-1, Math.min(1, 0 - pose.stepL[0]));
+	pose.way = dirX > .3 ? 1 : dirX < -.3 ? -1 : 0;
+	if (k === 1) pose.upperY = 1;
+	return pose;
+}
+/** The frame of the stride after walking this many cells. */
+function frameOf(walked) {
+	return Math.floor(Math.max(0, walked) * 2 / STRIDE_CELLS) % 8;
+}
+/**
+* The walk in four frames, for a host that keeps four: `phase` 0 to 3 is feet down, the left leg coming through,
+* feet down, the right leg coming through (stridePose has all eight). `dirX` is the way it goes across.
 */
 function walkPose(pose, phase, dirX) {
-	const reach = dirX > .3 ? 1 : dirX < -.3 ? -1 : 0;
-	if (phase === 1) {
-		pose.legL = [reach, -1];
-		pose.armR = -1;
-	} else if (phase === 3) {
-		pose.legR = [reach, -1];
-		pose.armL = -1;
-	} else pose.upperY = 1;
-	return pose;
+	const way = dirX > .3 ? 1 : dirX < -.3 ? -1 : 0;
+	return stride$1(pose, [
+		1,
+		2,
+		5,
+		6
+	][(Math.floor(phase) % 4 + 4) % 4], way * 2, dirX);
 }
 /**
 * A doll with no legs. Still: both hands on the ground, holding the body up. Moving, in four phases with the ground
 * covered: one hand reaches out and plants, the body is hauled after it and drops, then the other hand.
 */
 function crawlPose(pose, phase, dirX, moving) {
+	pose.flat = true;
 	pose.armL = 1;
 	pose.armR = 1;
 	if (!moving) return pose;
@@ -12688,6 +12830,7 @@ function crawlPose(pose, phase, dirX, moving) {
 */
 function workPose(pose, work, beat, dirX = 0) {
 	const reach = dirX > .3 ? 1 : dirX < -.3 ? -1 : 0, b = (beat % 4 + 4) % 4;
+	pose.flat = true;
 	if (work === "climb") {
 		if (b % 2 === 0) {
 			pose.armL = -2;
@@ -12705,8 +12848,8 @@ function workPose(pose, work, beat, dirX = 0) {
 		pose.upperY = b === 3 ? 1 : 0;
 	} else if (work === "carry") {
 		walkPose(pose, b, dirX);
-		pose.armL = 0;
-		pose.armR = 0;
+		pose.swingL = 0;
+		pose.swingR = 0;
 		pose.armLX = reach;
 		pose.armRX = reach;
 	} else if (work === "kneel") {
@@ -12757,11 +12900,15 @@ function dollPoseAt(seed, now, cue = {}) {
 		const moved = cue.work === "climb" || cue.work === "carry";
 		workPose(pose, cue.work, moved ? cue.moving ? phase : 0 : cue.calm ? 0 : Math.floor((now + noise$1(seed, -2) * 260 * 4) / 260), dirX);
 	} else if (cue.crawl) crawlPose(pose, phase, dirX, !!cue.moving);
-	else if (cue.moving) walkPose(pose, phase, dirX);
-	else if (!cue.calm && (now + noise$1(seed, -1) * 1700) % 1700 < 595) pose.upperY = 1;
+	else if (cue.moving) {
+		if (cue.dirY == null) stride$1(pose, frameOf(cue.walked ?? 0), (dirX > .3 ? 1 : dirX < -.3 ? -1 : 0) * 2, dirX);
+		else stridePose(pose, frameOf(cue.walked ?? 0), dirX, cue.dirY);
+	} else if (!cue.calm && (now + noise$1(seed, -1) * 1700) % 1700 < 595) pose.upperY = 1;
 	if (!cue.calm && blinkingAt(seed, now) || cue.blinkAt != null && now >= cue.blinkAt && now < cue.blinkAt + 130) pose.blink = true;
+	if (cue.aim != null && !cue.crawl && !cue.work) pose.aim = heldDirection(cue.aim);
 	if (cue.shotAt != null && now >= cue.shotAt && now - cue.shotAt < 70) {
-		if (pose.facing === "right") pose.x -= 1;
+		if (pose.aim >= 0) pose.kick = 1;
+		else if (pose.facing === "right") pose.x -= 1;
 		else if (pose.facing === "left") pose.x += 1;
 	}
 	if (cue.hitAt != null && now >= cue.hitAt) {
@@ -12795,13 +12942,75 @@ var ORDER$1 = [
 	"armL",
 	"armR"
 ];
+/** Side on: the far leg and the far arm first, the near arm over everything. */
+var ORDER_RIGHT = [
+	"armL",
+	"legL",
+	"legR",
+	"torso",
+	"head",
+	"armR"
+];
+var ORDER_LEFT = [
+	"armR",
+	"legR",
+	"legL",
+	"torso",
+	"head",
+	"armL"
+];
 var WHOLE$1 = fresh();
-/** The cells of each part, in ORDER (worked out once). */
-var PART_CELLS = ORDER$1.map((part) => {
-	const cells = [];
-	for (let cell = 0; cell < 96; cell++) if (PART_OF[cell] === part) cells.push(cell);
-	return cells;
-});
+/** The cells of each part (worked out once). */
+var CELLS_OF = {};
+for (const part of ORDER$1) {
+	CELLS_OF[part] = [];
+	for (let cell = 0; cell < 96; cell++) if (PART_OF[cell] === part) CELLS_OF[part].push(cell);
+}
+function count$1(body, part) {
+	let n = 0;
+	const list = CELLS_OF[part];
+	for (let i = 0; i < list.length; i++) if (body[list[i]]) n++;
+	return n;
+}
+/** True when the doll is drawn side on: one leg behind the other, one arm over the body. */
+function sideOn(pose) {
+	return !pose.flat && (pose.facing === "left" || pose.facing === "right");
+}
+/** The arm that holds what the doll aims: the one on the side it aims to, or the other when that one is gone. */
+function gunArm(body, pose) {
+	let want;
+	if (pose.facing === "right") want = "armR";
+	else if (pose.facing === "left") want = "armL";
+	else want = Math.cos(pose.aim * Math.PI * 2 / 16) < -.01 ? "armL" : "armR";
+	const other = want === "armL" ? "armR" : "armL";
+	return count$1(body, want) < 2 && count$1(body, other) >= 2 ? other : want;
+}
+/** The column the shoulders are on when the doll is side on. */
+function shoulderColumn(pose) {
+	return pose.facing === "right" ? 3 : 2;
+}
+var HAND = [0, 0];
+/**
+* Where the hand that holds the item is, on the grid (not moved by the pose yet). Side on, the hand is out in
+* front of the chest and goes round with the aim. Facing the viewer it is low beside the hip, facing away it is
+* up beside the shoulder: there the item is clear of the body, so it shows whichever way it points.
+*/
+function handAt(pose, arm) {
+	const angle = pose.aim * Math.PI * 2 / 16;
+	const cos = Math.cos(angle), sin = Math.sin(angle);
+	if (pose.facing === "left" || pose.facing === "right") {
+		HAND[0] = shoulderColumn(pose) + Math.round(3 * cos);
+		HAND[1] = 8 + Math.round(2 * sin);
+	} else {
+		HAND[0] = arm === "armR" ? 6 : -1;
+		HAND[1] = pose.facing === "back" ? 7 : 9;
+	}
+	if (pose.kick) {
+		HAND[0] -= Math.round(cos) * pose.kick;
+		HAND[1] -= Math.round(sin) * pose.kick;
+	}
+	return HAND;
+}
 /**
 * Every pixel of a doll in a pose, in drawing order: `each(x, y, colour, cell, part)` on its frame. The one place
 * that knows where a pixel goes; dollPixels lists what it says and drawDoll draws it, with nothing made on the way.
@@ -12809,29 +13018,73 @@ var PART_CELLS = ORDER$1.map((part) => {
 function eachPixel$1(cells, look, pose, each) {
 	const body = cells ?? WHOLE$1;
 	const down = cells ? sink(body) : 0;
-	for (let p = 0; p < ORDER$1.length; p++) {
-		const part = ORDER$1[p];
-		let dx = pose.x;
-		let dy = pose.y + down;
-		if (part === "legL") {
-			dx += pose.legL[0];
-			dy += pose.legL[1];
-		} else if (part === "legR") {
-			dx += pose.legR[0];
-			dy += pose.legR[1];
-		} else {
-			dy += pose.upperY + (part === "armL" ? pose.armL : part === "armR" ? pose.armR : 0);
-			dx += part === "armL" ? pose.armLX : part === "armR" ? pose.armRX : 0;
-		}
-		const list = PART_CELLS[p];
+	const side = sideOn(pose);
+	const order = !side ? ORDER$1 : pose.facing === "right" ? ORDER_RIGHT : ORDER_LEFT;
+	const far = !side ? "" : pose.facing === "right" ? "legL" : "legR";
+	const holds = pose.aim >= 0 ? gunArm(body, pose) : "";
+	const standing = !pose.stepL[0] && !pose.stepL[1] && !pose.stepR[0] && !pose.stepR[1] && !pose.upperY;
+	const column = shoulderColumn(pose);
+	let handX = 0, handY = 0;
+	if (holds) {
+		const hand = handAt(pose, holds);
+		handX = hand[0];
+		handY = hand[1];
+	}
+	for (let p = 0; p < order.length; p++) {
+		const part = order[p];
+		if (side && holds && part === holds) continue;
+		drawPart(part);
+	}
+	if (side && holds) drawPart(holds);
+	function drawPart(part) {
+		const leg = part === "legL" || part === "legR";
+		const arm = part === "armL" || part === "armR";
+		const left = part === "legL" || part === "armL";
+		const step = left ? pose.stepL : pose.stepR;
+		const list = CELLS_OF[part];
 		for (let i = 0; i < list.length; i++) {
 			const cell = list[i];
 			if (!body[cell]) continue;
-			const colour = pose.flash ? "#ffffff" : cells ? shownColour(body, look, cell, pose.facing, pose.blink) : cellColour(look, cell, pose.facing, pose.blink);
-			each(2 + cellX(cell) + dx, 2 + cellY(cell) + dy, colour, cell, part);
+			let x = cellX(cell), y = cellY(cell);
+			if (leg) {
+				const row = y - 11;
+				const lean = step[0] * row / 4;
+				x += (left ? pose.legL[0] : pose.legR[0]) + (lean < 0 ? -Math.round(-lean) : Math.round(lean));
+				y += (left ? pose.legL[1] : pose.legR[1]) - (step[1] >= 1 && row >= 2 ? 1 : 0) - (step[1] >= 2 && row >= 4 ? 1 : 0);
+				if (side) {
+					x += left ? 1 : -1;
+					if (part === far && standing) x += pose.facing === "right" ? -1 : 1;
+				}
+			} else {
+				y += pose.upperY;
+				if (arm) {
+					const along = y - pose.upperY - 6;
+					if (part === holds) {
+						const sx = side ? column : x, sy = 6 + pose.upperY, hy = handY + pose.upperY;
+						if (side) {
+							x = sx + Math.round((handX - sx) * along / 4);
+							y = sy + Math.round((hy - sy) * along / 4);
+						} else {
+							const drop = Math.abs(hy - sy), reach = Math.abs(handX - sx);
+							const at = Math.round(along * (drop + reach) / 4);
+							y = sy + Math.sign(hy - sy) * Math.min(at, drop);
+							x = sx + Math.sign(handX - sx) * Math.max(0, at - drop);
+						}
+					} else {
+						y += left ? pose.armL : pose.armR;
+						x += left ? pose.armLX : pose.armRX;
+						if (side) x = column + (left ? pose.armLX : pose.armRX) + (along >= 3 ? left ? pose.swingL : pose.swingR : 0);
+					}
+				}
+			}
+			let colour = pose.flash ? "#ffffff" : cells ? shownColour(body, look, cell, pose.facing, pose.blink) : cellColour(look, cell, pose.facing, pose.blink);
+			if (part === far && !pose.flash) colour = lit(colour, FAR_LIGHT);
+			each(2 + x + pose.x, 2 + y + pose.y + down, colour, cell, part);
 		}
 	}
 }
+/** The shade on the far leg of a doll seen side on. */
+var FAR_LIGHT = "#b4b4c0";
 /** The pixels of a doll in a pose, in drawing order, on its FRAME_WIDTH x FRAME_HEIGHT frame. */
 function dollPixels(cells, look, pose = REST, light) {
 	const out = [];
@@ -12872,12 +13125,24 @@ function dollCanvas(cells, look, pose = REST, scale = 1) {
 }
 /**
 * Where the hands are on the frame in this pose (for something held: see held.ts), and whether the item goes behind
-* the body (the doll faces away).
+* the body. With `pose.aim` set (a doll that aims what it holds) this is the hand of the arm that reaches to the
+* grip, `direction` is the one of the item's 16 drawings to use, and the item is drawn first with the doll over it,
+* so the hand closes on the grip and a stock tucks in behind the body.
 */
 function gripOf(cells, pose = REST) {
+	const body = cells ?? WHOLE$1;
+	if (pose.aim >= 0) {
+		const hand = handAt(pose, gunArm(body, pose));
+		return {
+			x: 2 + hand[0] + pose.x,
+			y: 2 + hand[1] + sink(body) + pose.y + pose.upperY,
+			behind: true,
+			direction: pose.aim
+		};
+	}
 	return {
 		x: 5 + pose.x,
-		y: 10 + sink(cells ?? WHOLE$1) + pose.y + pose.upperY,
+		y: 10 + sink(body) + pose.y + pose.upperY,
 		behind: pose.facing === "back"
 	};
 }
@@ -12968,11 +13233,11 @@ function eachPixel(look, pose, options, each) {
 		let dx = pose.x + left;
 		let dy = pose.y + M;
 		if (part === "legL") {
-			dx += pose.legL[0];
-			dy += pose.legL[1];
+			dx += pose.legL[0] + (pose.stepL[1] ? pose.way : 0);
+			dy += pose.legL[1] - (pose.stepL[1] ? 1 : 0);
 		} else if (part === "legR") {
-			dx += pose.legR[0];
-			dy += pose.legR[1];
+			dx += pose.legR[0] + (pose.stepR[1] ? pose.way : 0);
+			dy += pose.legR[1] - (pose.stepR[1] ? 1 : 0);
 		}
 		for (const c of CELLS) {
 			if (c.part !== part) continue;
@@ -13037,7 +13302,7 @@ function pack(n, v) {
 /**
 * A pose as one number (nothing is made: this runs for every doll of every frame), with `extra` (0 to 15) on top.
 * -1 for a pose with a part moved by a fraction or by more than 8: such a doll is off whole pixels or outside its
-* frame (the margin is 2), and is drawn the plain way.
+* frame (the margin is 2), and is drawn the plain way. The stride and the aim are a second number: strideNumber.
 */
 function poseNumber(p, extra) {
 	let n = extra * 4 + (p.facing === "front" ? 0 : p.facing === "back" ? 1 : p.facing === "left" ? 2 : 3);
@@ -13046,6 +13311,14 @@ function poseNumber(p, extra) {
 	n = pack(pack(pack(pack(n, p.armL), p.armR), p.armLX), p.armRX);
 	return n < 0 ? -1 : n * 4 + (p.blink ? 2 : 0) + (p.flash ? 1 : 0);
 }
+/** The rest of a pose as one number: the stride, the swing of the arms, the aim and its kick. 0 for a doll at rest. */
+function strideNumber(p) {
+	let n = pack(pack(pack(pack(1, p.stepL[0]), p.stepL[1]), p.stepR[0]), p.stepR[1]);
+	n = pack(pack(pack(pack(n, p.swingL), p.swingR), p.way), p.kick);
+	if (n < 0 || p.aim !== (p.aim | 0) || p.aim < -1 || p.aim > 15) return -1;
+	return ((n - STRIDE_REST) * 17 + p.aim + 1) * 2 + (p.flat ? 1 : 0);
+}
+var STRIDE_REST = 6585616520;
 /** What is left of a body, as two numbers. */
 function bodyText(cells) {
 	let a = 2166136261, b = 2654435761;
@@ -13070,9 +13343,9 @@ var DollSprites = class {
 	}
 	/** Doll.drawDoll with the picture kept: the same arguments, the same pixels. */
 	draw(ctx, cells, look, pose = REST, x = 0, y = 0, scale = 1) {
-		const n = poseNumber(pose, 0);
-		if (n >= 0 && this.usable(ctx, x, y)) {
-			const map = this.mapOf(look);
+		const n = poseNumber(pose, 0), m = n < 0 ? -1 : strideNumber(pose);
+		if (m >= 0 && this.usable(ctx, x, y)) {
+			const map = this.mapOf(look, m);
 			const k = cells ? n + bodyText(cells) : n;
 			let had = map.get(k);
 			if (had === void 0 || had === 1) had = this.sighted(look, map, k, had, FRAME_WIDTH, FRAME_HEIGHT, cells, pose, null);
@@ -13090,8 +13363,9 @@ var DollSprites = class {
 	/** Doll.drawCrowd with the picture kept: the same arguments, the same pixels. */
 	drawCrowd(ctx, look, pose = REST, x = 0, y = 0, scale = 1, options = {}) {
 		const n = poseNumber(pose, 8 + (options.down ? 1 : 0) + (options.crawl ? 2 + ((options.phase ?? 0) % 2 === 0 ? 0 : 4) : 0));
-		if (n >= 0 && this.usable(ctx, x, y)) {
-			const map = this.mapOf(look);
+		const m = n < 0 ? -1 : strideNumber(pose);
+		if (m >= 0 && this.usable(ctx, x, y)) {
+			const map = this.mapOf(look, m);
 			let had = map.get(n);
 			if (had === void 0 || had === 1) had = this.sighted(look, map, n, had, 12, 12, null, pose, options);
 			if (had !== 1 && had !== 2) {
@@ -13116,9 +13390,11 @@ var DollSprites = class {
 	usable(ctx, x, y) {
 		return PERF.cache && ctx.imageSmoothingEnabled === false && x === Math.round(x) && y === Math.round(y) && ctx.globalAlpha === 1 && ctx.globalCompositeOperation === "source-over";
 	}
-	mapOf(look) {
-		let map = this.byLook.get(look);
-		if (!map) this.byLook.set(look, map = /* @__PURE__ */ new Map());
+	mapOf(look, stride) {
+		let strides = this.byLook.get(look);
+		if (!strides) this.byLook.set(look, strides = /* @__PURE__ */ new Map());
+		let map = strides.get(stride);
+		if (!map) strides.set(stride, map = /* @__PURE__ */ new Map());
 		return map;
 	}
 	/** A doll with no picture yet. The first sighting is only noted; the second makes the picture, if it fits its frame. */
@@ -13184,6 +13460,7 @@ var doll_exports = /* @__PURE__ */ __exportAll({
 	TEMPLATE: () => TEMPLATE$1,
 	TORSO_BOTTOM: () => 10,
 	TORSO_TOP: () => 6,
+	WALK_FRAMES: () => 8,
 	WIDTH: () => 6,
 	WORK_MS: () => 260,
 	blinkingAt: () => blinkingAt,
@@ -13203,6 +13480,7 @@ var doll_exports = /* @__PURE__ */ __exportAll({
 	drawCrowd: () => drawCrowd,
 	drawDoll: () => drawDoll,
 	facingOf: () => facingOf,
+	frameOf: () => frameOf,
 	fresh: () => fresh,
 	gripOf: () => gripOf,
 	legLength: () => legLength,
@@ -13215,6 +13493,7 @@ var doll_exports = /* @__PURE__ */ __exportAll({
 	restPose: () => restPose,
 	shownColour: () => shownColour,
 	sink: () => sink,
+	stridePose: () => stridePose,
 	torn: () => torn,
 	walkPose: () => walkPose,
 	workPose: () => workPose
@@ -13525,92 +13804,6 @@ var hurt_exports = /* @__PURE__ */ __exportAll({
 	trace: () => trace,
 	zoneOf: () => zoneOf
 });
-// src/doll/held.ts
-var held_exports = /* @__PURE__ */ __exportAll({
-	BLASTER: () => BLASTER,
-	HELD_DIRECTIONS: () => 16,
-	TINY_BLASTER: () => TINY_BLASTER,
-	drawHeld: () => drawHeld,
-	heldDirection: () => heldDirection,
-	heldPixels: () => heldPixels,
-	heldProblems: () => heldProblems
-});
-/** A small blaster, the sample item (6 x 2). */
-var BLASTER = {
-	pal: [
-		"#0b0d10",
-		"#59626f",
-		"#9aa5b3",
-		"#ff5a4f"
-	],
-	rows: [".11123", ".0...."],
-	gripX: 1,
-	gripY: 0
-};
-/** The blaster for the 3 x 8 crowd doll: two pixels. */
-var TINY_BLASTER = {
-	pal: ["#59626f", "#ff5a4f"],
-	rows: ["01"],
-	gripX: 0,
-	gripY: 0
-};
-function paletteIndex(char) {
-	return char >= "a" ? char.charCodeAt(0) - 87 : Number(char);
-}
-/** Problems in a piece of art (uneven rows, a colour not in the palette, a grip outside it). Empty when sound. */
-function heldProblems(art) {
-	const problems = [];
-	if (!art.rows.length) return ["no rows"];
-	const width = art.rows[0].length;
-	art.rows.forEach((row, y) => {
-		if (row.length !== width) problems.push(`row ${y} is ${row.length} wide, not ${width}`);
-		for (const char of row) {
-			if (char === ".") continue;
-			const index = paletteIndex(char);
-			if (!Number.isInteger(index) || index < 0 || index >= art.pal.length) problems.push(`row ${y} uses "${char}", which is not in the palette`);
-		}
-	});
-	if (art.gripX < 0 || art.gripX >= width || art.gripY < 0 || art.gripY >= art.rows.length) problems.push("the grip is outside the art");
-	return problems;
-}
-/** The drawn direction nearest to an angle (radians, 0 = right, clockwise on screen), 0 to directions - 1. */
-function heldDirection(angle, directions = 16) {
-	const step = Math.PI * 2 / directions;
-	return (Math.round(angle / step) % directions + directions) % directions;
-}
-/**
-* The art pointing in one of its directions, as pixels from the grip. Pointing left it is turned over so its top
-* stays up. Where two pixels land on one, the part nearer the hand shows.
-*/
-function heldPixels(art, direction, directions = 16) {
-	const angle = direction * Math.PI * 2 / directions;
-	const cos = Math.cos(angle);
-	const sin = Math.sin(angle);
-	const upright = cos < -.01 ? -1 : 1;
-	const taken = /* @__PURE__ */ new Map();
-	for (let column = art.rows[0].length - 1; column >= 0; column--) art.rows.forEach((row, rowIndex) => {
-		const char = row[column];
-		if (char === ".") return;
-		const along = column - art.gripX;
-		const across = (rowIndex - art.gripY) * upright;
-		const x = Math.round(along * cos - across * sin);
-		const y = Math.round(along * sin + across * cos);
-		taken.set(`${x},${y}`, {
-			x,
-			y,
-			colour: art.pal[paletteIndex(char)]
-		});
-	});
-	return Array.from(taken.values());
-}
-/** Draw the art at a grip point on a canvas, each pixel `scale` canvas pixels. */
-function drawHeld(ctx, art, direction, x, y, scale = 1, directions = 16) {
-	const s = Math.max(1, Math.round(scale));
-	for (const p of heldPixels(art, direction, directions)) {
-		ctx.fillStyle = p.colour;
-		ctx.fillRect(x + p.x * s, y + p.y * s, s, s);
-	}
-}
 // src/doll/font.ts
 var font_exports = /* @__PURE__ */ __exportAll({
 	GLYPH_HEIGHT: () => 5,

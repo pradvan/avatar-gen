@@ -97,8 +97,9 @@ function eachPixel(look: DollLook, pose: Pose, options: CrowdOptions, each: (x: 
     const part = ORDER[p]!;
     let dx = pose.x + left;
     let dy = pose.y + M;
-    if (part === 'legL') { dx += pose.legL[0]; dy += pose.legL[1]; }
-    else if (part === 'legR') { dx += pose.legR[0]; dy += pose.legR[1]; }
+    // (a leg off the ground in a stride is a pixel up and a pixel the way it goes: all a 3 x 8 doll can show)
+    if (part === 'legL') { dx += pose.legL[0] + (pose.stepL[1] ? pose.way : 0); dy += pose.legL[1] - (pose.stepL[1] ? 1 : 0); }
+    else if (part === 'legR') { dx += pose.legR[0] + (pose.stepR[1] ? pose.way : 0); dy += pose.legR[1] - (pose.stepR[1] ? 1 : 0); }
     for (const c of CELLS) {
       if (c.part !== part) continue;
       each(c.x + dx, c.y + dy, white ? '#ffffff' : crowdColour(look, c.x, c.y, pose.facing), part);

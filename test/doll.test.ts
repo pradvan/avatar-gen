@@ -127,9 +127,67 @@ describe('poses', () => {
     for (let phase = 0; phase < 4; phase++) {
       const pose = Doll.walkPose(Doll.restPose(), phase, 1);
       keys.add(Doll.poseKey(pose));
-      expect(pose.legL[1] < 0 && pose.legR[1] < 0).toBe(false);
+      expect(pose.stepL[1] > 0 && pose.stepR[1] > 0).toBe(false);
     }
-    expect(keys.size).toBe(3);
+    expect(keys.size).toBe(4);
+  });
+
+  it('strides in eight frames: a foot lands ahead, the body sinks, the other leg comes through', () => {
+    expect(Doll.WALK_FRAMES).toBe(8);
+    const at = (f: number, dx = 1, dy = 0) => Doll.stridePose(Doll.restPose('right'), f, dx, dy);
+    // going across: the lead foot two pixels ahead and the other two behind, both down
+    expect(at(0)).toMatchObject({ stepR: [2, 0], stepL: [-2, 0], upperY: 0 });
+    expect(at(1)).toMatchObject({ stepR: [1, 0], stepL: [-1, 0], upperY: 1 });
+    expect(at(2)).toMatchObject({ stepR: [0, 0], stepL: [0, 1], upperY: 0 });
+    expect(at(3)).toMatchObject({ stepR: [-1, 0], stepL: [1, 1] });
+    // the second step is the first with the legs changed over
+    for (let f = 0; f < 4; f++) { expect(at(f + 4).stepL).toEqual(at(f).stepR); expect(at(f + 4).stepR).toEqual(at(f).stepL); }
+    // never both feet off the ground, never a foot off the ground under a sunk body
+    for (let f = 0; f < 8; f++) { const p = at(f); expect(p.stepL[1] > 0 && p.stepR[1] > 0).toBe(false); expect(p.upperY === 1 && (p.stepL[1] > 0 || p.stepR[1] > 0)).toBe(false); }
+    // going the other way the legs swing the other way; up or down the screen they only lift
+    expect(at(0, -1).stepR).toEqual([-2, 0]);
+    for (let f = 0; f < 8; f++) { const p = at(f, 0, 1); expect([p.stepL[0], p.stepR[0]]).toEqual([0, 0]); }
+    expect(at(2, 0, -1).stepL).toEqual([0, 1]);
+    // on a slant the reach is shorter
+    expect(Math.abs(at(0, 1, 1).stepR[0])).toBe(1);
+    // a hanging arm swings against its leg
+    expect(at(0).swingR).toBe(-1); expect(at(0).swingL).toBe(1);
+    expect(Doll.frameOf(0)).toBe(0); expect(Doll.frameOf(Doll.STRIDE_CELLS)).toBe(2); expect(Doll.frameOf(Doll.STRIDE_CELLS * 4)).toBe(0);
+    for (let w = 0; w < 30; w += 0.25) expect(Math.floor(Doll.frameOf(w) / 2)).toBe(Doll.phaseOf(w));
+  });
+
+  it('swings a leg from the hip: the hip stays, the foot goes, and a lifted foot is off the ground', () => {
+    const look = Doll.dollLook(resolveIdentity(808));
+    const legs = (pose: Pose) => Doll.dollPixels(null, look, pose).filter((p) => p.part === 'legL' || p.part === 'legR');
+    const spread = legs(Doll.stridePose(Doll.restPose('right'), 0, 1));
+    const hipRow = Doll.MARGIN + 11, soles = Doll.SOLES_ROW;
+    const xs = (ps: typeof spread, y: number) => ps.filter((p) => p.y === y).map((p) => p.x);
+    expect(Math.max(...xs(spread, hipRow)) - Math.min(...xs(spread, hipRow))).toBe(1); // side on: one leg behind the other
+    expect(Math.max(...xs(spread, soles)) - Math.min(...xs(spread, soles))).toBe(5); // the feet four apart
+    const passing = legs(Doll.stridePose(Doll.restPose('right'), 2, 1));
+    expect(passing.filter((p) => p.part === 'legL').every((p) => p.y < soles)).toBe(true);
+    expect(passing.filter((p) => p.part === 'legR').some((p) => p.y === soles)).toBe(true);
+    // every frame of every walk stays on the doll's frame
+    for (const facing of Doll.FACINGS) for (let f = 0; f < 8; f++) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [1, 1]]) {
+      for (const p of Doll.dollPixels(null, look, Doll.stridePose(Doll.restPose(facing), f, dx!, dy!))) {
+        expect(p.x >= 0 && p.x < Doll.FRAME_WIDTH && p.y >= 0 && p.y < Doll.FRAME_HEIGHT).toBe(true);
+      }
+    }
+  });
+
+  it('side on is a body seen from the side: narrower, the far leg in shade, an arm over the chest', () => {
+    const look = Doll.dollLook(resolveIdentity(808));
+    const width = (pose: Pose, from: number) => { const xs = Doll.dollPixels(null, look, pose).filter((p) => p.y >= Doll.MARGIN + from).map((p) => p.x); return Math.max(...xs) - Math.min(...xs) + 1; };
+    expect(width(Doll.restPose('front'), 6)).toBe(6);
+    expect(width(Doll.restPose('right'), 6)).toBe(4);
+    expect(width({ ...Doll.restPose('right'), flat: true }, 6)).toBe(6);
+    const right = Doll.dollPixels(null, look, Doll.restPose('right')), left = Doll.dollPixels(null, look, Doll.restPose('left'));
+    const shade = (ps: typeof right, part: string) => new Set(ps.filter((p) => p.part === part && p.y === Doll.MARGIN + 12).map((p) => p.colour));
+    expect([...shade(right, 'legL')]).not.toEqual([...shade(right, 'legR')]);
+    expect([...shade(left, 'legR')]).toEqual([...shade(right, 'legL')]);
+    // left is right turned over
+    const turned = (ps: typeof right) => ps.filter((p) => p.y >= Doll.MARGIN + 6).map((p) => `${Doll.FRAME_WIDTH - 1 - p.x},${p.y}`).sort();
+    expect(turned(left)).toEqual(right.filter((p) => p.y >= Doll.MARGIN + 6).map((p) => `${p.x},${p.y}`).sort());
   });
 
   it('hauls itself along on its hands with no legs: reach, haul, reach, haul', () => {
@@ -213,14 +271,16 @@ describe('the clock', () => {
       const p = Doll.dollPoseAt(seed, t, { calm: true });
       expect(p.blink || p.upperY !== 0).toBe(false);
     }
-    expect(Doll.dollPoseAt(seed, 0, { calm: true, moving: true, walked: Doll.STRIDE_CELLS, dirX: 1 }).legL).toEqual([1, -1]);
+    expect(Doll.dollPoseAt(seed, 0, { calm: true, moving: true, walked: Doll.STRIDE_CELLS, dirX: 1 }).stepL).toEqual([0, 1]);
   });
 
   it('walks or crawls by the ground covered', () => {
     const phases = [0, 1, 2, 3].map((q) => Doll.dollPoseAt(seed, 0, { moving: true, walked: q * Doll.STRIDE_CELLS + 0.1, dirX: 1, facing: 'right' }));
-    expect(phases[1]!.legL).toEqual([1, -1]);
-    expect(phases[3]!.legR).toEqual([1, -1]);
-    expect(phases[0]!.upperY).toBe(1);
+    expect(phases[1]!.stepL).toEqual([0, 1]);
+    expect(phases[3]!.stepR).toEqual([0, 1]);
+    expect(phases[0]!.stepR).toEqual([2, 0]);
+    // the body sinks in the second half of each quarter with the feet down
+    expect(Doll.dollPoseAt(seed, 0, { moving: true, walked: Doll.STRIDE_CELLS * 0.6, dirX: 1, facing: 'right' }).upperY).toBe(1);
     expect(Doll.dollPoseAt(seed, 0, { crawl: true, moving: true, walked: 0, dirX: 1 }).armLX).toBe(1);
     expect(Doll.dollPoseAt(seed, 0, { crawl: true })).toMatchObject({ armL: 1, armR: 1 });
   });
@@ -289,6 +349,57 @@ describe('drawing', () => {
     expect(data[3]).toBe(0);
   });
 
+  const seed = 4242;
+  it('aims what it holds: an arm reaches to the grip in all 16 directions, and the grip is clear of the body', () => {
+    const look = Doll.dollLook(resolveIdentity(808));
+    for (let d = 0; d < 16; d++) {
+      const angle = (d * Math.PI * 2) / 16, facing = Doll.facingOf(angle);
+      const pose = Doll.dollPoseAt(seed, 0, { calm: true, facing, aim: angle });
+      expect(pose.aim).toBe(d);
+      const grip = Doll.gripOf(null, pose);
+      expect(grip).toMatchObject({ behind: true, direction: d });
+      const pixels = Doll.dollPixels(null, look, pose);
+      // a hand (skin) is on the grip, at the end of a sleeve, and it is the last thing drawn there
+      const there = pixels.filter((p) => p.x === grip.x && p.y === grip.y);
+      expect(there.length).toBeGreaterThan(0);
+      expect(there[there.length - 1]!.colour).toBe(look.skin);
+      expect(there[there.length - 1]!.part.startsWith('arm')).toBe(true);
+      // on the frame (so a kept picture holds it), and off the head and the chest: what is held shows
+      for (const p of pixels) expect(p.x >= 0 && p.x < Doll.FRAME_WIDTH && p.y >= 0 && p.y < Doll.FRAME_HEIGHT).toBe(true);
+      const gx = grip.x - Doll.MARGIN;
+      if (facing === 'front' || facing === 'back') expect(gx === -1 || gx === Doll.WIDTH).toBe(true);
+      else expect(facing === 'right' ? gx >= 5 : gx <= 0).toBe(true);
+    }
+    // facing away the hand is up by the shoulder, so a barrel pointing up stands clear beside the head
+    expect(Doll.gripOf(null, Doll.dollPoseAt(seed, 0, { calm: true, facing: 'back', aim: -Math.PI / 2 })).y).toBe(Doll.MARGIN + 7);
+    // the side it holds on follows the aim, and changes hands only straight up and straight down
+    const side = (d: number) => Doll.gripOf(null, Doll.dollPoseAt(seed, 0, { calm: true, facing: Doll.facingOf((d * Math.PI) / 8), aim: (d * Math.PI) / 8 })).x - Doll.MARGIN;
+    expect([3, 4, 12, 13].map(side)).toEqual([6, 6, 6, 6]);
+    expect([5, 11].map(side)).toEqual([-1, -1]);
+    for (const d of [0, 1, 2, 5, 6, 7, 8, 9, 10, 13, 14, 15]) expect(Math.abs(side(d) - side((d + 1) % 16))).toBeLessThanOrEqual(2);
+  });
+
+  it('takes the kick of a shot in the arm, holds with the arm that is left, and puts the gun down to crawl or work', () => {
+    const aimed = (extra: object, body: Uint8Array | null = null) => { const pose = Doll.dollPoseAt(seed, 1030, { calm: true, facing: 'right', aim: 0, ...extra }); return { pose, grip: Doll.gripOf(body, pose) }; };
+    const still = aimed({}), shot = aimed({ shotAt: 1000 });
+    expect(shot.pose).toMatchObject({ kick: 1, x: 0 });
+    expect(shot.grip.x).toBe(still.grip.x - 1);
+    expect(aimed({ shotAt: 900 }).pose.kick).toBe(0);
+    // an arm shot off: the other one holds, on its own side when facing the viewer
+    const oneArm = Doll.fresh();
+    for (const c of Doll.living(oneArm)) if (Doll.partOf(c) === 'armR') oneArm[c] = 0;
+    const front = Doll.dollPoseAt(seed, 0, { calm: true, facing: 'front', aim: Math.PI / 2 });
+    expect(Doll.gripOf(null, front).x).toBe(Doll.MARGIN + Doll.WIDTH);
+    expect(Doll.gripOf(oneArm, front).x).toBe(Doll.MARGIN - 1);
+    expect(Doll.dollPixels(oneArm, Doll.dollLook(resolveIdentity(808)), front).some((p) => p.part === 'armL' && p.x === Doll.MARGIN - 1)).toBe(true);
+    expect(Doll.dollPoseAt(seed, 0, { crawl: true, aim: 0 }).aim).toBe(-1);
+    expect(Doll.dollPoseAt(seed, 0, { work: 'weld', aim: 0 }).aim).toBe(-1);
+    // it walks while it aims, and backs away from where it aims
+    const back = Doll.dollPoseAt(seed, 0, { facing: 'right', aim: 0, moving: true, dirX: -1, dirY: 0, walked: 0 });
+    expect(back).toMatchObject({ aim: 0, stepR: [-2, 0] });
+    expect(new Set([{ aim: null }, { aim: 0 }, { aim: 0, shotAt: 1000 }].map((e) => Doll.poseKey(aimed(e).pose))).size).toBe(3);
+  });
+
   it('holds things at the hands, lower when sunk, behind when facing away', () => {
     expect(Doll.gripOf(null)).toEqual({ x: 5, y: 10, behind: false });
     expect(Doll.gripOf(null, { ...Doll.restPose('back'), upperY: 1 })).toEqual({ x: 5, y: 11, behind: true });
@@ -315,6 +426,12 @@ const CASES: Array<[string, () => Uint8Array | null, () => Pose]> = [
   ...Doll.FACINGS.map((f): [string, () => null, () => Pose] => [f, () => null, () => Doll.restPose(f)]),
   ['walk1', () => null, () => Doll.walkPose(Doll.restPose('right'), 1, 1)],
   ['walk3', () => null, () => Doll.walkPose(Doll.restPose('left'), 3, -1)],
+  ['stride0', () => null, () => Doll.stridePose(Doll.restPose('right'), 0, 1)],
+  ['stride3', () => null, () => Doll.stridePose(Doll.restPose('front'), 3, 0, 1)],
+  ['aim0', () => null, () => ({ ...Doll.restPose('right'), aim: 0 })],
+  ['aim4', () => null, () => ({ ...Doll.restPose('front'), aim: 4 })],
+  ['aim9', () => null, () => ({ ...Doll.restPose('left'), aim: 9, kick: 1 })],
+  ['aim12', () => null, () => ({ ...Doll.restPose('back'), aim: 12 })],
   ['blink', () => null, () => ({ ...Doll.restPose(), blink: true })],
   ['flash', () => null, () => ({ ...Doll.restPose('right'), flash: true })],
   ['hurt', hurt, () => Doll.restPose()],
@@ -337,52 +454,82 @@ function dollHashes(): Record<string, string> {
 const DOLL_GOLDEN: Record<string, string> = {
   '808 front': 'e5b817f6',
   '808 back': '7491092e',
-  '808 left': 'dfa7ff91',
-  '808 right': '4c0739cd',
-  '808 walk1': '545c8f53',
-  '808 walk3': '16dc2d7d',
+  '808 left': '449bf4a2',
+  '808 right': 'ca2e1ee8',
+  '808 walk1': 'bfd61ede',
+  '808 walk3': 'a6b78d7c',
+  '808 stride0': 'ce92cd10',
+  '808 stride3': '17dce00c',
+  '808 aim0': 'd61e1dcb',
+  '808 aim4': '56343a94',
+  '808 aim9': 'e11ca9f0',
+  '808 aim12': '76a9d4cf',
   '808 blink': 'e5b817f6',
-  '808 flash': 'fbd85156',
+  '808 flash': '7ba24423',
   '808 hurt': 'd791a144',
   '808 crawl': '74974c47',
   '101 pirate front': '6d274c4b',
   '101 pirate back': '293c9244',
-  '101 pirate left': '57117cbf',
-  '101 pirate right': '244d291f',
-  '101 pirate walk1': '85d3ae35',
-  '101 pirate walk3': '8bc7bdab',
+  '101 pirate left': '44fecd4c',
+  '101 pirate right': 'e69f16de',
+  '101 pirate walk1': 'df930020',
+  '101 pirate walk3': 'd03fd5ce',
+  '101 pirate stride0': '27b83ed6',
+  '101 pirate stride3': 'd3cc10d1',
+  '101 pirate aim0': 'fea29bb9',
+  '101 pirate aim4': '58aa7aad',
+  '101 pirate aim9': '15990f74',
+  '101 pirate aim12': '4658988f',
   '101 pirate blink': '94e532a4',
-  '101 pirate flash': 'fbd85156',
+  '101 pirate flash': '7ba24423',
   '101 pirate hurt': '8b73833',
   '101 pirate crawl': '270813fb',
   '4242 front': '443ad646',
   '4242 back': 'a377715d',
-  '4242 left': 'e7ac86a2',
-  '4242 right': '5ca3573a',
-  '4242 walk1': 'd1deafb6',
-  '4242 walk3': 'b2a5f888',
+  '4242 left': 'ef5ffc4b',
+  '4242 right': '83edabfd',
+  '4242 walk1': 'e1479e5b',
+  '4242 walk3': 'd3bcad0d',
+  '4242 stride0': '5744cb1d',
+  '4242 stride3': '615dad9c',
+  '4242 aim0': 'fd3bc64c',
+  '4242 aim4': '472eb6a4',
+  '4242 aim9': '6062a3bd',
+  '4242 aim12': 'feb91218',
   '4242 blink': 'b5d31fe6',
-  '4242 flash': 'fbd85156',
+  '4242 flash': '7ba24423',
   '4242 hurt': '18810459',
   '4242 crawl': 'c8caee5c',
   '303 patrol_guard front': 'f05db44e',
   '303 patrol_guard back': '9aa93fbe',
-  '303 patrol_guard left': '7022b81',
-  '303 patrol_guard right': 'e94ff08d',
-  '303 patrol_guard walk1': '8218ea7f',
-  '303 patrol_guard walk3': '1e732895',
+  '303 patrol_guard left': '334f4e7a',
+  '303 patrol_guard right': '1cae2c48',
+  '303 patrol_guard walk1': '3d8b47da',
+  '303 patrol_guard walk3': 'b3ba0c00',
+  '303 patrol_guard stride0': 'feae25fc',
+  '303 patrol_guard stride3': 'd1c21afc',
+  '303 patrol_guard aim0': '3d205b6f',
+  '303 patrol_guard aim4': '88cd3d3c',
+  '303 patrol_guard aim9': 'f18ded8',
+  '303 patrol_guard aim12': '6be41bb',
   '303 patrol_guard blink': 'f05db44e',
-  '303 patrol_guard flash': 'fbd85156',
+  '303 patrol_guard flash': '7ba24423',
   '303 patrol_guard hurt': 'f465c7c4',
   '303 patrol_guard crawl': '8e5166b5',
   '77 miner front': 'bd33ed3e',
   '77 miner back': '686f25e9',
-  '77 miner left': '39970d76',
-  '77 miner right': '8ea1bc6',
-  '77 miner walk1': 'bac953a2',
-  '77 miner walk3': '116ea980',
+  '77 miner left': '424fac33',
+  '77 miner right': '887a77bd',
+  '77 miner walk1': '9688c79f',
+  '77 miner walk3': 'ca516749',
+  '77 miner stride0': 'e0f31c2d',
+  '77 miner stride3': 'c5274014',
+  '77 miner aim0': '2ed143cc',
+  '77 miner aim4': '85f8e898',
+  '77 miner aim9': '548babbb',
+  '77 miner aim12': '62662526',
   '77 miner blink': '3a768e2a',
-  '77 miner flash': 'fbd85156',
+  '77 miner flash': '7ba24423',
   '77 miner hurt': 'f33b542d',
   '77 miner crawl': '95a7b6e8',
 };

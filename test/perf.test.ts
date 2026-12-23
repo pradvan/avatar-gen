@@ -395,7 +395,7 @@ describe('the dolls', () => {
     const scene = (draw: (ctx: CanvasRenderingContext2D, i: number, n: number, pose: K.Doll.Pose, cells: Uint8Array | null, x: number, y: number, s: number, opt: K.Doll.CrowdOptions) => void) => {
       const { canvas, ctx } = blank(300, 220);
       for (let i = 0; i < 8; i++) for (let n = 0; n < 6; n++) {
-        const pose = K.Doll.dollPoseAt(i + 1, 300 + n * 517, { facing: (['front', 'back', 'left', 'right'] as const)[(i + n) % 4], moving: n % 2 === 0, dirX: 1, walked: n * 3.5 + i, hitAt: n === 3 ? 300 + n * 517 - 20 : null });
+        const pose = K.Doll.dollPoseAt(i + 1, 300 + n * 517, { facing: (['front', 'back', 'left', 'right'] as const)[(i + n) % 4], moving: n % 2 === 0, dirX: 1, walked: n * 3.5 + i, hitAt: n === 3 ? 300 + n * 517 - 20 : null, dirY: n === 2 ? 1 : undefined, aim: n === 1 || n === 2 ? i * 0.8 + n : null, shotAt: n === 1 && i % 2 ? 300 + n * 517 - 10 : null });
         draw(ctx, i, n, pose, i % 3 === 1 ? hurt : null, n * 48 + 2, i * 26 + 1, 1 + (n % 2), { down: n === 4, crawl: n === 5, phase: i });
       }
       return canvas;
