@@ -3,6 +3,11 @@
 What changed in avatar-gen, newest first. A game takes a copy of `bundle/` (never a dependency): read the entry for
 the version you copy before you swap it in.
 
+## After 0.2.1 (2026-12-23, no new version number)
+
+- The shared list at version 15, in the drop-in files too: addresses and their seeds, the vehicles, the carrier
+  HSC-07 and the buildings. A copy of `bundle/` taken before this carries version 14.
+
 ## 0.2.1 (2026-12-23)
 
 - The shared list at version 14: The Cantina (a deck of Freeport: `sceneFor` gives the station), three more star
