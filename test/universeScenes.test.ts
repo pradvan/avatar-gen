@@ -170,6 +170,7 @@ describe('sceneFor', () => {
       hangar: 'hangarbay', arrivals: 'freeport', admin: 'freeport', brig: 'freeport', cantina: 'freeport',
       boarding: 'nebula', shipbreakers: 'nebula', tankfarm: 'nebula', rockmine: 'nebula',
       dustworks: 'dust', icestation: 'frost', breakwater: 'planet', foundry: 'planet', greenwater: 'planet',
+      kestrel: 'hangar',
     };
     expect(Object.keys(want)).toEqual(Object.keys(U.PLACES));
     for (const id of Object.keys(U.PLACES) as U.PlaceId[]) {

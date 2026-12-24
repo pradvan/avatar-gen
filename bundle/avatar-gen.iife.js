@@ -2513,7 +2513,7 @@ var AvatarGen = (function(exports) {
 	}
 	// src/universe/universe.mjs
 	/** Bumped by one on every change to this file's data. A copy says which it is. */
-	var VERSION = 15;
+	var VERSION = 18;
 	/**
 	* The six factions. colour: the one colour a side is known by everywhere (flags, names, standings). emblem: its sign in
 	* words. mark: the shape it wears on the chest. home: its home station. family, glass, door: how it builds its ships
@@ -3455,18 +3455,20 @@ var AvatarGen = (function(exports) {
 			to: "homewaters"
 		}
 	};
-	/** The kinds of place. A region, a station and a planet are flown to; a deck is walked. */
+	/** The kinds of place. A region, a station and a planet are flown to; a deck is walked; a ship is a big ship that is a place of her own (CAPITALS has her under the same id): flown to, and walked aboard. */
 	var PLACE_KINDS = [
 		"region",
 		"station",
 		"planet",
-		"deck"
+		"deck",
+		"ship"
 	];
 	/**
 	* The atlas: every place, by id. kind: a PLACE_KINDS word. in: the place it stands in (a deck on its station, a
 	* station in its region), or null. system: the star system it is in, where it is in one (what stands in it is there
 	* too: systemOf). owner: the faction whose it is, or null. ships: the ships a deck is set aboard.
-	* about: one line on what it is.
+	* over: the planet a big ship is at home over. She sails: where she stands for a mission is stationOf(), and where
+	* she is on a day when nobody says is whereOn(). about: one line on what it is.
 	*/
 	var PLACES = {
 		deep: {
@@ -3662,6 +3664,15 @@ var AvatarGen = (function(exports) {
 			in: "verdance",
 			owner: null,
 			about: "A water works in the fens of Verdance."
+		},
+		kestrel: {
+			name: "HSC-07 Kestrel",
+			kind: "ship",
+			in: null,
+			system: "ochre",
+			over: "dust",
+			owner: null,
+			about: "A drop carrier, at home over Dust, her walkers in the hangar. She sails to wherever the drop is."
 		}
 	};
 	/** The kinds of world there are, as the planet kit draws them from the ground and from space. */
@@ -3931,9 +3942,931 @@ var AvatarGen = (function(exports) {
 	function regionOf(place) {
 		return whereIs(place).find((p) => PLACES[p].kind === "region") || null;
 	}
+	var own$2 = (o, id) => typeof id === "string" && Object.prototype.hasOwnProperty.call(o, id);
+	/** The star system a place is in: its own, or that of what it stands in; null when it is in none (open space). */
+	function systemOf(place) {
+		const id = whereIs(place).find((p) => PLACES[p].system);
+		return id ? PLACES[id].system : null;
+	}
+	/** The universe of a system, a galaxy or a place; null when there is none. */
+	function universeOf(key) {
+		const sys = own$2(SYSTEMS, key) ? key : own$2(GALAXIES, key) ? null : systemOf(key);
+		const gal = sys ? SYSTEMS[sys].galaxy : own$2(GALAXIES, key) ? key : null;
+		return gal ? GALAXIES[gal].universe : null;
+	}
+	/**
+	* What rolls on a street or flies low over it, smallest first. len: metres. ground: it keeps to the road. drive: what
+	* it rides on at each tech level (TECHS). ship: the ship it is, by any name shipOf knows, when it is one. paint:
+	* "civil" (any colour its owner liked) or "side" (its owner's faction paint). The ship kit draws every one of these;
+	* the planet kit puts them in its streets and skies.
+	*/
+	var VEHICLES = {
+		buggy: {
+			name: "Buggy",
+			len: 2.9,
+			ground: true,
+			drive: {
+				1: "wheels",
+				2: "hover",
+				3: "hover"
+			},
+			ship: null,
+			paint: "civil"
+		},
+		groundcar: {
+			name: "Ground Car",
+			len: 3.6,
+			ground: true,
+			drive: {
+				1: "wheels",
+				2: "hover",
+				3: "hover"
+			},
+			ship: null,
+			paint: "civil"
+		},
+		van: {
+			name: "Van",
+			len: 4.4,
+			ground: true,
+			drive: {
+				1: "wheels",
+				2: "hover",
+				3: "hover"
+			},
+			ship: null,
+			paint: "civil"
+		},
+		hardtop: {
+			name: "Hardtop Cruiser",
+			len: 5.4,
+			ground: false,
+			drive: {
+				1: "jets",
+				2: "jets",
+				3: "jets"
+			},
+			ship: "car",
+			paint: "civil"
+		},
+		shuttle: {
+			name: "Shuttle",
+			len: 8,
+			ground: false,
+			drive: {
+				1: "jets",
+				2: "jets",
+				3: "jets"
+			},
+			ship: "shuttle",
+			paint: "side"
+		},
+		courier: {
+			name: "Courier",
+			len: 10,
+			ground: false,
+			drive: {
+				1: "jets",
+				2: "jets",
+				3: "jets"
+			},
+			ship: "courier",
+			paint: "side"
+		},
+		hauler: {
+			name: "Hauler",
+			len: 20,
+			ground: false,
+			drive: {
+				1: "jets",
+				2: "jets",
+				3: "jets"
+			},
+			ship: "hauler",
+			paint: "side"
+		}
+	};
+	/**
+	* The rooms of a big ship or a building: more kinds than the seven a small ship is cut into (ROOMS, which stay as
+	* they are). as: the small-ship room it counts as when a kit has only those seven. crewed: it needs air to work.
+	*/
+	var BIG_ROOMS = {
+		bridge: {
+			name: "Bridge",
+			as: "bridge",
+			crewed: true
+		},
+		warroom: {
+			name: "War Room",
+			as: "bridge",
+			crewed: true
+		},
+		engineering: {
+			name: "Engineering",
+			as: "reactor",
+			crewed: true
+		},
+		hangar: {
+			name: "Hangar Deck",
+			as: "cargo",
+			crewed: true
+		},
+		airlock: {
+			name: "Airlock",
+			as: "cargo",
+			crewed: false
+		},
+		ready: {
+			name: "Ready Room",
+			as: "crew",
+			crewed: true
+		},
+		quarters: {
+			name: "Quarters",
+			as: "crew",
+			crewed: true
+		},
+		berths: {
+			name: "Crew Quarters",
+			as: "crew",
+			crewed: true
+		},
+		heads: {
+			name: "Heads and Showers",
+			as: "crew",
+			crewed: true
+		},
+		mess: {
+			name: "Mess Hall",
+			as: "crew",
+			crewed: true
+		},
+		medbay: {
+			name: "Medbay",
+			as: "crew",
+			crewed: true
+		},
+		lounge: {
+			name: "Observation Lounge",
+			as: "crew",
+			crewed: true
+		},
+		sim: {
+			name: "Sim Room",
+			as: "crew",
+			crewed: true
+		},
+		market: {
+			name: "Market",
+			as: "cargo",
+			crewed: true
+		},
+		cargo: {
+			name: "Cargo Hold",
+			as: "cargo",
+			crewed: false
+		},
+		workshop: {
+			name: "Workshop",
+			as: "cargo",
+			crewed: true
+		},
+		range: {
+			name: "Firing Range",
+			as: "weapons",
+			crewed: true
+		},
+		magazine: {
+			name: "Magazine",
+			as: "weapons",
+			crewed: false
+		},
+		corridor: {
+			name: "Corridor",
+			as: "crew",
+			crewed: true
+		},
+		lift: {
+			name: "Lift",
+			as: "crew",
+			crewed: true
+		},
+		empty: {
+			name: "Empty Room",
+			as: "cargo",
+			crewed: false
+		}
+	};
+	/**
+	* The capital ships: too big for a type, each her own. name: her designation. len: metres. hull: her hull's id in
+	* the ship kit. decks: her decks by number, top first (0 is the bridge, up the island). rooms: [id, a BIG_ROOMS kind,
+	* deck] for each. lifts: each lift and the decks it stops at. mounts: [id, class, a gun kind of the ship kit]. game:
+	* the game you walk her in. maker: null until the lore says whose she is.
+	*/
+	var CAPITALS = { kestrel: {
+		name: "HSC-07",
+		type: "Drop Carrier",
+		hull: "kestrel",
+		len: 275,
+		maker: null,
+		role: "war",
+		game: "hardstep",
+		drives: 4,
+		airlocks: 3,
+		decks: {
+			0: "Bridge",
+			1: "Crew Deck",
+			2: "Hangar Deck",
+			3: "Supply Deck"
+		},
+		rooms: [
+			[
+				"bridge",
+				"bridge",
+				0
+			],
+			[
+				"war",
+				"warroom",
+				1
+			],
+			[
+				"corridor",
+				"corridor",
+				1
+			],
+			[
+				"quarters",
+				"quarters",
+				1
+			],
+			[
+				"berths",
+				"berths",
+				1
+			],
+			[
+				"heads",
+				"heads",
+				1
+			],
+			[
+				"mess",
+				"mess",
+				1
+			],
+			[
+				"sim",
+				"sim",
+				1
+			],
+			[
+				"medbay",
+				"medbay",
+				1
+			],
+			[
+				"lounge",
+				"lounge",
+				1
+			],
+			[
+				"empty-1a",
+				"empty",
+				1
+			],
+			[
+				"hangar",
+				"hangar",
+				2
+			],
+			[
+				"ready",
+				"ready",
+				2
+			],
+			[
+				"passage",
+				"corridor",
+				2
+			],
+			[
+				"engineering",
+				"engineering",
+				2
+			],
+			[
+				"airlock-1",
+				"airlock",
+				2
+			],
+			[
+				"airlock-2",
+				"airlock",
+				2
+			],
+			[
+				"airlock-3",
+				"airlock",
+				2
+			],
+			[
+				"market",
+				"market",
+				3
+			],
+			[
+				"cargo",
+				"cargo",
+				3
+			],
+			[
+				"range",
+				"range",
+				3
+			],
+			[
+				"spine3",
+				"corridor",
+				3
+			],
+			[
+				"workshop",
+				"workshop",
+				3
+			],
+			[
+				"magazine",
+				"magazine",
+				3
+			],
+			[
+				"empty-3a",
+				"empty",
+				3
+			]
+		],
+		lifts: {
+			fore1: [
+				1,
+				2,
+				3
+			],
+			fore2: [1, 3],
+			freight: [3, 2],
+			island: [1, 0],
+			aft: [
+				1,
+				2,
+				3
+			]
+		},
+		mounts: [
+			[
+				"mount-a",
+				"main",
+				"cannon"
+			],
+			[
+				"mount-b",
+				"main",
+				"cannon"
+			],
+			[
+				"mount-x",
+				"main",
+				"cannon"
+			],
+			[
+				"mount-aa1",
+				"aa",
+				"cannon"
+			],
+			[
+				"mount-aa2",
+				"aa",
+				"cannon"
+			],
+			[
+				"mount-aa3",
+				"aa",
+				"cannon"
+			],
+			[
+				"mount-aa4",
+				"aa",
+				"cannon"
+			],
+			[
+				"cells",
+				"cells",
+				"missile"
+			]
+		],
+		fixtures: {
+			sim: ["pod"],
+			lounge: ["tv"],
+			mess: ["tv"],
+			quarters: ["mirror"]
+		},
+		about: "A drop carrier: walkers in her hangar, three airlocks in her bow face, an island to starboard."
+	} };
+	/**
+	* The things in a room that you walk up to and use. opens: the small game it opens (null: it only plays or shows).
+	* common: it may stand in any building or ship. A thing that is not common stands only where BUILDINGS or a ship's
+	* own fixtures put it: not everything is everywhere.
+	*/
+	var FIXTURES = {
+		tv: {
+			name: "TV",
+			opens: "snn",
+			common: true
+		},
+		counter: {
+			name: "Counter",
+			opens: null,
+			common: true
+		},
+		mirror: {
+			name: "Mirror",
+			opens: "looks",
+			common: false
+		},
+		clonetank: {
+			name: "Clone Tank",
+			opens: "body",
+			common: false
+		},
+		barberchair: {
+			name: "Barber's Chair",
+			opens: "hair",
+			common: false
+		},
+		rack: {
+			name: "Clothes Rack",
+			opens: "clothes",
+			common: false
+		},
+		desk: {
+			name: "Recruiting Desk",
+			opens: "sides",
+			common: false
+		},
+		trainer: {
+			name: "Training Rig",
+			opens: "skills",
+			common: false
+		},
+		trophies: {
+			name: "Trophy Wall",
+			opens: "trophies",
+			common: false
+		},
+		pod: {
+			name: "Drone Pod",
+			opens: "scrapship",
+			common: false
+		},
+		dronebay: {
+			name: "Drone Bay",
+			opens: "hangar",
+			common: false
+		},
+		board: {
+			name: "Bounty Board",
+			opens: null,
+			common: false
+		},
+		stall: {
+			name: "Stall",
+			opens: null,
+			common: false
+		}
+	};
+	/**
+	* A house for each trade (TRADES): what it is called, the things inside it (FIXTURES, beside the common ones), the
+	* deck that is its inside where one is built (a PLACES deck id), and whether its door opens yet. A building that is
+	* not open is drawn shut and has no inside: it opens when its level is built.
+	*/
+	var BUILDINGS = {
+		market: {
+			name: "Market",
+			fixtures: ["stall"],
+			deck: null,
+			open: false
+		},
+		repair: {
+			name: "Repair Shop",
+			fixtures: [],
+			deck: null,
+			open: false
+		},
+		cantina: {
+			name: "Cantina",
+			fixtures: ["trophies"],
+			deck: "cantina",
+			open: true
+		},
+		clonelab: {
+			name: "Clone Lab",
+			fixtures: ["clonetank", "mirror"],
+			deck: null,
+			open: false
+		},
+		spaceport: {
+			name: "Spaceport",
+			fixtures: [],
+			deck: "hangar",
+			open: true
+		},
+		arena: {
+			name: "Arena",
+			fixtures: [],
+			deck: null,
+			open: false
+		},
+		bountyboard: {
+			name: "Bounty Office",
+			fixtures: ["board"],
+			deck: null,
+			open: false
+		},
+		hairsalon: {
+			name: "Hair Salon",
+			fixtures: ["barberchair", "mirror"],
+			deck: null,
+			open: false
+		},
+		accessories: {
+			name: "Clothes Shop",
+			fixtures: ["rack", "mirror"],
+			deck: null,
+			open: false
+		},
+		casino: {
+			name: "Casino",
+			fixtures: [],
+			deck: null,
+			open: false
+		},
+		droneparlour: {
+			name: "Drone Parlour",
+			fixtures: ["pod", "dronebay"],
+			deck: null,
+			open: false
+		},
+		recruiting: {
+			name: "Recruiting Office",
+			fixtures: ["desk"],
+			deck: null,
+			open: false
+		},
+		school: {
+			name: "Training School",
+			fixtures: ["trainer"],
+			deck: null,
+			open: false
+		}
+	};
+	/** The ships that stand on a deck, by the deck's id (the Hangar Bay parks every one, a few each round). Not in PLACES, so a page that wants only the atlas does not carry the fleet. */
+	var PARKED = {
+		hangar: SHIP_IDS,
+		shipbreakers: ["courier"]
+	};
+	/**
+	* A game's own maps, by "game/map": the place in the atlas each one is. hour: the time of day it is fought at, when
+	* the map fixes one. sure: false while the pairing is a guess the owner has not judged. at: the spot on that world
+	* the map is, as the last word of its address (mapAddress): a map is its own spot, named for itself and not for a
+	* town, and two maps on one world are two spots. A drop onto a map stays shut until it is sure and has a spot.
+	*/
+	var MAPS = {
+		"hardstep/dust": {
+			game: "hardstep",
+			place: "dust",
+			at: "hardstep-dust",
+			sure: true
+		},
+		"hardstep/frost": {
+			game: "hardstep",
+			place: "frost",
+			at: "hardstep-frost",
+			sure: true
+		},
+		"hardstep/night": {
+			game: "hardstep",
+			place: "dust",
+			at: "hardstep-night",
+			hour: 23,
+			sure: true
+		}
+	};
+	/** The seed of the universe: every seedOf starts from it. It never changes. */
+	var SEED = 19792;
+	/**
+	* The address of a thing: its system, the places it stands in from the outside in, then the thing itself, joined
+	* by "/". addressOf("hangar") is "lantern/lane/freeport/hangar"; addressOf("dust", "cantina") is "ochre/dust/cantina";
+	* addressOf("dust", "cantina", 2) is the second cantina there. Open space has the system "deep". null when there is
+	* no such place.
+	*/
+	function addressOf(place, thing, n) {
+		const way = whereIs(place);
+		if (!way.length) return null;
+		const parts = [systemOf(place) || "deep", ...way.reverse()];
+		if (thing != null && thing !== "") parts.push(String(thing) + (n > 1 ? "." + Math.floor(n) : ""));
+		return parts.join("/");
+	}
+	/**
+	* An address read back: { address, system, places (outside in), place (the innermost), thing, n }; null when it
+	* names no place of the atlas. A thing is whatever follows the last place: a trade, a vehicle, a ship, a fixture.
+	*/
+	function parseAddress(address) {
+		const parts = String(address || "").split("/").filter(Boolean);
+		if (parts.length < 2) return null;
+		const system = parts[0], places = [];
+		let i = 1;
+		while (i < parts.length && own$2(PLACES, parts[i]) && (places.length ? PLACES[parts[i]].in === places[places.length - 1] : true)) places.push(parts[i++]);
+		if (!places.length || i < parts.length - 1) return null;
+		const place = places[places.length - 1];
+		if ((systemOf(place) || "deep") !== system || whereIs(place).reverse().join("/") !== places.join("/")) return null;
+		let thing = null, n = 1;
+		if (i < parts.length) {
+			const m = /^(.*?)(?:\.(\d+))?$/.exec(parts[i]);
+			thing = m[1];
+			n = m[2] ? +m[2] : 1;
+		}
+		return {
+			address: parts.join("/"),
+			system,
+			places,
+			place,
+			thing,
+			n
+		};
+	}
+	/**
+	* The seed of an address: a whole number from 0 to 2^32 - 1, the same on every machine and in every game, for as
+	* long as the address is spelled the same. salt: a second number for a second roll at the same address.
+	*/
+	function seedOf(address, salt = 0) {
+		let h = (-2128818027 ^ Math.imul(salt | 0, 2654435761)) >>> 0;
+		const s = String(address);
+		for (let i = 0; i < s.length; i++) {
+			h ^= s.charCodeAt(i);
+			h = Math.imul(h, 16777619) >>> 0;
+		}
+		h ^= h >>> 15;
+		h = Math.imul(h, 739982445) >>> 0;
+		h ^= h >>> 12;
+		h = Math.imul(h, 695872825) >>> 0;
+		h ^= h >>> 15;
+		return h >>> 0;
+	}
+	/**
+	* Everything the list knows at an address: { address, seed, system, place (its id), placeRec, world (the planet's
+	* settings, when it is on one), kind, thing, rec }. kind is "place" with no thing (rec: her CAPITALS record when the
+	* place is a big ship), else "room" (a room aboard a big ship, by its id), "map" (a game's map at its spot: rec is
+	* its MAPS row with its id), "building" (a trade), "vehicle", "ship", "capital" (a big ship named at a world: where
+	* she stands when she has sailed there), "fixture" or "thing" (the list has no record of it: it still has its seed).
+	*/
+	function entryOf(address) {
+		const a = parseAddress(address);
+		if (!a) return null;
+		const planet = a.places.find((p) => PLACES[p].kind === "planet");
+		const out = {
+			address: a.address,
+			seed: seedOf(a.address),
+			system: a.system,
+			place: a.place,
+			placeRec: PLACES[a.place],
+			world: planet && own$2(WORLDS, planet) ? {
+				id: planet,
+				...WORLDS[planet]
+			} : null,
+			kind: "place",
+			thing: a.thing,
+			n: a.n,
+			rec: null
+		};
+		const cap = own$2(CAPITALS, a.place) ? CAPITALS[a.place] : null;
+		if (a.thing == null) {
+			if (cap) out.rec = cap;
+			return out;
+		}
+		const t = a.thing, room = cap && cap.rooms.find((r) => r[0] === t);
+		if (room) {
+			out.kind = "room";
+			out.rec = {
+				id: room[0],
+				kind: room[1],
+				deck: room[2],
+				...BIG_ROOMS[room[1]]
+			};
+		} else if (Object.keys(MAPS).some((id) => MAPS[id].place === a.place && MAPS[id].at === t)) {
+			const id = Object.keys(MAPS).find((k) => MAPS[k].place === a.place && MAPS[k].at === t);
+			out.kind = "map";
+			out.rec = {
+				id,
+				...MAPS[id]
+			};
+		} else if (own$2(BUILDINGS, t)) {
+			out.kind = "building";
+			out.rec = BUILDINGS[t];
+		} else if (own$2(VEHICLES, t)) {
+			out.kind = "vehicle";
+			out.rec = VEHICLES[t];
+		} else if (own$2(CAPITALS, t)) {
+			out.kind = "capital";
+			out.rec = CAPITALS[t];
+		} else if (own$2(FIXTURES, t)) {
+			out.kind = "fixture";
+			out.rec = FIXTURES[t];
+		} else if (shipOf(t)) {
+			out.kind = "ship";
+			out.rec = shipOf(t);
+		} else out.kind = "thing";
+		return out;
+	}
+	/** The kinds of model there are: what a kit hands a game so the game can draw the same thing its own way. */
+	var MODEL_KINDS = [
+		"ship",
+		"building",
+		"place"
+	];
+	/**
+	* The ways a place is shown, and the game that shows it. street: the walk along a town's street (land, step out, walk
+	* to the doors); the planet kit draws it and it is part of Canopy Down (the owner, 2026-12-23). space: flying, over a place. deck: a deck from above. aboard: inside a big ship. ground: a map on a
+	* world, fought on foot or in a walker.
+	*/
+	var VIEWS = {
+		street: "canopy-down",
+		space: "canopy-down",
+		deck: "deckfire",
+		aboard: "hardstep",
+		ground: "hardstep"
+	};
+	/**
+	* The kinds of door, each with the view it is found in and the view it leads to. The way back is the same door the
+	* other way round.
+	*/
+	var DOOR_KINDS = {
+		enter: {
+			name: "Enter",
+			views: ["street", "deck"],
+			about: "A building's door on the street, into the deck that is its inside."
+		},
+		board: {
+			name: "Board",
+			views: ["deck", "space"],
+			about: "A ship parked in a spaceport, out into the space over the place."
+		},
+		dock: {
+			name: "Dock",
+			views: ["space", "aboard"],
+			about: "Alongside a big ship, where she stands today, in through her airlock."
+		},
+		drop: {
+			name: "Drop",
+			views: ["aboard", "ground"],
+			about: "From a carrier's hangar, down onto a map of the world she stands over."
+		}
+	};
+	/** The kinds of place a big ship can stand at: over a world, or alongside a station. Not a region of space, not a deck, not a building. */
+	var BERTH_KINDS = ["planet", "station"];
+	/**
+	* The places a big ship can stand at, her home first: the planet she is at home over (PLACES over), then every
+	* world and every station of her own universe (BERTH_KINDS), in atlas order. She can travel anywhere: a world needs
+	* no map of her game for her to stand over it (there is then a dock and no drop). [] for what is no big ship with a
+	* place. stationsOf("kestrel") is ["dust", "freeport", "frost", "tide", "cinder", "verdance"].
+	*/
+	function stationsOf(capital) {
+		if (!own$2(CAPITALS, capital) || !own$2(PLACES, capital)) return [];
+		const home = PLACES[capital].over || null, uni = universeOf(capital);
+		return [...home ? [home] : [], ...Object.keys(PLACES).filter((id) => id !== home && BERTH_KINDS.includes(PLACES[id].kind) && universeOf(id) === uni)];
+	}
+	function missionAt(capital, address) {
+		const e = entryOf(address);
+		if (!e) return null;
+		if (e.kind === "map") return { map: e.rec.id };
+		if (e.place === capital) return e.thing == null ? {} : null;
+		const all = stationsOf(capital), world = parseAddress(address).places.find((p) => all.includes(p));
+		return world ? { world } : null;
+	}
+	/**
+	* Where a big ship stands for a mission. She sails: there is one of her, and the mission says which of her stations
+	* she is at. mission: a map's id ("hardstep/frost"), a world's or a station's id ("tide", "freeport"), an address
+	* ("milenine/frost", "lantern/lane/freeport/hangar", a map's own, her berth, or her own for home), or { map },
+	* { world } or { address }; nothing at all means she is at home. An answer of whereOn is a mission too: it gives the
+	* station she is at that day, and null while she is on passage. Nothing here reads a clock or rolls a die: the same
+	* mission gives the same answer in every game (whereOn says where she is on a day when there is no mission). Returns
+	* { capital, world, system, home (she is at her home station), berth, map }, or null when she does not go there (no
+	* such ship, a place that is no world or station, a map of another game or one the list is not sure of). world: the
+	* id of the world or the station. berth: her address in the space there, where a pilot docks: her own address at
+	* home ("ochre/kestrel"), and the address of the ship named at the place when she has sailed
+	* ("milenine/frost/kestrel", "lantern/lane/freeport/kestrel"). Inside she is always her own address, so her rooms
+	* and their seeds do not change when she moves. map: the mission's map, or null.
+	*/
+	function stationOf(capital, mission) {
+		const all = stationsOf(capital);
+		if (!all.length) return null;
+		if (mission && typeof mission === "object" && mission.world === null && mission.to != null) return null;
+		let m = mission && typeof mission === "object" ? mission : own$2(MAPS, mission) ? { map: mission } : mission == null || mission === "" ? {} : typeof mission === "string" && mission.includes("/") ? { address: mission } : { world: mission };
+		if (m.address != null) {
+			const at = missionAt(capital, m.address);
+			if (!at || m.map != null && m.map !== at.map || m.world != null && at.world != null && m.world !== at.world) return null;
+			m = {
+				...m,
+				...at
+			};
+		}
+		let world = all[0], map = null;
+		if (m.map != null) {
+			if (!own$2(MAPS, m.map) || MAPS[m.map].game !== CAPITALS[capital].game || !MAPS[m.map].sure) return null;
+			map = m.map;
+			world = MAPS[map].place;
+			if (m.world != null && m.world !== world) return null;
+		} else if (m.world != null) world = m.world;
+		if (!all.includes(world)) return null;
+		const home = world === all[0];
+		return {
+			capital,
+			world,
+			system: systemOf(world),
+			home,
+			berth: home ? addressOf(capital) : addressOf(world, capital),
+			map
+		};
+	}
+	/**
+	* The first day of the list's calendar, as milliseconds since 1970 (the first of January 2026, 00:00 UTC), and the
+	* length of a day. The list reads no clock: a caller hands dayAt its own clock's milliseconds and gets the day number
+	* that whereOn and itineraryOf take, a real number (the part after the point is how far through the day it is).
+	*/
+	var EPOCH_MS = 17672256e5;
+	var DAY_MS = 864e5;
+	/** The seed of a door's film: the same for the door and its way back (the film runs backwards), whatever is on the far side today. */
+	var doorSeed = (kind, from, far) => seedOf(kind + ":" + from + ">" + far);
+	function buildDoors() {
+		const out = [];
+		const pair = (kind, from, to, more, why) => {
+			const [near, far] = DOOR_KINDS[kind].views, seed = doorSeed(kind, from, more.map || to), shut = why ? {
+				open: false,
+				why
+			} : { open: true };
+			out.push({
+				kind,
+				back: false,
+				from,
+				to,
+				views: [near, far],
+				game: VIEWS[far],
+				seed,
+				...more,
+				...shut
+			});
+			out.push({
+				kind,
+				back: true,
+				from: to,
+				to: from,
+				views: [far, near],
+				game: VIEWS[near],
+				seed,
+				...more,
+				...shut
+			});
+		};
+		const flown = (place) => whereIs(place).find((p) => PLACES[p].kind !== "deck");
+		const open = Object.keys(BUILDINGS).filter((t) => BUILDINGS[t].open && BUILDINGS[t].deck);
+		for (const w of Object.keys(WORLDS)) for (const t of SETTLEMENTS[WORLDS[w].settlement].trades) if (open.includes(t)) pair("enter", addressOf(w, t), addressOf(w, t), { deck: BUILDINGS[t].deck });
+		for (const t of open) {
+			const deck = BUILDINGS[t].deck;
+			if (!own$2(PARKED, deck) || !PARKED[deck].length) continue;
+			for (const w of Object.keys(WORLDS)) if (SETTLEMENTS[WORLDS[w].settlement].trades.includes(t)) pair("board", addressOf(w, t), addressOf(w), { deck });
+			pair("board", addressOf(deck), addressOf(flown(deck)), { deck });
+		}
+		for (const c of Object.keys(CAPITALS)) {
+			if (!own$2(PLACES, c)) continue;
+			const her = addressOf(c);
+			for (const w of stationsOf(c)) pair("dock", stationOf(c, { world: w }).berth, her, {
+				capital: c,
+				over: w
+			});
+			for (const id of Object.keys(MAPS)) {
+				const m = MAPS[id];
+				if (m.game !== CAPITALS[c].game) continue;
+				const world = m.sure ? PLACES[m.place].name : null;
+				pair("drop", her, world ? addressOf(m.place, m.at) : null, {
+					capital: c,
+					map: id,
+					...world ? { over: m.place } : {}
+				}, world && m.at ? null : world ? "The list puts this map on " + world + " and does not say where on " + world + " the drop lands." : "Which world this map is on is not settled.");
+			}
+		}
+		return out;
+	}
 	/** Everything in one object, for a caller that wants to walk it. */
 	var UNIVERSE = {
-		VERSION: 15,
+		VERSION: 18,
 		UNIVERSES,
 		GALAXIES,
 		SYSTEMS,
@@ -3966,581 +4899,27 @@ var AvatarGen = (function(exports) {
 		SETTLEMENTS,
 		WILDLIFE,
 		WORLDS,
-		VEHICLES: {
-			buggy: {
-				name: "Buggy",
-				len: 2.9,
-				ground: true,
-				drive: {
-					1: "wheels",
-					2: "hover",
-					3: "hover"
-				},
-				ship: null,
-				paint: "civil"
-			},
-			groundcar: {
-				name: "Ground Car",
-				len: 3.6,
-				ground: true,
-				drive: {
-					1: "wheels",
-					2: "hover",
-					3: "hover"
-				},
-				ship: null,
-				paint: "civil"
-			},
-			van: {
-				name: "Van",
-				len: 4.4,
-				ground: true,
-				drive: {
-					1: "wheels",
-					2: "hover",
-					3: "hover"
-				},
-				ship: null,
-				paint: "civil"
-			},
-			hardtop: {
-				name: "Hardtop Cruiser",
-				len: 5.4,
-				ground: false,
-				drive: {
-					1: "jets",
-					2: "jets",
-					3: "jets"
-				},
-				ship: "car",
-				paint: "civil"
-			},
-			shuttle: {
-				name: "Shuttle",
-				len: 8,
-				ground: false,
-				drive: {
-					1: "jets",
-					2: "jets",
-					3: "jets"
-				},
-				ship: "shuttle",
-				paint: "side"
-			},
-			courier: {
-				name: "Courier",
-				len: 10,
-				ground: false,
-				drive: {
-					1: "jets",
-					2: "jets",
-					3: "jets"
-				},
-				ship: "courier",
-				paint: "side"
-			},
-			hauler: {
-				name: "Hauler",
-				len: 20,
-				ground: false,
-				drive: {
-					1: "jets",
-					2: "jets",
-					3: "jets"
-				},
-				ship: "hauler",
-				paint: "side"
-			}
-		},
-		BIG_ROOMS: {
-			bridge: {
-				name: "Bridge",
-				as: "bridge",
-				crewed: true
-			},
-			warroom: {
-				name: "War Room",
-				as: "bridge",
-				crewed: true
-			},
-			engineering: {
-				name: "Engineering",
-				as: "reactor",
-				crewed: true
-			},
-			hangar: {
-				name: "Hangar Deck",
-				as: "cargo",
-				crewed: true
-			},
-			airlock: {
-				name: "Airlock",
-				as: "cargo",
-				crewed: false
-			},
-			ready: {
-				name: "Ready Room",
-				as: "crew",
-				crewed: true
-			},
-			quarters: {
-				name: "Quarters",
-				as: "crew",
-				crewed: true
-			},
-			berths: {
-				name: "Crew Quarters",
-				as: "crew",
-				crewed: true
-			},
-			heads: {
-				name: "Heads and Showers",
-				as: "crew",
-				crewed: true
-			},
-			mess: {
-				name: "Mess Hall",
-				as: "crew",
-				crewed: true
-			},
-			medbay: {
-				name: "Medbay",
-				as: "crew",
-				crewed: true
-			},
-			lounge: {
-				name: "Observation Lounge",
-				as: "crew",
-				crewed: true
-			},
-			sim: {
-				name: "Sim Room",
-				as: "crew",
-				crewed: true
-			},
-			market: {
-				name: "Market",
-				as: "cargo",
-				crewed: true
-			},
-			cargo: {
-				name: "Cargo Hold",
-				as: "cargo",
-				crewed: false
-			},
-			workshop: {
-				name: "Workshop",
-				as: "cargo",
-				crewed: true
-			},
-			range: {
-				name: "Firing Range",
-				as: "weapons",
-				crewed: true
-			},
-			magazine: {
-				name: "Magazine",
-				as: "weapons",
-				crewed: false
-			},
-			corridor: {
-				name: "Corridor",
-				as: "crew",
-				crewed: true
-			},
-			lift: {
-				name: "Lift",
-				as: "crew",
-				crewed: true
-			},
-			empty: {
-				name: "Empty Room",
-				as: "cargo",
-				crewed: false
-			}
-		},
-		CAPITALS: { kestrel: {
-			name: "HSC-07",
-			type: "Drop Carrier",
-			hull: "kestrel",
-			len: 275,
-			maker: null,
-			role: "war",
-			game: "hardstep",
-			drives: 4,
-			airlocks: 3,
-			decks: {
-				0: "Bridge",
-				1: "Crew Deck",
-				2: "Hangar Deck",
-				3: "Supply Deck"
-			},
-			rooms: [
-				[
-					"bridge",
-					"bridge",
-					0
-				],
-				[
-					"war",
-					"warroom",
-					1
-				],
-				[
-					"corridor",
-					"corridor",
-					1
-				],
-				[
-					"quarters",
-					"quarters",
-					1
-				],
-				[
-					"berths",
-					"berths",
-					1
-				],
-				[
-					"heads",
-					"heads",
-					1
-				],
-				[
-					"mess",
-					"mess",
-					1
-				],
-				[
-					"sim",
-					"sim",
-					1
-				],
-				[
-					"medbay",
-					"medbay",
-					1
-				],
-				[
-					"lounge",
-					"lounge",
-					1
-				],
-				[
-					"empty-1a",
-					"empty",
-					1
-				],
-				[
-					"hangar",
-					"hangar",
-					2
-				],
-				[
-					"ready",
-					"ready",
-					2
-				],
-				[
-					"passage",
-					"corridor",
-					2
-				],
-				[
-					"engineering",
-					"engineering",
-					2
-				],
-				[
-					"airlock-1",
-					"airlock",
-					2
-				],
-				[
-					"airlock-2",
-					"airlock",
-					2
-				],
-				[
-					"airlock-3",
-					"airlock",
-					2
-				],
-				[
-					"market",
-					"market",
-					3
-				],
-				[
-					"cargo",
-					"cargo",
-					3
-				],
-				[
-					"range",
-					"range",
-					3
-				],
-				[
-					"spine3",
-					"corridor",
-					3
-				],
-				[
-					"workshop",
-					"workshop",
-					3
-				],
-				[
-					"magazine",
-					"magazine",
-					3
-				],
-				[
-					"empty-3a",
-					"empty",
-					3
-				]
-			],
-			lifts: {
-				fore1: [
-					1,
-					2,
-					3
-				],
-				fore2: [1, 3],
-				freight: [3, 2],
-				island: [1, 0],
-				aft: [
-					1,
-					2,
-					3
-				]
-			},
-			mounts: [
-				[
-					"mount-a",
-					"main",
-					"cannon"
-				],
-				[
-					"mount-b",
-					"main",
-					"cannon"
-				],
-				[
-					"mount-x",
-					"main",
-					"cannon"
-				],
-				[
-					"mount-aa1",
-					"aa",
-					"cannon"
-				],
-				[
-					"mount-aa2",
-					"aa",
-					"cannon"
-				],
-				[
-					"mount-aa3",
-					"aa",
-					"cannon"
-				],
-				[
-					"mount-aa4",
-					"aa",
-					"cannon"
-				],
-				[
-					"cells",
-					"cells",
-					"missile"
-				]
-			],
-			fixtures: {
-				sim: ["pod"],
-				lounge: ["tv"],
-				mess: ["tv"],
-				quarters: ["mirror"]
-			},
-			about: "A drop carrier: walkers in her hangar, three airlocks in her bow face, an island to starboard."
-		} },
-		FIXTURES: {
-			tv: {
-				name: "TV",
-				opens: "snn",
-				common: true
-			},
-			counter: {
-				name: "Counter",
-				opens: null,
-				common: true
-			},
-			mirror: {
-				name: "Mirror",
-				opens: "looks",
-				common: false
-			},
-			clonetank: {
-				name: "Clone Tank",
-				opens: "body",
-				common: false
-			},
-			barberchair: {
-				name: "Barber's Chair",
-				opens: "hair",
-				common: false
-			},
-			rack: {
-				name: "Clothes Rack",
-				opens: "clothes",
-				common: false
-			},
-			desk: {
-				name: "Recruiting Desk",
-				opens: "sides",
-				common: false
-			},
-			trainer: {
-				name: "Training Rig",
-				opens: "skills",
-				common: false
-			},
-			trophies: {
-				name: "Trophy Wall",
-				opens: "trophies",
-				common: false
-			},
-			pod: {
-				name: "Drone Pod",
-				opens: "scrapship",
-				common: false
-			},
-			dronebay: {
-				name: "Drone Bay",
-				opens: "hangar",
-				common: false
-			},
-			board: {
-				name: "Bounty Board",
-				opens: null,
-				common: false
-			},
-			stall: {
-				name: "Stall",
-				opens: null,
-				common: false
-			}
-		},
-		BUILDINGS: {
-			market: {
-				name: "Market",
-				fixtures: ["stall"],
-				deck: null,
-				open: false
-			},
-			repair: {
-				name: "Repair Shop",
-				fixtures: [],
-				deck: null,
-				open: false
-			},
-			cantina: {
-				name: "Cantina",
-				fixtures: ["trophies"],
-				deck: "cantina",
-				open: true
-			},
-			clonelab: {
-				name: "Clone Lab",
-				fixtures: ["clonetank", "mirror"],
-				deck: null,
-				open: false
-			},
-			spaceport: {
-				name: "Spaceport",
-				fixtures: [],
-				deck: "hangar",
-				open: true
-			},
-			arena: {
-				name: "Arena",
-				fixtures: [],
-				deck: null,
-				open: false
-			},
-			bountyboard: {
-				name: "Bounty Office",
-				fixtures: ["board"],
-				deck: null,
-				open: false
-			},
-			hairsalon: {
-				name: "Hair Salon",
-				fixtures: ["barberchair", "mirror"],
-				deck: null,
-				open: false
-			},
-			accessories: {
-				name: "Clothes Shop",
-				fixtures: ["rack", "mirror"],
-				deck: null,
-				open: false
-			},
-			casino: {
-				name: "Casino",
-				fixtures: [],
-				deck: null,
-				open: false
-			},
-			droneparlour: {
-				name: "Drone Parlour",
-				fixtures: ["pod", "dronebay"],
-				deck: null,
-				open: false
-			},
-			recruiting: {
-				name: "Recruiting Office",
-				fixtures: ["desk"],
-				deck: null,
-				open: false
-			},
-			school: {
-				name: "Training School",
-				fixtures: ["trainer"],
-				deck: null,
-				open: false
-			}
-		},
-		PARKED: {
-			hangar: SHIP_IDS,
-			shipbreakers: ["courier"]
-		},
-		MAPS: {
-			"hardstep/dust": {
-				game: "hardstep",
-				place: "dust",
-				sure: true
-			},
-			"hardstep/frost": {
-				game: "hardstep",
-				place: "frost",
-				sure: true
-			},
-			"hardstep/night": {
-				game: "hardstep",
-				place: "dust",
-				hour: 23,
-				sure: false
-			}
-		},
-		SEED: 19792,
-		MODEL_KINDS: [
-			"ship",
-			"building",
-			"place"
+		VEHICLES,
+		BIG_ROOMS,
+		CAPITALS,
+		FIXTURES,
+		BUILDINGS,
+		PARKED,
+		MAPS,
+		SEED,
+		MODEL_KINDS,
+		VIEWS,
+		DOOR_KINDS,
+		BERTH_KINDS,
+		EPOCH_MS,
+		DAY_MS,
+		DOORWAYS: /* @__PURE__ */ buildDoors(),
+		PILOT_FIELDS: [
+			"name",
+			"face",
+			"side",
+			"record",
+			"scrap"
 		]
 	};
 	// src/portrait/layers/scenesUniverse.ts
@@ -7527,6 +7906,8 @@ var AvatarGen = (function(exports) {
 	var PLANET_SCENES = ["planet"];
 	/** Open space, whichever region of it. */
 	var REGION_SCENES = ["nebula"];
+	/** Aboard a big ship that is a place of her own (the carrier): her hangar deck. */
+	var SHIP_SCENES = ["hangar", "station"];
 	/** A cockpit the list has no scene of its own for (another ship). */
 	var ANY_COCKPIT = "cockpit";
 	/** The scenes painted for the ships and places of the list, none of them rolled by a seed. */
@@ -7544,7 +7925,8 @@ var AvatarGen = (function(exports) {
 	*
 	* cockpit: one of the four cockpit ships or the space car gives her own cockpit; any other ship gives the plain cockpit.
 	* place: Dust, Frost, the station or the hangar gives its own scene, another world the plain planet; a deck gives the scene of what it stands in
-	* (dustworks is dust, arrivals is freeport); a region of space, or a deck out in one, gives nebula.
+	* (dustworks is dust, arrivals is freeport); a region of space, or a deck out in one, gives nebula; a big ship that is a
+	* place of her own (the carrier) gives the plain hangar.
 	* With both, the cockpit wins: the sitter is aboard.
 	*
 	* It only names what the active config can paint, falling back to a plainer scene of the same kind (planet for
@@ -7560,7 +7942,7 @@ var AvatarGen = (function(exports) {
 			if (ship && can(ANY_COCKPIT)) return ANY_COCKPIT;
 		}
 		if (ask.place && own(PLACES, ask.place)) for (const id of whereIs(ask.place)) {
-			const scene = (PLACE_SCENES[id] ?? (PLACES[id].kind === "region" ? REGION_SCENES : PLACES[id].kind === "planet" ? PLANET_SCENES : [])).find(can);
+			const scene = (PLACE_SCENES[id] ?? (PLACES[id].kind === "region" ? REGION_SCENES : PLACES[id].kind === "planet" ? PLANET_SCENES : PLACES[id].kind === "ship" ? SHIP_SCENES : [])).find(can);
 			if (scene) return scene;
 		}
 	}

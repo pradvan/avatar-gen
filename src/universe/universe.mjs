@@ -9,7 +9,7 @@
 // game prints capitals. Ids never change: saves and code key on them.
 
 /** Bumped by one on every change to this file's data. A copy says which it is. */
-export const VERSION = 15;
+export const VERSION = 18;
 
 /**
  * The six factions. colour: the one colour a side is known by everywhere (flags, names, standings). emblem: its sign in
@@ -257,14 +257,15 @@ export const WORMHOLES = {
   crush: { from: "sixnames", to: "homewaters" },
 };
 
-/** The kinds of place. A region, a station and a planet are flown to; a deck is walked. */
-export const PLACE_KINDS = ["region", "station", "planet", "deck"];
+/** The kinds of place. A region, a station and a planet are flown to; a deck is walked; a ship is a big ship that is a place of her own (CAPITALS has her under the same id): flown to, and walked aboard. */
+export const PLACE_KINDS = ["region", "station", "planet", "deck", "ship"];
 
 /**
  * The atlas: every place, by id. kind: a PLACE_KINDS word. in: the place it stands in (a deck on its station, a
  * station in its region), or null. system: the star system it is in, where it is in one (what stands in it is there
  * too: systemOf). owner: the faction whose it is, or null. ships: the ships a deck is set aboard.
- * about: one line on what it is.
+ * over: the planet a big ship is at home over. She sails: where she stands for a mission is stationOf(), and where
+ * she is on a day when nobody says is whereOn(). about: one line on what it is.
  */
 export const PLACES = {
   // the regions of space
@@ -298,6 +299,8 @@ export const PLACES = {
   breakwater: { name: "Breakwater", kind: "deck", in: "tide", owner: null, about: "A landing camp on an island of Tide, behind its sea wall." },
   foundry: { name: "Foundry", kind: "deck", in: "cinder", owner: null, about: "A foundry on Cinder, cast beside a river of fire." },
   greenwater: { name: "Greenwater", kind: "deck", in: "verdance", owner: null, about: "A water works in the fens of Verdance." },
+  // the big ships that are places of their own
+  kestrel: { name: "HSC-07 Kestrel", kind: "ship", in: null, system: "ochre", over: "dust", owner: null, about: "A drop carrier, at home over Dust, her walkers in the hangar. She sails to wherever the drop is." },
 };
 
 /** The kinds of world there are, as the planet kit draws them from the ground and from space. */
@@ -605,13 +608,18 @@ export const PARKED = { hangar: SHIP_IDS, shipbreakers: ["courier"] };
 
 /**
  * A game's own maps, by "game/map": the place in the atlas each one is. hour: the time of day it is fought at, when
- * the map fixes one. sure: false while the pairing is a guess the owner has not judged.
+ * the map fixes one. sure: false while the pairing is a guess the owner has not judged. at: the spot on that world
+ * the map is, as the last word of its address (mapAddress): a map is its own spot, named for itself and not for a
+ * town, and two maps on one world are two spots. A drop onto a map stays shut until it is sure and has a spot.
  */
 export const MAPS = {
-  "hardstep/dust": { game: "hardstep", place: "dust", sure: true },
-  "hardstep/frost": { game: "hardstep", place: "frost", sure: true },
-  "hardstep/night": { game: "hardstep", place: "dust", hour: 23, sure: false },
+  "hardstep/dust": { game: "hardstep", place: "dust", at: "hardstep-dust", sure: true },
+  "hardstep/frost": { game: "hardstep", place: "frost", at: "hardstep-frost", sure: true },
+  "hardstep/night": { game: "hardstep", place: "dust", at: "hardstep-night", hour: 23, sure: true },
 };
+
+/** The address of a map's spot on its world: mapAddress("hardstep/night") is "ochre/dust/hardstep-night"; null while the map has no spot, or is no map. */
+export const mapAddress = (map) => (own(MAPS, map) && MAPS[map].at ? addressOf(MAPS[map].place, MAPS[map].at) : null);
 
 /** The seed of the universe: every seedOf starts from it. It never changes. */
 export const SEED = 0x4d50; // "MP"
@@ -662,17 +670,22 @@ export function seedOf(address, salt = 0) {
 
 /**
  * Everything the list knows at an address: { address, seed, system, place (its id), placeRec, world (the planet's
- * settings, when it is on one), kind, thing, rec }. kind is "place" with no thing, else "building" (a trade),
- * "vehicle", "ship", "capital", "fixture" or "thing" (the list has no record of it: it still has its seed).
+ * settings, when it is on one), kind, thing, rec }. kind is "place" with no thing (rec: her CAPITALS record when the
+ * place is a big ship), else "room" (a room aboard a big ship, by its id), "map" (a game's map at its spot: rec is
+ * its MAPS row with its id), "building" (a trade), "vehicle", "ship", "capital" (a big ship named at a world: where
+ * she stands when she has sailed there), "fixture" or "thing" (the list has no record of it: it still has its seed).
  */
 export function entryOf(address) {
   const a = parseAddress(address);
   if (!a) return null;
   const planet = a.places.find((p) => PLACES[p].kind === "planet");
   const out = { address: a.address, seed: seedOf(a.address), system: a.system, place: a.place, placeRec: PLACES[a.place], world: planet && own(WORLDS, planet) ? { id: planet, ...WORLDS[planet] } : null, kind: "place", thing: a.thing, n: a.n, rec: null };
-  if (a.thing == null) return out;
-  const t = a.thing;
-  if (own(BUILDINGS, t)) { out.kind = "building"; out.rec = BUILDINGS[t]; }
+  const cap = own(CAPITALS, a.place) ? CAPITALS[a.place] : null;
+  if (a.thing == null) { if (cap) out.rec = cap; return out; }
+  const t = a.thing, room = cap && cap.rooms.find((r) => r[0] === t);
+  if (room) { out.kind = "room"; out.rec = { id: room[0], kind: room[1], deck: room[2], ...BIG_ROOMS[room[1]] }; }
+  else if (Object.keys(MAPS).some((id) => MAPS[id].place === a.place && MAPS[id].at === t)) { const id = Object.keys(MAPS).find((k) => MAPS[k].place === a.place && MAPS[k].at === t); out.kind = "map"; out.rec = { id, ...MAPS[id] }; }
+  else if (own(BUILDINGS, t)) { out.kind = "building"; out.rec = BUILDINGS[t]; }
   else if (own(VEHICLES, t)) { out.kind = "vehicle"; out.rec = VEHICLES[t]; }
   else if (own(CAPITALS, t)) { out.kind = "capital"; out.rec = CAPITALS[t]; }
   else if (own(FIXTURES, t)) { out.kind = "fixture"; out.rec = FIXTURES[t]; }
@@ -724,5 +737,271 @@ export function checkModel(m) {
   return bad;
 }
 
+// ---------- the doors: where one game hands the pilot to the next (ONE-WORLD-PLAN W7) ----------
+
+/**
+ * The ways a place is shown, and the game that shows it. street: the walk along a town's street (land, step out, walk
+ * to the doors); the planet kit draws it and it is part of Canopy Down (the owner, 2026-12-23). space: flying, over a place. deck: a deck from above. aboard: inside a big ship. ground: a map on a
+ * world, fought on foot or in a walker.
+ */
+export const VIEWS = { street: "canopy-down", space: "canopy-down", deck: "deckfire", aboard: "hardstep", ground: "hardstep" };
+
+/**
+ * The kinds of door, each with the view it is found in and the view it leads to. The way back is the same door the
+ * other way round.
+ */
+export const DOOR_KINDS = {
+  enter: { name: "Enter", views: ["street", "deck"], about: "A building's door on the street, into the deck that is its inside." },
+  board: { name: "Board", views: ["deck", "space"], about: "A ship parked in a spaceport, out into the space over the place." },
+  dock: { name: "Dock", views: ["space", "aboard"], about: "Alongside a big ship, where she stands today, in through her airlock." },
+  drop: { name: "Drop", views: ["aboard", "ground"], about: "From a carrier's hangar, down onto a map of the world she stands over." },
+};
+
+/** The kinds of place a big ship can stand at: over a world, or alongside a station. Not a region of space, not a deck, not a building. */
+export const BERTH_KINDS = ["planet", "station"];
+
+/**
+ * The places a big ship can stand at, her home first: the planet she is at home over (PLACES over), then every
+ * world and every station of her own universe (BERTH_KINDS), in atlas order. She can travel anywhere: a world needs
+ * no map of her game for her to stand over it (there is then a dock and no drop). [] for what is no big ship with a
+ * place. stationsOf("kestrel") is ["dust", "freeport", "frost", "tide", "cinder", "verdance"].
+ */
+export function stationsOf(capital) {
+  if (!own(CAPITALS, capital) || !own(PLACES, capital)) return [];
+  const home = PLACES[capital].over || null, uni = universeOf(capital);
+  return [...(home ? [home] : []), ...Object.keys(PLACES).filter((id) => id !== home && BERTH_KINDS.includes(PLACES[id].kind) && universeOf(id) === uni)];
+}
+
+// what an address says of where she stands: a map's spot is that map; her own address is home; any other is the outermost world or station it names
+function missionAt(capital, address) {
+  const e = entryOf(address);
+  if (!e) return null;
+  if (e.kind === "map") return { map: e.rec.id };
+  if (e.place === capital) return e.thing == null ? {} : null;
+  const all = stationsOf(capital), world = parseAddress(address).places.find((p) => all.includes(p));
+  return world ? { world } : null;
+}
+
+/**
+ * Where a big ship stands for a mission. She sails: there is one of her, and the mission says which of her stations
+ * she is at. mission: a map's id ("hardstep/frost"), a world's or a station's id ("tide", "freeport"), an address
+ * ("milenine/frost", "lantern/lane/freeport/hangar", a map's own, her berth, or her own for home), or { map },
+ * { world } or { address }; nothing at all means she is at home. An answer of whereOn is a mission too: it gives the
+ * station she is at that day, and null while she is on passage. Nothing here reads a clock or rolls a die: the same
+ * mission gives the same answer in every game (whereOn says where she is on a day when there is no mission). Returns
+ * { capital, world, system, home (she is at her home station), berth, map }, or null when she does not go there (no
+ * such ship, a place that is no world or station, a map of another game or one the list is not sure of). world: the
+ * id of the world or the station. berth: her address in the space there, where a pilot docks: her own address at
+ * home ("ochre/kestrel"), and the address of the ship named at the place when she has sailed
+ * ("milenine/frost/kestrel", "lantern/lane/freeport/kestrel"). Inside she is always her own address, so her rooms
+ * and their seeds do not change when she moves. map: the mission's map, or null.
+ */
+export function stationOf(capital, mission) {
+  const all = stationsOf(capital);
+  if (!all.length) return null;
+  if (mission && typeof mission === "object" && mission.world === null && mission.to != null) return null; // on passage (whereOn): she stands nowhere
+  let m = mission && typeof mission === "object" ? mission : own(MAPS, mission) ? { map: mission } : mission == null || mission === "" ? {} : typeof mission === "string" && mission.includes("/") ? { address: mission } : { world: mission };
+  if (m.address != null) { const at = missionAt(capital, m.address); if (!at || (m.map != null && m.map !== at.map) || (m.world != null && at.world != null && m.world !== at.world)) return null; m = { ...m, ...at }; }
+  let world = all[0], map = null;
+  if (m.map != null) { if (!own(MAPS, m.map) || MAPS[m.map].game !== CAPITALS[capital].game || !MAPS[m.map].sure) return null; map = m.map; world = MAPS[map].place; if (m.world != null && m.world !== world) return null; }
+  else if (m.world != null) world = m.world;
+  if (!all.includes(world)) return null;
+  const home = world === all[0];
+  return { capital, world, system: systemOf(world), home, berth: home ? addressOf(capital) : addressOf(world, capital), map };
+}
+
+/**
+ * The first day of the list's calendar, as milliseconds since 1970 (the first of January 2026, 00:00 UTC), and the
+ * length of a day. The list reads no clock: a caller hands dayAt its own clock's milliseconds and gets the day number
+ * that whereOn and itineraryOf take, a real number (the part after the point is how far through the day it is).
+ */
+export const EPOCH_MS = 1767225600000;
+export const DAY_MS = 86400000;
+export const dayAt = (ms) => (ms - EPOCH_MS) / DAY_MS;
+
+/**
+ * A big ship's round: where she sails when no mission says, one cycle of it, the same for everyone. { capital, days
+ * (the length of the cycle), legs }. A leg is a stay, { at (a station of hers), day (the day of the cycle it begins),
+ * days }, or a passage, { from, to, day, days, route (the systems she passes, both ends named) }. Day 0 is the first
+ * day of a stay at home. She goes out from home on voyages: each calls at one to three stations nobody has seen this
+ * cycle, the first drawn by her own seed and each next one the nearest left, then she comes home; the cycle ends when
+ * every station has been called at. A passage follows the jump links (route()) and takes a day a jump, one day at
+ * least; a stay is two to four days, at home three to five. Every number is drawn from seedOf(her address, n), so
+ * there is no clock and no die in it. null for what is no big ship with a place.
+ */
+export function cruiseOf(capital) {
+  const all = stationsOf(capital);
+  if (!all.length) return null;
+  const her = addressOf(capital), home = all[0], legs = [], left = all.slice(1).filter((w) => route(home, w));
+  let n = 0, day = 0, at = home;
+  const roll = (sides) => seedOf(her, ++n) % sides, jumps = (a, b) => route(a, b).length;
+  const stay = (days) => { legs.push({ at, day, days }); day += days; };
+  const sail = (to) => { const way = route(at, to), days = Math.max(1, way.length); legs.push({ from: at, to, day, days, route: [systemOf(at), ...way.map((l) => l.to)] }); day += days; at = to; };
+  do {
+    stay(3 + roll(3));
+    let calls = 1 + roll(3), i = left.length ? roll(left.length) : -1;
+    while (i >= 0 && calls-- > 0) {
+      sail(left.splice(i, 1)[0]); stay(2 + roll(3));
+      i = -1; for (let k = 0; k < left.length; k++) if (i < 0 || jumps(at, left[k]) < jumps(at, left[i])) i = k;
+    }
+    if (at !== home) sail(home);
+  } while (left.length);
+  return { capital, days: day, legs };
+}
+
+// the leg of a cruise a day falls in, with how far into the cycle the day is
+function legOn(cruise, day) {
+  const p = ((day % cruise.days) + cruise.days) % cruise.days, i = cruise.legs.findIndex((l) => p >= l.day && p < l.day + l.days);
+  return { p, i: i < 0 ? 0 : i };
+}
+
+/**
+ * Where a big ship is on a day. day: a day number (dayAt of the caller's clock; whole or not). mission: when there
+ * is one it overrides the round, and the answer is stationOf(capital, mission): Hardstep drops where the player
+ * picked. With no mission she is on her round (cruiseOf). At a station the answer is stationOf's, with day (the day
+ * she arrived), days (how long she stays), left (days until she sails) and next (the station she sails for). On
+ * passage it is { capital, world: null, from, to, progress (0 to 1, of the way), route (the systems, both ends
+ * named), day (the day she sailed), days (the passage's length), left (days until she arrives) }: she has no berth
+ * then, and no door. null for what is no big ship with a place, a day that is no number, or a mission she does not
+ * go on.
+ */
+export function whereOn(capital, day, mission) {
+  if (mission != null && mission !== "") return stationOf(capital, mission);
+  const cruise = cruiseOf(capital);
+  if (!cruise || typeof day !== "number" || !Number.isFinite(day)) return null;
+  const { p, i } = legOn(cruise, day), l = cruise.legs[i], began = day - (p - l.day), left = l.day + l.days - p;
+  if (l.at) return { ...stationOf(capital, { world: l.at }), day: began, days: l.days, left, next: cruise.legs[(i + 1) % cruise.legs.length].to };
+  return { capital, world: null, from: l.from, to: l.to, progress: (p - l.day) / l.days, route: [...l.route], day: began, days: l.days, left };
+}
+
+/**
+ * The next n stations a big ship calls at after a day, in order (3 when n is not said, 64 at most): [{ ...stationOf's
+ * answer, from (the station she comes from), sails (the day she leaves it), arrives (the day she is there), leaves
+ * (the day she sails on), in (days from the given day until she arrives) }]. The station she is at on that day is
+ * not among them; on passage the first is where she is bound. [] for what is no big ship with a place.
+ */
+export function itineraryOf(capital, day, n = 3) {
+  const cruise = cruiseOf(capital), out = [];
+  if (!cruise || cruise.legs.length < 2 || typeof day !== "number" || !Number.isFinite(day)) return out;
+  const { p, i } = legOn(cruise, day), many = Math.max(0, Math.min(64, Math.floor(n))), base = day - p;
+  for (let k = cruise.legs[i].at ? i + 1 : i; out.length < many; k += 2) { // a passage, then the stay it ends in
+    const turn = Math.floor(k / cruise.legs.length) * cruise.days, sail = cruise.legs[k % cruise.legs.length], stay = cruise.legs[(k + 1) % cruise.legs.length];
+    const arrives = base + turn + sail.day + sail.days;
+    out.push({ ...stationOf(capital, { world: sail.to }), from: sail.from, sails: base + turn + sail.day, arrives, leaves: arrives + stay.days, in: arrives - day });
+  }
+  return out;
+}
+
+/** The seed of a door's film: the same for the door and its way back (the film runs backwards), whatever is on the far side today. */
+const doorSeed = (kind, from, far) => seedOf(kind + ":" + from + ">" + far);
+
+function buildDoors() {
+  const out = [];
+  // a door and its way back; why: the reason it is shut, when it is
+  const pair = (kind, from, to, more, why) => {
+    const [near, far] = DOOR_KINDS[kind].views, seed = doorSeed(kind, from, more.map || to), shut = why ? { open: false, why } : { open: true };
+    out.push({ kind, back: false, from, to, views: [near, far], game: VIEWS[far], seed, ...more, ...shut });
+    out.push({ kind, back: true, from: to, to: from, views: [far, near], game: VIEWS[near], seed, ...more, ...shut });
+  };
+  const flown = (place) => whereIs(place).find((p) => PLACES[p].kind !== "deck"); // the place a ship flies to: the deck's station, the building's world
+  // the buildings of each world's town whose doors open: the street outside and the deck inside are one address
+  const open = Object.keys(BUILDINGS).filter((t) => BUILDINGS[t].open && BUILDINGS[t].deck);
+  for (const w of Object.keys(WORLDS)) for (const t of SETTLEMENTS[WORLDS[w].settlement].trades) if (open.includes(t)) pair("enter", addressOf(w, t), addressOf(w, t), { deck: BUILDINGS[t].deck });
+  // where ships stand parked in an open building: on each world that has one, and at the deck's own place
+  for (const t of open) { const deck = BUILDINGS[t].deck; if (!own(PARKED, deck) || !PARKED[deck].length) continue;
+    for (const w of Object.keys(WORLDS)) if (SETTLEMENTS[WORLDS[w].settlement].trades.includes(t)) pair("board", addressOf(w, t), addressOf(w), { deck });
+    pair("board", addressOf(deck), addressOf(flown(deck)), { deck }); }
+  // the big ships that are places: a dock at each world and station she can stand at (inside she is always her own address), and
+  // a drop onto each map of the game she is walked in, from over that map's world. over: the world she must be standing
+  // over for the door to be there (stationOf says where she is for a mission)
+  for (const c of Object.keys(CAPITALS)) { if (!own(PLACES, c)) continue; const her = addressOf(c);
+    for (const w of stationsOf(c)) pair("dock", stationOf(c, { world: w }).berth, her, { capital: c, over: w });
+    for (const id of Object.keys(MAPS)) { const m = MAPS[id]; if (m.game !== CAPITALS[c].game) continue;
+      const world = m.sure ? PLACES[m.place].name : null; // a map the list is not sure of leads nowhere yet
+      pair("drop", her, world ? addressOf(m.place, m.at) : null, { capital: c, map: id, ...(world ? { over: m.place } : {}) }, world && m.at ? null : world ? "The list puts this map on " + world + " and does not say where on " + world + " the drop lands." : "Which world this map is on is not settled."); } }
+  return out;
+}
+
+/**
+ * The doors between games (DOORS is the ways an airlock opens): every place where one game hands the pilot to the
+ * next, each with its way back. kind: a DOOR_KINDS id.
+ * back: it is the way back. from, to: addresses (a street door and a dock lead to the same address, seen another
+ * way; a drop leads to its map's own spot on its world (mapAddress); one that is shut leads to the world alone, or to null where the list is not sure of the world). views: how the near side and the far side are shown (VIEWS).
+ * game: the game that opens on the far side. seed: the seed of the door's film, one for both ways. open: the list is
+ * sure of both ends (whether a game has built the crossing is that game's to say); why: what is missing when it is
+ * not. deck: the deck that is the inside. capital: the big ship. map: the game's own map (MAPS). over: the world a
+ * big ship must be standing over for her door to be there (a world's id, or a station's): she sails, so the list holds her doors at every station and
+ * doorsOver(capital, mission) gives the ones that are there for a mission. Worked out from
+ * WORLDS, SETTLEMENTS, BUILDINGS, PARKED, CAPITALS and MAPS, so a building that opens or a map that is placed gains
+ * its doors with no line added here. Only the first building of a trade in a town is listed; doorsFrom and doorsTo
+ * answer for "ochre/dust/cantina.2" by the same rule.
+ */
+export const DOORWAYS = /* @__PURE__ */ buildDoors();
+
+// a listed door as it stands at the nth building of its kind
+const numbered = (d, base, address) => { if (base === address) return d; const sw = (x) => (x === base ? address : x), from = sw(d.from), to = sw(d.to), first = d.back ? to : from; return { ...d, from, to, seed: doorSeed(d.kind, first, d.map || (d.back ? from : to)) }; };
+const doorsAt = (end, address, view) => { const a = parseAddress(address); if (!a) return []; const base = a.n > 1 ? a.address.replace(/\.\d+$/, "") : a.address, i = end === "from" ? 0 : 1; return DOORWAYS.filter((d) => d[end] === base && (view == null || d.views[i] === view)).map((d) => numbered(d, base, a.address)); };
+
+/** The doors that lead out of an address, ways back among them; view (a VIEWS id): only those found in that view. [] when there are none. */
+export const doorsFrom = (address, view) => doorsAt("from", address, view);
+
+/** The doors that lead to an address; view: only those that show it that way. */
+export const doorsTo = (address, view) => doorsAt("to", address, view);
+
+/** The door from one address to another, the way out before the way back; view: the view it is found in. null when there is none. */
+export function doorOf(from, to, view) {
+  const all = doorsFrom(from, view).filter((d) => d.to === to);
+  return all.find((d) => !d.back) || all[0] || null;
+}
+
+/** A door's way back (and the way out of a way back); null for what is not a door of the list. */
+export function backOf(door) {
+  if (!door || !door.views) return null;
+  const from = door.to == null ? DOORWAYS.filter((d) => d.from == null) : doorsFrom(door.to, door.views[1]);
+  return from.find((d) => d.kind === door.kind && d.back !== door.back && d.to === door.from && (d.map || null) === (door.map || null)) || null;
+}
+
+/**
+ * A big ship's doors as she stands for a mission (stationOf): the dock where she is and its way back, and the drops
+ * onto the maps of the world under her with theirs. Where the world has no map of her game, or she is at a station,
+ * there is the dock and no drop. A mission that names a map gives that map's drop alone. [] when she does not go
+ * there. For where she is today with no mission, hand it whereOn's answer: doorsOver(capital, whereOn(capital, day))
+ * ([] while she is on passage: a ship under way has no door).
+ */
+export function doorsOver(capital, mission) {
+  const at = stationOf(capital, mission);
+  return at ? DOORWAYS.filter((d) => d.capital === capital && d.over === at.world && (d.kind !== "drop" || !at.map || d.map === at.map)) : [];
+}
+
+/**
+ * What crosses a door: the pilot, and nothing else. name: the callsign. face: { seed, picks }, as the face kit reads
+ * it. side: a FACTIONS id, or null for none yet. record: { stamps: [address, ...], medals: [id, ...] }, where the
+ * pilot has been and what was won. scrap: the shared money, a whole number. A ship, a weapon, a score or a save does
+ * not cross: each game keeps its own.
+ */
+export const PILOT_FIELDS = ["name", "face", "side", "record", "scrap"];
+
+/** The pilot as a door carries it: the five fields and nothing else (a callsign is read as the name; an alias as its side). */
+export function pilotOf(p) {
+  const o = p && typeof p === "object" ? p : {}, r = o.record && typeof o.record === "object" ? o.record : {}, f = o.face && typeof o.face === "object" ? o.face : {};
+  return { name: String(o.name != null ? o.name : o.callsign != null ? o.callsign : ""), face: { seed: f.seed, picks: f.picks && typeof f.picks === "object" ? { ...f.picks } : {} }, side: factionId(o.side), record: { stamps: Array.isArray(r.stamps) ? [...r.stamps] : [], medals: Array.isArray(r.medals) ? [...r.medals] : [] }, scrap: Number.isInteger(o.scrap) && o.scrap > 0 ? o.scrap : 0 };
+}
+
+/** What is wrong with a pilot at a door, as a list of plain sentences; [] when it may cross. */
+export function checkPilot(p) {
+  if (!p || typeof p !== "object" || Array.isArray(p)) return ["not a pilot"];
+  const bad = [];
+  for (const k of Object.keys(p)) if (!PILOT_FIELDS.includes(k)) bad.push(k + " does not cross a door");
+  if (typeof p.name !== "string" || !/^[A-Z0-9]+( [A-Z0-9]+)*$/.test(p.name) || p.name.length < 3 || p.name.length > 12) bad.push("name is not a callsign (3 to 12 capitals, digits and single spaces)");
+  if (!p.face || typeof p.face !== "object" || !Number.isInteger(p.face.seed) || p.face.seed < 1 || p.face.seed > 0x7fffffff) bad.push("face has no seed from 1 to 2^31 - 1");
+  else if (p.face.picks != null && (typeof p.face.picks !== "object" || Array.isArray(p.face.picks))) bad.push("face picks are not a table");
+  if (p.side !== null && !own(FACTIONS, p.side)) bad.push("side is not one of the six, or null");
+  const r = p.record;
+  if (!r || typeof r !== "object" || !Array.isArray(r.stamps) || !Array.isArray(r.medals)) bad.push("record has no stamps and medals");
+  else { if (r.stamps.some((s) => !parseAddress(s))) bad.push("a stamp is not an address"); if (r.medals.some((m) => typeof m !== "string" || !m)) bad.push("a medal has no id"); }
+  if (!Number.isInteger(p.scrap) || p.scrap < 0) bad.push("scrap is not a whole number from 0");
+  return bad;
+}
+
 /** Everything in one object, for a caller that wants to walk it. */
-export const UNIVERSE = { VERSION, UNIVERSES, GALAXIES, SYSTEMS, LINKS, WORMHOLES, FACTIONS, FACTION_ALIAS, LIVERIES, ROLES, GLASS, DOORS, FAMILIES, TRIMS, ROOMS, COCKPITS, COCKPIT_PAINT, SHIP_COCKPITS, SHIP_TYPES, SHIP_IDS, SHIP_PAINT, TYPE_COCKPITS, CABIN_STEEL, CABIN_FACE, PLACE_KINDS, PLACES, WORLD_TYPES, AIRS, TECHS, TRADES, SETTLEMENTS, WILDLIFE, WORLDS, VEHICLES, BIG_ROOMS, CAPITALS, FIXTURES, BUILDINGS, PARKED, MAPS, SEED, MODEL_KINDS };
+export const UNIVERSE = { VERSION, UNIVERSES, GALAXIES, SYSTEMS, LINKS, WORMHOLES, FACTIONS, FACTION_ALIAS, LIVERIES, ROLES, GLASS, DOORS, FAMILIES, TRIMS, ROOMS, COCKPITS, COCKPIT_PAINT, SHIP_COCKPITS, SHIP_TYPES, SHIP_IDS, SHIP_PAINT, TYPE_COCKPITS, CABIN_STEEL, CABIN_FACE, PLACE_KINDS, PLACES, WORLD_TYPES, AIRS, TECHS, TRADES, SETTLEMENTS, WILDLIFE, WORLDS, VEHICLES, BIG_ROOMS, CAPITALS, FIXTURES, BUILDINGS, PARKED, MAPS, SEED, MODEL_KINDS, VIEWS, DOOR_KINDS, BERTH_KINDS, EPOCH_MS, DAY_MS, DOORWAYS, PILOT_FIELDS };
