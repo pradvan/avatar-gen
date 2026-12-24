@@ -116,8 +116,8 @@ These people run in my [MultiPirates](https://multipirates.com/?utm_source=githu
 
 | | | |
 |---|---|---|
-| ![Scrapship: a news anchor at the desk reading the war bulletin, lips moving](docs/games/scrapship.gif) | ![Deckfire: a pilot in a top-down fight shot apart](docs/games/deckfire.gif) | ![Canopy Down: the pilot rides the lift up to the ship and boards](docs/games/canopy-down.gif) |
-| **Scrapship**: the news anchors, lip synced | **Deckfire**: pilots that come apart | **Canopy Down** (closed beta): the walk to the ship |
+| ![Scrapship: a news anchor at the desk reading the war bulletin, lips moving](docs/games/scrapship.gif) | ![Deckfire: a pilot in a top-down fight shot apart](docs/games/deckfire.gif) | ![MultiPirates: the pilot rides the lift up to the ship and boards](docs/games/canopy-down.gif) |
+| **Scrapship**: the news anchors, lip synced | **Deckfire**: pilots that come apart | **[MultiPirates](https://multipirates.com/canopy-down?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme)**, the game you travel the universe in (free): the walk to the ship |
 
 **Scrapship** (free, live) uses the faces everywhere: your pilot in the HUD, the editor, and six news desks where anchors read the war. Pilots thrown from a wreck are dolls.
 
@@ -125,7 +125,7 @@ These people run in my [MultiPirates](https://multipirates.com/?utm_source=githu
 |---|---|
 | ![Scrapship: a faction's anchor at the news desk](docs/games/scrapship-faces.jpg) | ![Scrapship: a pilot thrown clear of a wreck](docs/games/scrapship-pilots.jpg) |
 
-**Hardstep** (open beta) is 3D, so its crew are voxel dolls: in the mess, in the rooms of the ship, on the hangar deck under the walkers. The people who run from your walker in the arena are crowd dolls.
+**Hardstep**, my walker game, is 3D, so its crew are voxel dolls: in the mess, in the rooms of the ship, on the hangar deck under the walkers. The people who run from your walker in the arena are crowd dolls.
 
 | | |
 |---|---|
@@ -266,8 +266,8 @@ function frame(now) {
 **A doll in a scene takes the scene's light.** `drawDoll` and `dollPixels` take a last argument, `light`, and the
 crowd doll takes it as `options.light`: a colour (or its three parts, 0 to 255) that every colour of the doll is
 multiplied with, the way a painted scene lights its ground and its walls. `'#ffffff'` changes nothing, `'#5c6ca0'`
-is a night. `Doll.lit(colour, light)` is the same sum for one colour. [planet-gen](https://github.com/pradvan/planet-gen)'s
-street hands its walker painter the hour's light for exactly this:
+is a night. `Doll.lit(colour, light)` is the same sum for one colour. The street in my
+planet kit (not released yet) hands its walker painter the hour's light for exactly this:
 
 ```ts
 street.setWalkerPainter((ctx, w) => {
