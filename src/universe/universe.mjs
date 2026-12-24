@@ -9,7 +9,7 @@
 // game prints capitals. Ids never change: saves and code key on them.
 
 /** Bumped by one on every change to this file's data. A copy says which it is. */
-export const VERSION = 14;
+export const VERSION = 15;
 
 /**
  * The six factions. colour: the one colour a side is known by everywhere (flags, names, standings). emblem: its sign in
@@ -318,7 +318,7 @@ export const TECHS = {
 };
 
 /** Every trade a town can have a house for, in the order they are counted. */
-export const TRADES = ["market", "repair", "cantina", "clonelab", "spaceport", "arena", "bountyboard", "hairsalon", "accessories", "casino"];
+export const TRADES = ["market", "repair", "cantina", "clonelab", "spaceport", "arena", "bountyboard", "hairsalon", "accessories", "casino", "droneparlour", "recruiting", "school"];
 
 /**
  * How big a place people live in is, smallest first: seven sizes, each with its number (size, 1 to 7), what it
@@ -330,10 +330,10 @@ export const SETTLEMENTS = {
   settlement: { size: 1, name: "Settlement", about: "A few huts and a landing mark. Open sky all round.", trades: /* @__PURE__ */ TRADES.slice(0, 3) },
   village: { size: 2, name: "Village", about: "One street of low houses and a mast or two.", trades: /* @__PURE__ */ TRADES.slice(0, 5) },
   town: { size: 3, name: "Town", about: "A few streets, some of it three floors high.", trades: /* @__PURE__ */ TRADES.slice(0, 7) },
-  city: { size: 4, name: "City", about: "Blocks behind the shops and a cluster of towers.", trades: /* @__PURE__ */ TRADES.slice(0, 10) },
-  metropolis: { size: 5, name: "Metropolis", about: "Towers in every direction, taller than the view from the street.", trades: /* @__PURE__ */ TRADES.slice(0, 10) },
-  megacity: { size: 6, name: "Megacity", about: "Towers on towers, joined by bridges; the sky is a strip between them.", trades: /* @__PURE__ */ TRADES.slice(0, 10) },
-  hive: { size: 7, name: "Hive", about: "One building from horizon to horizon. Nobody alive has seen its ground.", trades: /* @__PURE__ */ TRADES.slice(0, 10) },
+  city: { size: 4, name: "City", about: "Blocks behind the shops and a cluster of towers.", trades: /* @__PURE__ */ TRADES.slice(0, 13) },
+  metropolis: { size: 5, name: "Metropolis", about: "Towers in every direction, taller than the view from the street.", trades: /* @__PURE__ */ TRADES.slice(0, 13) },
+  megacity: { size: 6, name: "Megacity", about: "Towers on towers, joined by bridges; the sky is a strip between them.", trades: /* @__PURE__ */ TRADES.slice(0, 13) },
+  hive: { size: 7, name: "Hive", about: "One building from horizon to horizon. Nobody alive has seen its ground.", trades: /* @__PURE__ */ TRADES.slice(0, 13) },
 };
 
 /** A settlement by its id or its size (1 to 7): { id, size, name, about, trades }; null when there is none. */
@@ -484,5 +484,245 @@ export function route(a, b) {
   return null;
 }
 
+// ---------- the index: one address, one seed and one plain description for everything, in every game ----------
+
+/**
+ * What rolls on a street or flies low over it, smallest first. len: metres. ground: it keeps to the road. drive: what
+ * it rides on at each tech level (TECHS). ship: the ship it is, by any name shipOf knows, when it is one. paint:
+ * "civil" (any colour its owner liked) or "side" (its owner's faction paint). The ship kit draws every one of these;
+ * the planet kit puts them in its streets and skies.
+ */
+export const VEHICLES = {
+  buggy: { name: "Buggy", len: 2.9, ground: true, drive: { 1: "wheels", 2: "hover", 3: "hover" }, ship: null, paint: "civil" },
+  groundcar: { name: "Ground Car", len: 3.6, ground: true, drive: { 1: "wheels", 2: "hover", 3: "hover" }, ship: null, paint: "civil" },
+  van: { name: "Van", len: 4.4, ground: true, drive: { 1: "wheels", 2: "hover", 3: "hover" }, ship: null, paint: "civil" },
+  hardtop: { name: "Hardtop Cruiser", len: 5.4, ground: false, drive: { 1: "jets", 2: "jets", 3: "jets" }, ship: "car", paint: "civil" },
+  shuttle: { name: "Shuttle", len: 8, ground: false, drive: { 1: "jets", 2: "jets", 3: "jets" }, ship: "shuttle", paint: "side" },
+  courier: { name: "Courier", len: 10, ground: false, drive: { 1: "jets", 2: "jets", 3: "jets" }, ship: "courier", paint: "side" },
+  hauler: { name: "Hauler", len: 20, ground: false, drive: { 1: "jets", 2: "jets", 3: "jets" }, ship: "hauler", paint: "side" },
+};
+
+/**
+ * The rooms of a big ship or a building: more kinds than the seven a small ship is cut into (ROOMS, which stay as
+ * they are). as: the small-ship room it counts as when a kit has only those seven. crewed: it needs air to work.
+ */
+export const BIG_ROOMS = {
+  bridge: { name: "Bridge", as: "bridge", crewed: true },
+  warroom: { name: "War Room", as: "bridge", crewed: true },
+  engineering: { name: "Engineering", as: "reactor", crewed: true },
+  hangar: { name: "Hangar Deck", as: "cargo", crewed: true },
+  airlock: { name: "Airlock", as: "cargo", crewed: false },
+  ready: { name: "Ready Room", as: "crew", crewed: true },
+  quarters: { name: "Quarters", as: "crew", crewed: true },
+  berths: { name: "Crew Quarters", as: "crew", crewed: true },
+  heads: { name: "Heads and Showers", as: "crew", crewed: true },
+  mess: { name: "Mess Hall", as: "crew", crewed: true },
+  medbay: { name: "Medbay", as: "crew", crewed: true },
+  lounge: { name: "Observation Lounge", as: "crew", crewed: true },
+  sim: { name: "Sim Room", as: "crew", crewed: true },
+  market: { name: "Market", as: "cargo", crewed: true },
+  cargo: { name: "Cargo Hold", as: "cargo", crewed: false },
+  workshop: { name: "Workshop", as: "cargo", crewed: true },
+  range: { name: "Firing Range", as: "weapons", crewed: true },
+  magazine: { name: "Magazine", as: "weapons", crewed: false },
+  corridor: { name: "Corridor", as: "crew", crewed: true },
+  lift: { name: "Lift", as: "crew", crewed: true },
+  empty: { name: "Empty Room", as: "cargo", crewed: false },
+};
+
+/**
+ * The capital ships: too big for a type, each her own. name: her designation. len: metres. hull: her hull's id in
+ * the ship kit. decks: her decks by number, top first (0 is the bridge, up the island). rooms: [id, a BIG_ROOMS kind,
+ * deck] for each. lifts: each lift and the decks it stops at. mounts: [id, class, a gun kind of the ship kit]. game:
+ * the game you walk her in. maker: null until the lore says whose she is.
+ */
+export const CAPITALS = {
+  kestrel: {
+    name: "HSC-07", type: "Drop Carrier", hull: "kestrel", len: 275, maker: null, role: "war", game: "hardstep", drives: 4, airlocks: 3,
+    decks: { 0: "Bridge", 1: "Crew Deck", 2: "Hangar Deck", 3: "Supply Deck" },
+    rooms: [
+      ["bridge", "bridge", 0],
+      ["war", "warroom", 1], ["corridor", "corridor", 1], ["quarters", "quarters", 1], ["berths", "berths", 1], ["heads", "heads", 1], ["mess", "mess", 1],
+      ["sim", "sim", 1], ["medbay", "medbay", 1], ["lounge", "lounge", 1], ["empty-1a", "empty", 1],
+      ["hangar", "hangar", 2], ["ready", "ready", 2], ["passage", "corridor", 2], ["engineering", "engineering", 2],
+      ["airlock-1", "airlock", 2], ["airlock-2", "airlock", 2], ["airlock-3", "airlock", 2],
+      ["market", "market", 3], ["cargo", "cargo", 3], ["range", "range", 3], ["spine3", "corridor", 3], ["workshop", "workshop", 3], ["magazine", "magazine", 3], ["empty-3a", "empty", 3],
+    ],
+    lifts: { fore1: [1, 2, 3], fore2: [1, 3], freight: [3, 2], island: [1, 0], aft: [1, 2, 3] },
+    mounts: [["mount-a", "main", "cannon"], ["mount-b", "main", "cannon"], ["mount-x", "main", "cannon"], ["mount-aa1", "aa", "cannon"], ["mount-aa2", "aa", "cannon"], ["mount-aa3", "aa", "cannon"], ["mount-aa4", "aa", "cannon"], ["cells", "cells", "missile"]],
+    fixtures: { sim: ["pod"], lounge: ["tv"], mess: ["tv"], quarters: ["mirror"] },
+    about: "A drop carrier: walkers in her hangar, three airlocks in her bow face, an island to starboard.",
+  },
+};
+
+/**
+ * The things in a room that you walk up to and use. opens: the small game it opens (null: it only plays or shows).
+ * common: it may stand in any building or ship. A thing that is not common stands only where BUILDINGS or a ship's
+ * own fixtures put it: not everything is everywhere.
+ */
+export const FIXTURES = {
+  tv: { name: "TV", opens: "snn", common: true },
+  counter: { name: "Counter", opens: null, common: true },
+  mirror: { name: "Mirror", opens: "looks", common: false },
+  clonetank: { name: "Clone Tank", opens: "body", common: false },
+  barberchair: { name: "Barber's Chair", opens: "hair", common: false },
+  rack: { name: "Clothes Rack", opens: "clothes", common: false },
+  desk: { name: "Recruiting Desk", opens: "sides", common: false },
+  trainer: { name: "Training Rig", opens: "skills", common: false },
+  trophies: { name: "Trophy Wall", opens: "trophies", common: false },
+  pod: { name: "Drone Pod", opens: "scrapship", common: false },
+  dronebay: { name: "Drone Bay", opens: "hangar", common: false },
+  board: { name: "Bounty Board", opens: null, common: false },
+  stall: { name: "Stall", opens: null, common: false },
+};
+
+/**
+ * A house for each trade (TRADES): what it is called, the things inside it (FIXTURES, beside the common ones), the
+ * deck that is its inside where one is built (a PLACES deck id), and whether its door opens yet. A building that is
+ * not open is drawn shut and has no inside: it opens when its level is built.
+ */
+export const BUILDINGS = {
+  market: { name: "Market", fixtures: ["stall"], deck: null, open: false },
+  repair: { name: "Repair Shop", fixtures: [], deck: null, open: false },
+  cantina: { name: "Cantina", fixtures: ["trophies"], deck: "cantina", open: true },
+  clonelab: { name: "Clone Lab", fixtures: ["clonetank", "mirror"], deck: null, open: false },
+  spaceport: { name: "Spaceport", fixtures: [], deck: "hangar", open: true },
+  arena: { name: "Arena", fixtures: [], deck: null, open: false },
+  bountyboard: { name: "Bounty Office", fixtures: ["board"], deck: null, open: false },
+  hairsalon: { name: "Hair Salon", fixtures: ["barberchair", "mirror"], deck: null, open: false },
+  accessories: { name: "Clothes Shop", fixtures: ["rack", "mirror"], deck: null, open: false },
+  casino: { name: "Casino", fixtures: [], deck: null, open: false },
+  droneparlour: { name: "Drone Parlour", fixtures: ["pod", "dronebay"], deck: null, open: false },
+  recruiting: { name: "Recruiting Office", fixtures: ["desk"], deck: null, open: false },
+  school: { name: "Training School", fixtures: ["trainer"], deck: null, open: false },
+};
+
+/** The fixtures a building of a trade may hold: its own and the common ones. */
+export const fixturesIn = (trade) => own(BUILDINGS, trade) ? [...BUILDINGS[trade].fixtures, ...Object.keys(FIXTURES).filter((f) => FIXTURES[f].common)] : [];
+
+/** The ships that stand on a deck, by the deck's id (the Hangar Bay parks every one, a few each round). Not in PLACES, so a page that wants only the atlas does not carry the fleet. */
+export const PARKED = { hangar: SHIP_IDS, shipbreakers: ["courier"] };
+
+/**
+ * A game's own maps, by "game/map": the place in the atlas each one is. hour: the time of day it is fought at, when
+ * the map fixes one. sure: false while the pairing is a guess the owner has not judged.
+ */
+export const MAPS = {
+  "hardstep/dust": { game: "hardstep", place: "dust", sure: true },
+  "hardstep/frost": { game: "hardstep", place: "frost", sure: true },
+  "hardstep/night": { game: "hardstep", place: "dust", hour: 23, sure: false },
+};
+
+/** The seed of the universe: every seedOf starts from it. It never changes. */
+export const SEED = 0x4d50; // "MP"
+
+/**
+ * The address of a thing: its system, the places it stands in from the outside in, then the thing itself, joined
+ * by "/". addressOf("hangar") is "lantern/lane/freeport/hangar"; addressOf("dust", "cantina") is "ochre/dust/cantina";
+ * addressOf("dust", "cantina", 2) is the second cantina there. Open space has the system "deep". null when there is
+ * no such place.
+ */
+export function addressOf(place, thing, n) {
+  const way = whereIs(place);
+  if (!way.length) return null;
+  const parts = [systemOf(place) || "deep", ...way.reverse()];
+  if (thing != null && thing !== "") parts.push(String(thing) + (n > 1 ? "." + Math.floor(n) : ""));
+  return parts.join("/");
+}
+
+/**
+ * An address read back: { address, system, places (outside in), place (the innermost), thing, n }; null when it
+ * names no place of the atlas. A thing is whatever follows the last place: a trade, a vehicle, a ship, a fixture.
+ */
+export function parseAddress(address) {
+  const parts = String(address || "").split("/").filter(Boolean);
+  if (parts.length < 2) return null;
+  const system = parts[0], places = [];
+  let i = 1;
+  while (i < parts.length && own(PLACES, parts[i]) && (places.length ? PLACES[parts[i]].in === places[places.length - 1] : true)) places.push(parts[i++]); // "cantina" on Dust is a trade, not Freeport's deck
+  if (!places.length || i < parts.length - 1) return null;
+  const place = places[places.length - 1];
+  if ((systemOf(place) || "deep") !== system || whereIs(place).reverse().join("/") !== places.join("/")) return null;
+  let thing = null, n = 1;
+  if (i < parts.length) { const m = /^(.*?)(?:\.(\d+))?$/.exec(parts[i]); thing = m[1]; n = m[2] ? +m[2] : 1; }
+  return { address: parts.join("/"), system, places, place, thing, n };
+}
+
+/**
+ * The seed of an address: a whole number from 0 to 2^32 - 1, the same on every machine and in every game, for as
+ * long as the address is spelled the same. salt: a second number for a second roll at the same address.
+ */
+export function seedOf(address, salt = 0) {
+  let h = (0x811c9dc5 ^ SEED ^ Math.imul(salt | 0, 0x9e3779b1)) >>> 0;
+  const s = String(address);
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d) >>> 0; h ^= h >>> 12; h = Math.imul(h, 0x297a2d39) >>> 0; h ^= h >>> 15;
+  return h >>> 0;
+}
+
+/**
+ * Everything the list knows at an address: { address, seed, system, place (its id), placeRec, world (the planet's
+ * settings, when it is on one), kind, thing, rec }. kind is "place" with no thing, else "building" (a trade),
+ * "vehicle", "ship", "capital", "fixture" or "thing" (the list has no record of it: it still has its seed).
+ */
+export function entryOf(address) {
+  const a = parseAddress(address);
+  if (!a) return null;
+  const planet = a.places.find((p) => PLACES[p].kind === "planet");
+  const out = { address: a.address, seed: seedOf(a.address), system: a.system, place: a.place, placeRec: PLACES[a.place], world: planet && own(WORLDS, planet) ? { id: planet, ...WORLDS[planet] } : null, kind: "place", thing: a.thing, n: a.n, rec: null };
+  if (a.thing == null) return out;
+  const t = a.thing;
+  if (own(BUILDINGS, t)) { out.kind = "building"; out.rec = BUILDINGS[t]; }
+  else if (own(VEHICLES, t)) { out.kind = "vehicle"; out.rec = VEHICLES[t]; }
+  else if (own(CAPITALS, t)) { out.kind = "capital"; out.rec = CAPITALS[t]; }
+  else if (own(FIXTURES, t)) { out.kind = "fixture"; out.rec = FIXTURES[t]; }
+  else if (shipOf(t)) { out.kind = "ship"; out.rec = shipOf(t); }
+  else out.kind = "thing";
+  return out;
+}
+
+/** The kinds of model there are: what a kit hands a game so the game can draw the same thing its own way. */
+export const MODEL_KINDS = ["ship", "building", "place"];
+
+/**
+ * What is wrong with a model, as a list of plain sentences; [] when it is sound. A model is data with no pixels:
+ * { kind, id, address, seed, size: { w, h } (metres), levels: [{ id, name }], rooms: [{ id, kind, level, x, y, w, h }]
+ * (metres, on their level), links: [[room, room]], lifts: [{ id, levels: [...] }], fixtures: [{ id, kind, room }],
+ * and for a building or a place: tech (1 to 3), damage (0 to 4), growth (0 to 4), open }. Every kit that makes one
+ * and every game that reads one runs this in its tests.
+ */
+export function checkModel(m) {
+  const bad = [];
+  if (!m || typeof m !== "object") return ["not a model"];
+  if (!MODEL_KINDS.includes(m.kind)) bad.push("kind is not one of " + MODEL_KINDS.join(", "));
+  if (typeof m.id !== "string" || !m.id) bad.push("no id");
+  if (!Number.isInteger(m.seed) || m.seed < 0 || m.seed > 0xffffffff) bad.push("seed is not a whole number from 0 to 2^32 - 1");
+  if (m.address != null && m.seed !== seedOf(m.address)) bad.push("seed is not the seed of its address");
+  if (!m.size || !(m.size.w > 0) || !(m.size.h > 0)) bad.push("no size in metres");
+  const levels = Array.isArray(m.levels) ? m.levels : [], rooms = Array.isArray(m.rooms) ? m.rooms : [];
+  if (!levels.length) bad.push("no levels");
+  const lv = new Set(levels.map((l) => l && l.id)), ids = new Set();
+  if (lv.size !== levels.length) bad.push("two levels share an id");
+  const kinds = m.kind === "ship" ? { ...ROOMS, ...BIG_ROOMS } : null;
+  for (const r of rooms) {
+    if (!r || typeof r.id !== "string") { bad.push("a room has no id"); continue; }
+    if (ids.has(r.id)) bad.push("two rooms are called " + r.id);
+    ids.add(r.id);
+    if (!lv.has(r.level)) bad.push(r.id + " is on no level");
+    if (kinds && !own(kinds, r.kind)) bad.push(r.id + " is of no known kind (" + r.kind + ")");
+    if (!(r.w > 0) || !(r.h > 0) || !(r.x >= 0) || !(r.y >= 0)) bad.push(r.id + " has no place on its level");
+  }
+  for (const l of m.links || []) if (!Array.isArray(l) || !ids.has(l[0]) || !ids.has(l[1])) bad.push("a link joins a room that is not there");
+  for (const l of m.lifts || []) { if (!l || !Array.isArray(l.levels) || l.levels.length < 2) bad.push("a lift stops at fewer than two levels"); else for (const s of l.levels) if (!lv.has(s)) bad.push("lift " + l.id + " stops at no level"); }
+  if (levels.length > 1 && !(m.lifts || []).length && !(m.links || []).some((l) => { const a = rooms.find((r) => r.id === l[0]), b = rooms.find((r) => r.id === l[1]); return a && b && a.level !== b.level; })) bad.push("more than one level and no way between them");
+  for (const f of m.fixtures || []) { if (!f || !own(FIXTURES, f.kind)) bad.push("a fixture of no known kind"); else if (!ids.has(f.room)) bad.push(f.kind + " stands in no room"); }
+  if (m.kind !== "ship") {
+    if (![1, 2, 3].includes(m.tech)) bad.push("tech is not 1, 2 or 3");
+    for (const k of ["damage", "growth"]) if (!(Number.isInteger(m[k]) && m[k] >= 0 && m[k] <= 4)) bad.push(k + " is not 0 to 4");
+    if (m.kind === "building") { if (typeof m.open !== "boolean") bad.push("open is not said"); if (!own(BUILDINGS, m.trade)) bad.push("of no trade"); else for (const f of m.fixtures || []) if (own(FIXTURES, f.kind) && !fixturesIn(m.trade).includes(f.kind)) bad.push("a " + f.kind + " does not belong in a " + m.trade); }
+  }
+  return bad;
+}
+
 /** Everything in one object, for a caller that wants to walk it. */
-export const UNIVERSE = { VERSION, UNIVERSES, GALAXIES, SYSTEMS, LINKS, WORMHOLES, FACTIONS, FACTION_ALIAS, LIVERIES, ROLES, GLASS, DOORS, FAMILIES, TRIMS, ROOMS, COCKPITS, COCKPIT_PAINT, SHIP_COCKPITS, SHIP_TYPES, SHIP_IDS, SHIP_PAINT, TYPE_COCKPITS, CABIN_STEEL, CABIN_FACE, PLACE_KINDS, PLACES, WORLD_TYPES, AIRS, TECHS, TRADES, SETTLEMENTS, WILDLIFE, WORLDS };
+export const UNIVERSE = { VERSION, UNIVERSES, GALAXIES, SYSTEMS, LINKS, WORMHOLES, FACTIONS, FACTION_ALIAS, LIVERIES, ROLES, GLASS, DOORS, FAMILIES, TRIMS, ROOMS, COCKPITS, COCKPIT_PAINT, SHIP_COCKPITS, SHIP_TYPES, SHIP_IDS, SHIP_PAINT, TYPE_COCKPITS, CABIN_STEEL, CABIN_FACE, PLACE_KINDS, PLACES, WORLD_TYPES, AIRS, TECHS, TRADES, SETTLEMENTS, WILDLIFE, WORLDS, VEHICLES, BIG_ROOMS, CAPITALS, FIXTURES, BUILDINGS, PARKED, MAPS, SEED, MODEL_KINDS };

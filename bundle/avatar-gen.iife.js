@@ -2513,7 +2513,7 @@ var AvatarGen = (function(exports) {
 	}
 	// src/universe/universe.mjs
 	/** Bumped by one on every change to this file's data. A copy says which it is. */
-	var VERSION = 14;
+	var VERSION = 15;
 	/**
 	* The six factions. colour: the one colour a side is known by everywhere (flags, names, standings). emblem: its sign in
 	* words. mark: the shape it wears on the chest. home: its home station. family, glass, door: how it builds its ships
@@ -3724,7 +3724,10 @@ var AvatarGen = (function(exports) {
 		"bountyboard",
 		"hairsalon",
 		"accessories",
-		"casino"
+		"casino",
+		"droneparlour",
+		"recruiting",
+		"school"
 	];
 	/**
 	* How big a place people live in is, smallest first: seven sizes, each with its number (size, 1 to 7), what it
@@ -3755,25 +3758,25 @@ var AvatarGen = (function(exports) {
 			size: 4,
 			name: "City",
 			about: "Blocks behind the shops and a cluster of towers.",
-			trades: /* @__PURE__ */ TRADES.slice(0, 10)
+			trades: /* @__PURE__ */ TRADES.slice(0, 13)
 		},
 		metropolis: {
 			size: 5,
 			name: "Metropolis",
 			about: "Towers in every direction, taller than the view from the street.",
-			trades: /* @__PURE__ */ TRADES.slice(0, 10)
+			trades: /* @__PURE__ */ TRADES.slice(0, 13)
 		},
 		megacity: {
 			size: 6,
 			name: "Megacity",
 			about: "Towers on towers, joined by bridges; the sky is a strip between them.",
-			trades: /* @__PURE__ */ TRADES.slice(0, 10)
+			trades: /* @__PURE__ */ TRADES.slice(0, 13)
 		},
 		hive: {
 			size: 7,
 			name: "Hive",
 			about: "One building from horizon to horizon. Nobody alive has seen its ground.",
-			trades: /* @__PURE__ */ TRADES.slice(0, 10)
+			trades: /* @__PURE__ */ TRADES.slice(0, 13)
 		}
 	};
 	/**
@@ -3930,7 +3933,7 @@ var AvatarGen = (function(exports) {
 	}
 	/** Everything in one object, for a caller that wants to walk it. */
 	var UNIVERSE = {
-		VERSION: 14,
+		VERSION: 15,
 		UNIVERSES,
 		GALAXIES,
 		SYSTEMS,
@@ -3962,7 +3965,583 @@ var AvatarGen = (function(exports) {
 		TRADES,
 		SETTLEMENTS,
 		WILDLIFE,
-		WORLDS
+		WORLDS,
+		VEHICLES: {
+			buggy: {
+				name: "Buggy",
+				len: 2.9,
+				ground: true,
+				drive: {
+					1: "wheels",
+					2: "hover",
+					3: "hover"
+				},
+				ship: null,
+				paint: "civil"
+			},
+			groundcar: {
+				name: "Ground Car",
+				len: 3.6,
+				ground: true,
+				drive: {
+					1: "wheels",
+					2: "hover",
+					3: "hover"
+				},
+				ship: null,
+				paint: "civil"
+			},
+			van: {
+				name: "Van",
+				len: 4.4,
+				ground: true,
+				drive: {
+					1: "wheels",
+					2: "hover",
+					3: "hover"
+				},
+				ship: null,
+				paint: "civil"
+			},
+			hardtop: {
+				name: "Hardtop Cruiser",
+				len: 5.4,
+				ground: false,
+				drive: {
+					1: "jets",
+					2: "jets",
+					3: "jets"
+				},
+				ship: "car",
+				paint: "civil"
+			},
+			shuttle: {
+				name: "Shuttle",
+				len: 8,
+				ground: false,
+				drive: {
+					1: "jets",
+					2: "jets",
+					3: "jets"
+				},
+				ship: "shuttle",
+				paint: "side"
+			},
+			courier: {
+				name: "Courier",
+				len: 10,
+				ground: false,
+				drive: {
+					1: "jets",
+					2: "jets",
+					3: "jets"
+				},
+				ship: "courier",
+				paint: "side"
+			},
+			hauler: {
+				name: "Hauler",
+				len: 20,
+				ground: false,
+				drive: {
+					1: "jets",
+					2: "jets",
+					3: "jets"
+				},
+				ship: "hauler",
+				paint: "side"
+			}
+		},
+		BIG_ROOMS: {
+			bridge: {
+				name: "Bridge",
+				as: "bridge",
+				crewed: true
+			},
+			warroom: {
+				name: "War Room",
+				as: "bridge",
+				crewed: true
+			},
+			engineering: {
+				name: "Engineering",
+				as: "reactor",
+				crewed: true
+			},
+			hangar: {
+				name: "Hangar Deck",
+				as: "cargo",
+				crewed: true
+			},
+			airlock: {
+				name: "Airlock",
+				as: "cargo",
+				crewed: false
+			},
+			ready: {
+				name: "Ready Room",
+				as: "crew",
+				crewed: true
+			},
+			quarters: {
+				name: "Quarters",
+				as: "crew",
+				crewed: true
+			},
+			berths: {
+				name: "Crew Quarters",
+				as: "crew",
+				crewed: true
+			},
+			heads: {
+				name: "Heads and Showers",
+				as: "crew",
+				crewed: true
+			},
+			mess: {
+				name: "Mess Hall",
+				as: "crew",
+				crewed: true
+			},
+			medbay: {
+				name: "Medbay",
+				as: "crew",
+				crewed: true
+			},
+			lounge: {
+				name: "Observation Lounge",
+				as: "crew",
+				crewed: true
+			},
+			sim: {
+				name: "Sim Room",
+				as: "crew",
+				crewed: true
+			},
+			market: {
+				name: "Market",
+				as: "cargo",
+				crewed: true
+			},
+			cargo: {
+				name: "Cargo Hold",
+				as: "cargo",
+				crewed: false
+			},
+			workshop: {
+				name: "Workshop",
+				as: "cargo",
+				crewed: true
+			},
+			range: {
+				name: "Firing Range",
+				as: "weapons",
+				crewed: true
+			},
+			magazine: {
+				name: "Magazine",
+				as: "weapons",
+				crewed: false
+			},
+			corridor: {
+				name: "Corridor",
+				as: "crew",
+				crewed: true
+			},
+			lift: {
+				name: "Lift",
+				as: "crew",
+				crewed: true
+			},
+			empty: {
+				name: "Empty Room",
+				as: "cargo",
+				crewed: false
+			}
+		},
+		CAPITALS: { kestrel: {
+			name: "HSC-07",
+			type: "Drop Carrier",
+			hull: "kestrel",
+			len: 275,
+			maker: null,
+			role: "war",
+			game: "hardstep",
+			drives: 4,
+			airlocks: 3,
+			decks: {
+				0: "Bridge",
+				1: "Crew Deck",
+				2: "Hangar Deck",
+				3: "Supply Deck"
+			},
+			rooms: [
+				[
+					"bridge",
+					"bridge",
+					0
+				],
+				[
+					"war",
+					"warroom",
+					1
+				],
+				[
+					"corridor",
+					"corridor",
+					1
+				],
+				[
+					"quarters",
+					"quarters",
+					1
+				],
+				[
+					"berths",
+					"berths",
+					1
+				],
+				[
+					"heads",
+					"heads",
+					1
+				],
+				[
+					"mess",
+					"mess",
+					1
+				],
+				[
+					"sim",
+					"sim",
+					1
+				],
+				[
+					"medbay",
+					"medbay",
+					1
+				],
+				[
+					"lounge",
+					"lounge",
+					1
+				],
+				[
+					"empty-1a",
+					"empty",
+					1
+				],
+				[
+					"hangar",
+					"hangar",
+					2
+				],
+				[
+					"ready",
+					"ready",
+					2
+				],
+				[
+					"passage",
+					"corridor",
+					2
+				],
+				[
+					"engineering",
+					"engineering",
+					2
+				],
+				[
+					"airlock-1",
+					"airlock",
+					2
+				],
+				[
+					"airlock-2",
+					"airlock",
+					2
+				],
+				[
+					"airlock-3",
+					"airlock",
+					2
+				],
+				[
+					"market",
+					"market",
+					3
+				],
+				[
+					"cargo",
+					"cargo",
+					3
+				],
+				[
+					"range",
+					"range",
+					3
+				],
+				[
+					"spine3",
+					"corridor",
+					3
+				],
+				[
+					"workshop",
+					"workshop",
+					3
+				],
+				[
+					"magazine",
+					"magazine",
+					3
+				],
+				[
+					"empty-3a",
+					"empty",
+					3
+				]
+			],
+			lifts: {
+				fore1: [
+					1,
+					2,
+					3
+				],
+				fore2: [1, 3],
+				freight: [3, 2],
+				island: [1, 0],
+				aft: [
+					1,
+					2,
+					3
+				]
+			},
+			mounts: [
+				[
+					"mount-a",
+					"main",
+					"cannon"
+				],
+				[
+					"mount-b",
+					"main",
+					"cannon"
+				],
+				[
+					"mount-x",
+					"main",
+					"cannon"
+				],
+				[
+					"mount-aa1",
+					"aa",
+					"cannon"
+				],
+				[
+					"mount-aa2",
+					"aa",
+					"cannon"
+				],
+				[
+					"mount-aa3",
+					"aa",
+					"cannon"
+				],
+				[
+					"mount-aa4",
+					"aa",
+					"cannon"
+				],
+				[
+					"cells",
+					"cells",
+					"missile"
+				]
+			],
+			fixtures: {
+				sim: ["pod"],
+				lounge: ["tv"],
+				mess: ["tv"],
+				quarters: ["mirror"]
+			},
+			about: "A drop carrier: walkers in her hangar, three airlocks in her bow face, an island to starboard."
+		} },
+		FIXTURES: {
+			tv: {
+				name: "TV",
+				opens: "snn",
+				common: true
+			},
+			counter: {
+				name: "Counter",
+				opens: null,
+				common: true
+			},
+			mirror: {
+				name: "Mirror",
+				opens: "looks",
+				common: false
+			},
+			clonetank: {
+				name: "Clone Tank",
+				opens: "body",
+				common: false
+			},
+			barberchair: {
+				name: "Barber's Chair",
+				opens: "hair",
+				common: false
+			},
+			rack: {
+				name: "Clothes Rack",
+				opens: "clothes",
+				common: false
+			},
+			desk: {
+				name: "Recruiting Desk",
+				opens: "sides",
+				common: false
+			},
+			trainer: {
+				name: "Training Rig",
+				opens: "skills",
+				common: false
+			},
+			trophies: {
+				name: "Trophy Wall",
+				opens: "trophies",
+				common: false
+			},
+			pod: {
+				name: "Drone Pod",
+				opens: "scrapship",
+				common: false
+			},
+			dronebay: {
+				name: "Drone Bay",
+				opens: "hangar",
+				common: false
+			},
+			board: {
+				name: "Bounty Board",
+				opens: null,
+				common: false
+			},
+			stall: {
+				name: "Stall",
+				opens: null,
+				common: false
+			}
+		},
+		BUILDINGS: {
+			market: {
+				name: "Market",
+				fixtures: ["stall"],
+				deck: null,
+				open: false
+			},
+			repair: {
+				name: "Repair Shop",
+				fixtures: [],
+				deck: null,
+				open: false
+			},
+			cantina: {
+				name: "Cantina",
+				fixtures: ["trophies"],
+				deck: "cantina",
+				open: true
+			},
+			clonelab: {
+				name: "Clone Lab",
+				fixtures: ["clonetank", "mirror"],
+				deck: null,
+				open: false
+			},
+			spaceport: {
+				name: "Spaceport",
+				fixtures: [],
+				deck: "hangar",
+				open: true
+			},
+			arena: {
+				name: "Arena",
+				fixtures: [],
+				deck: null,
+				open: false
+			},
+			bountyboard: {
+				name: "Bounty Office",
+				fixtures: ["board"],
+				deck: null,
+				open: false
+			},
+			hairsalon: {
+				name: "Hair Salon",
+				fixtures: ["barberchair", "mirror"],
+				deck: null,
+				open: false
+			},
+			accessories: {
+				name: "Clothes Shop",
+				fixtures: ["rack", "mirror"],
+				deck: null,
+				open: false
+			},
+			casino: {
+				name: "Casino",
+				fixtures: [],
+				deck: null,
+				open: false
+			},
+			droneparlour: {
+				name: "Drone Parlour",
+				fixtures: ["pod", "dronebay"],
+				deck: null,
+				open: false
+			},
+			recruiting: {
+				name: "Recruiting Office",
+				fixtures: ["desk"],
+				deck: null,
+				open: false
+			},
+			school: {
+				name: "Training School",
+				fixtures: ["trainer"],
+				deck: null,
+				open: false
+			}
+		},
+		PARKED: {
+			hangar: SHIP_IDS,
+			shipbreakers: ["courier"]
+		},
+		MAPS: {
+			"hardstep/dust": {
+				game: "hardstep",
+				place: "dust",
+				sure: true
+			},
+			"hardstep/frost": {
+				game: "hardstep",
+				place: "frost",
+				sure: true
+			},
+			"hardstep/night": {
+				game: "hardstep",
+				place: "dust",
+				hour: 23,
+				sure: false
+			}
+		},
+		SEED: 19792,
+		MODEL_KINDS: [
+			"ship",
+			"building",
+			"place"
+		]
 	};
 	// src/portrait/layers/scenesUniverse.ts
 	var S$2 = 64;

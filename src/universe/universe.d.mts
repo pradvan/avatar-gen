@@ -120,6 +120,38 @@ export function legsFrom(system: SystemId): Leg[];
 /** The fewest legs from a to b (system or place ids); [] when the same system, null when there is no way. */
 export function route(a: string, b: string): Leg[] | null;
 
+// ---------- the index ----------
+export type VehicleId = "buggy" | "groundcar" | "van" | "hardtop" | "shuttle" | "courier" | "hauler";
+export type Drive = "wheels" | "hover" | "jets";
+export interface Vehicle { name: string; len: number; ground: boolean; drive: Record<1 | 2 | 3, Drive>; ship: string | null; paint: "civil" | "side" }
+export const VEHICLES: Record<VehicleId, Vehicle>;
+export type BigRoomKind = "bridge" | "warroom" | "engineering" | "hangar" | "airlock" | "ready" | "quarters" | "berths" | "heads" | "mess" | "medbay" | "lounge" | "sim" | "market" | "cargo" | "workshop" | "range" | "magazine" | "corridor" | "lift" | "empty";
+export const BIG_ROOMS: Record<BigRoomKind, { name: string; as: RoomType; crewed: boolean }>;
+export type CapitalId = "kestrel";
+export interface Capital { name: string; type: string; hull: string; len: number; maker: FactionId | null; role: string; game: string; drives: number; airlocks: number; decks: Record<number, string>; rooms: [string, BigRoomKind, number][]; lifts: Record<string, number[]>; mounts: [string, string, "cannon" | "beam" | "missile"][]; fixtures: Record<string, FixtureId[]>; about: string }
+export const CAPITALS: Record<CapitalId, Capital>;
+export type FixtureId = "tv" | "counter" | "mirror" | "clonetank" | "barberchair" | "rack" | "desk" | "trainer" | "trophies" | "pod" | "dronebay" | "board" | "stall";
+export const FIXTURES: Record<FixtureId, { name: string; opens: string | null; common: boolean }>;
+export type TradeId = "market" | "repair" | "cantina" | "clonelab" | "spaceport" | "arena" | "bountyboard" | "hairsalon" | "accessories" | "casino" | "droneparlour" | "recruiting" | "school";
+export const BUILDINGS: Record<TradeId, { name: string; fixtures: FixtureId[]; deck: string | null; open: boolean }>;
+export function fixturesIn(trade: string): FixtureId[];
+export const PARKED: Record<string, string[]>;
+export const MAPS: Record<string, { game: string; place: string; hour?: number; sure: boolean }>;
+export const SEED: number;
+/** "system/place/.../thing": addressOf("dust", "cantina") is "ochre/dust/cantina". */
+export function addressOf(place: string, thing?: string | null, n?: number): string | null;
+export interface Address { address: string; system: string; places: string[]; place: string; thing: string | null; n: number }
+export function parseAddress(address: string): Address | null;
+/** A whole number from 0 to 2^32 - 1, the same everywhere for the same address. */
+export function seedOf(address: string, salt?: number): number;
+export interface Entry { address: string; seed: number; system: string; place: string; placeRec: unknown; world: unknown; kind: "place" | "building" | "vehicle" | "ship" | "capital" | "fixture" | "thing"; thing: string | null; n: number; rec: unknown }
+export function entryOf(address: string): Entry | null;
+export type ModelKind = "ship" | "building" | "place";
+export const MODEL_KINDS: ModelKind[];
+export interface Model { kind: ModelKind; id: string; address?: string; seed: number; size: { w: number; h: number }; levels: { id: string | number; name?: string }[]; rooms: { id: string; kind: string; level: string | number; x: number; y: number; w: number; h: number }[]; links?: [string, string][]; lifts?: { id: string; levels: (string | number)[] }[]; fixtures?: { id?: string; kind: FixtureId; room: string }[]; tech?: 1 | 2 | 3; damage?: number; growth?: number; open?: boolean; trade?: TradeId }
+/** What is wrong with a model; [] when it is sound. */
+export function checkModel(model: unknown): string[];
+
 export const UNIVERSE: {
   VERSION: number; UNIVERSES: Record<UniverseId, { name: string; about: string }>; GALAXIES: Record<GalaxyId, Galaxy>; SYSTEMS: Record<SystemId, StarSystem>; LINKS: [SystemId, SystemId][]; WORMHOLES: Record<string, { from: SystemId; to: SystemId }>; FACTIONS: Record<FactionId, Faction>; FACTION_ALIAS: Record<string, FactionId>; LIVERIES: Record<LiveryId, Livery>; ROLES: Record<RoleId, string>;
   GLASS: GlassId[]; DOORS: DoorKind[]; FAMILIES: Family[]; TRIMS: Trim[]; ROOMS: Record<RoomType, Room>; COCKPITS: Record<CockpitId, Cockpit>; COCKPIT_PAINT: Record<CockpitId, CockpitPaint>; SHIP_COCKPITS: ShipCockpitId[];
