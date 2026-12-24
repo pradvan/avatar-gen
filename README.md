@@ -8,6 +8,8 @@
 
 **[Try it in your browser](https://radvangames.com/tools/avatar-gen/lab?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme)**: the Avatar Studio, no install. Roll a face, pick every part, make it talk, shoot the doll, download a PNG.
 
+**Use it**: copy one file from [`bundle/`](bundle) into your game ([`avatar-face.js`](bundle/avatar-face.js) for faces alone). Nothing to install, MIT. The [quick start](#use-it-in-a-game) is five lines.
+
 [![Watch the video: a wall of faces comes alive, one person at five sizes, dolls shot apart, a voxel crew at work](docs/video.jpg)](https://youtu.be/Dn_kpaMiCcI)
 
 Every frame of that video is drawn by the kit itself (`node scripts/showcase.mjs video <dir>`).
