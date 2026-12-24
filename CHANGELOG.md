@@ -3,6 +3,13 @@
 What changed in avatar-gen, newest first. A game takes a copy of `bundle/` (never a dependency): read the entry for
 the version you copy before you swap it in.
 
+## 0.2.2 (2026-12-24)
+
+- The shared list at version 18, in the drop-in files too: doors between places (`DOORWAYS`, `VIEWS`) and the
+  carrier's round. The carrier Kestrel is a place of her own, of kind `ship`, that sails between the worlds.
+- `sceneFor({ place: 'kestrel' })` gives the plain `hangar`: aboard her you stand on her hangar deck. Every other
+  answer of `sceneFor` is as it was, and nothing a seed draws changes.
+
 ## After 0.2.1 (2026-12-23, no new version number)
 
 - The shared list at version 15, in the drop-in files too: addresses and their seeds, the vehicles, the carrier
