@@ -19752,21 +19752,53 @@ var VOXEL_BREATH_MS = 3400;
 function lookOf(seed, n) {
 	return noise(seed, 1e3 + n) < .45 ? 0 : (noise(seed, 2e3 + n) - .5) * 1.5;
 }
-/** The legs and arms of a walk at this point of the stride (turn: one stride is TAU). */
-function stride(j, turn, armsToo) {
-	const s = Math.sin(turn), c = Math.cos(turn), A = .6;
-	j.legL.swing = A * s;
-	j.legR.swing = -.6 * s;
-	j.legL.bend = .1 + .95 * Math.max(0, c) * Math.max(0, c);
-	j.legR.bend = .1 + .95 * Math.max(0, -c) * Math.max(0, -c);
-	j.y -= 5 * (1 - Math.cos(A * Math.abs(s))) + .08;
-	j.twist = .13 * s;
-	j.lean += .07;
+/** Half a leg (a thigh, or a shin with its boot), and how far ahead of the hip a foot comes down, in doll pixels. */
+var HALF_LEG = 2.5;
+var REACH = 2.75;
+/** The share of a stride each foot is on the ground: half of it walking (one foot always down), a third running (both off between steps). */
+var dutyOf = (run) => .5 - .16 * run;
+/**
+* The ground one whole stride (two steps) covers, in doll pixels: 11 at a walk, about 16 at a run (run: 0 to 1).
+* Move a doll by this much a stride and its planted foot stays where it came down.
+*/
+function voxelStride(run = 0) {
+	return 2 * REACH / dutyOf(run <= 0 ? 0 : run >= 1 ? 1 : run);
+}
+/** A leg bent so its sole is `fz` ahead of the hip and `fy` off the ground, the hip `hip` above it. */
+function plant(l, fz, fy, hip) {
+	const down = hip - fy, half = Math.acos(Math.min(HALF_LEG * 1.995, Math.hypot(fz, down)) / (2 * HALF_LEG));
+	l.swing = Math.atan2(fz, down) + half;
+	l.bend = 2 * half;
+}
+/**
+* The legs and arms of a walk or a run at this point of the stride (turn: one stride is TAU; the left foot comes down
+* at 0, the right at half way). A foot on the ground goes back under the hip exactly as fast as the body goes on, so
+* it does not slide; coming through it leaves and meets the ground at the ground's own speed. The body is lowest as a
+* foot lands in a walk, and as it bears the weight in a run.
+*/
+function stride(j, turn, armsToo, run) {
+	const at = (turn / TAU % 1 + 1) % 1, duty = dutyOf(run), step = at * 2 % 1;
+	const walkHip = 4.12 + .6 * (1 - run) * (1 - run) * Math.sin(Math.PI * step) ** 2, hip = walkHip + (3.98 - .24 * Math.cos(TAU * (step - duty)) - walkHip) * run;
+	const leg = (l, p) => {
+		if (p < duty) {
+			plant(l, REACH * (1 - 2 * p / duty), 0, hip);
+			return;
+		}
+		const v = (p - duty) / (1 - duty), m = -2 * REACH * (1 - duty) / duty, v2 = v * v, v3 = v2 * v;
+		plant(l, -2.75 * (2 * v3 - 3 * v2 + 1) + m * (v3 - 2 * v2 + v) + REACH * (3 * v2 - 2 * v3) + m * (v3 - v2), (1.15 + .95 * run) * Math.sin(Math.PI * v) ** 2, hip);
+	};
+	leg(j.legL, at);
+	leg(j.legR, (at + .5) % 1);
+	const c = Math.cos(turn);
+	j.y = hip - 2 * HALF_LEG;
+	j.twist = (.12 + .08 * run) * c;
+	j.lean += .05 + .16 * run;
 	if (armsToo) {
-		j.armL.swing = -.55 * s;
-		j.armR.swing = .55 * s;
-		j.armL.bend = .3 + .2 * Math.max(0, -s);
-		j.armR.bend = .3 + .2 * Math.max(0, s);
+		const A = .5 + .35 * run, B = .25 + .95 * run;
+		j.armL.swing = -A * c;
+		j.armR.swing = A * c;
+		j.armL.bend = B + .2 * Math.max(0, -c);
+		j.armR.bend = B + .2 * Math.max(0, c);
 		j.armL.out = .05;
 		j.armR.out = .05;
 	}
@@ -19774,7 +19806,7 @@ function stride(j, turn, armsToo) {
 /** What a voxel doll's joints are doing at a moment: a pure function of its seed, the clock and the cue. */
 function voxelJointsAt(seed, now, cue = {}) {
 	const j = restJoints(), calm = !!cue.calm;
-	const turn = (cue.walked ?? 0) / (STRIDE_CELLS * 4) * TAU;
+	const run = Math.max(0, Math.min(1, cue.run ?? 0)), turn = (cue.strides ?? (cue.walked ?? 0) / voxelStride(run)) * TAU;
 	const ph = noise(seed, -7) * TAU, t = calm ? 0 : now / 1e3;
 	const beat = calm ? 0 : now / 260 + noise(seed, -2) * 4;
 	const side = (cue.dirX ?? 0) < -.3 ? -1 : 1;
@@ -19804,7 +19836,7 @@ function voxelJointsAt(seed, now, cue = {}) {
 		j.legL.out = .07;
 		j.legR.out = .07;
 	} else if (cue.work === "carry") {
-		if (cue.moving) stride(j, turn, false);
+		if (cue.moving) stride(j, turn, false, run);
 		j.armL.swing = .55;
 		j.armR.swing = .55;
 		j.armL.bend = 1.05;
@@ -19837,7 +19869,7 @@ function voxelJointsAt(seed, now, cue = {}) {
 		j.headPitch = -.2;
 		j.lean = -.04;
 		j.y = .12 * Math.max(0, Math.sin(beat * 1.1));
-	} else if (cue.moving) stride(j, turn, true);
+	} else if (cue.moving) stride(j, turn, true, run);
 	else {
 		const w = calm ? 0 : Math.sin(t / 7.3 * TAU + ph);
 		j.x = .22 * w;
@@ -20157,6 +20189,7 @@ var voxel_exports = /* @__PURE__ */ __exportAll({
 	voxelJointsAt: () => voxelJointsAt,
 	voxelPoint: () => voxelPoint,
 	voxelPoseAt: () => voxelPoseAt,
-	voxelSprite: () => voxelSprite
+	voxelSprite: () => voxelSprite,
+	voxelStride: () => voxelStride
 });
 export { AIRS, ALL_GARMENTS, AnimatedPortraitPlayer, AvatarWalkerGenerator, BLINK_MS, BUILTIN_BACKGROUNDS, CIVILIAN_COLORWAYS, CIVILIAN_GARMENTS, COCKPITS, COCKPIT_PAINT, COLORWAYS, COLORWAY_KEYS, CREED_MARKS, CharacterPortraitGenerator, DEFAULT_ACCESSORY_POOL, DEFAULT_HAT_POOL, DEFAULT_LIGHT_DIRECTION, DRAWABLE_ACCESSORIES, DRAWABLE_AGES, DRAWABLE_EYE_SHAPES, DRAWABLE_GARMENTS, DRAWABLE_GENDERS, DRAWABLE_HEADWEAR, DRAWABLE_NOSES, DRAWABLE_SKIN_MARKS, doll_exports as Doll, hurt_exports as DollWounds, EARRING_CHANCE, EXTRA_SIGNATURES, EYEWEAR, EYE_COLOR_OPTIONS, EYE_COLOR_WEIGHTS, FACE_DAMAGE, FACE_LENGTHS, FACE_SHAPE_KEYS, FACE_WIDTHS, FACTIONS, FACTION_ALIAS, FACTION_ARCHETYPES, FACTION_INK, FLINCH_MS, GARMENT_FAMILY, GENDER_FACIAL_HAIR_POOLS, GENDER_HAIR_POOLS, GLANCE_MS, HAIR_COLOR_OPTIONS, HAIR_COLOR_WEIGHTS, HEADWEAR_CHANCE, held_exports as HeldItem, JOB_APPEARANCE, LAYER_PARALLAX_CONFIG, LIGHTING_PRESETS, LivingFace, LivingFacePool, MOOD_MS, MOUSE_HOLD_MS, MOUTH_SHAPES, NOSE_TYPES, NPC_JOBS, PLACES, PORTRAIT_SIZE, PixelBuffer, font_exports as PixelFont, PortraitPalettesData, PortraitStylesData, PortraitTemplatesData, SCAR_CHANCE, SCENE_BACKGROUNDS, SEA_COLORWAYS, SEA_CONFIG, SEA_PALETTES, SEA_SCENES, SHIP_COCKPITS, SHIP_IDS, SHIP_TYPES, SKIN_OPTIONS, SKIN_TONE_WEIGHTS, SPACE_CONFIG, STRIDE_FRAMES, SeededRNG, TOUCH_HOLD_MS, UNIVERSE, UNIVERSE_SCENES, VERSION as UNIVERSE_VERSION, voxel_exports as VoxelDoll, WORLDS, WORLD_TYPES, WarmQueue, applyGearVisual, attributeChoices, avatarStats, blendColors, checkAvatarConfig, colorwayLabel, damageLevelFor, darkenColor, decksIn, defaultBackgroundFor, drawableFaceShapes, drawableFacialHair, drawableHairStyles, dressBustCreed, dressFactionBackdrop, dressIconCreed, dressWalkerCreed, expressionForMood, extendAvatarConfig, extraOf, eyewearOf, faceDamageMarks, factionColorwayKey, factionFromColorway, factionFromSeed, factionId, factionJewel, factionKey, factionLook, factionMark, factionNames, factionNight, factionOf, fill, flipWalkerKeepEarringLeft, generatePortraitCanvas, generatePortraitName, getAccessoryPalette, getAvatarConfig, getClothingPalette, getEyePalette, getFaceTemplate, getFacialHairStyle, getFeaturePlacement, getHairPalette, getHairStyle, getJobPortraitConfig, getSkinPalette, hasFaceMark, hash2, hex, hexToRgb, isFactionArchetype, lengthName, lidOf, lifeAt, lightenColor, loadBundledData, mouthAt, mouthOpenFor, normalizeGarment, paintBlur, paintGradient, placesOf, pointerLook, portraitParamsOf, regionOf, resetAvatarConfig, resetAvatarStats, resolveIdentity, rgbToHex, sceneFor, seedFromName, setAvatarConfig, setAvatarPerf, shipOf, signatureFor, smoothWalkPoses, stars, toStoredIdentity, upper, vignette, walkerAppearanceOf, walkerFrameHasEarring, whereIs, widthName, withAccessories, worldOf };

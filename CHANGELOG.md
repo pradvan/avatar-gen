@@ -3,6 +3,20 @@
 What changed in avatar-gen, newest first. A game takes a copy of `bundle/` (never a dependency): read the entry for
 the version you copy before you swap it in.
 
+## 0.2.3 (2026-12-29)
+
+The voxel doll's feet stay where they land, and it can run. **A walking or carrying voxel doll is drawn
+differently, and its stride is 11 doll pixels of ground, not 14**: feed `walked` the ground it really covers. The
+pixel dolls, the faces and every other pose draw as before.
+
+- **The walk is planted.** Each foot comes down ahead, goes back under the hip exactly as fast as the body goes
+  forward, then lifts clear and swings through. Before, the legs swung like a pendulum: the foot on the ground slid
+  and the one coming through dragged through the floor.
+- **A run**: `cue.run` from 0 (a walk) to 1. A longer stride, both feet off the ground between steps, knees up,
+  elbows closed, the body leaning in. Any value between is a pace between.
+- `VoxelDoll.voxelStride(run)` is the ground one stride covers, in doll pixels. When the speed changes, count
+  strides yourself (`strides += ground / voxelStride(run)`) and pass `cue.strides`: the legs never jump.
+
 ## 0.2.2 (2026-12-24)
 
 - The shared list at version 18, in the drop-in files too: doors between places (`DOORWAYS`, `VIEWS`) and the

@@ -4,12 +4,12 @@ exports[`the picture > matches the goldens 1`] = `
 {
   "101 above weld": "33afe0c",
   "101 front": "120f2bf",
-  "101 quarter x2": "c9cf6d52",
+  "101 quarter x2": "8ead982",
   "4242 above weld": "88217190",
   "4242 front": "fbe7749b",
-  "4242 quarter x2": "fb83da0e",
+  "4242 quarter x2": "75ec3cc5",
   "808 above weld": "76b2fbb7",
   "808 front": "4bc876f",
-  "808 quarter x2": "754df437",
+  "808 quarter x2": "59b315bb",
 }
 `;

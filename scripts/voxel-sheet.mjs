@@ -15,9 +15,9 @@ const cellW = 16 * U * Z, cellH = 20 * U * Z, pad = 6;
 const views = [
   ...[0.5, 0.25, 0, -0.25, -0.5, -0.75, 1, 0.75].map((f) => ['turn', { yaw: Math.PI * f }, {}]),
   ['above', { yaw: Math.PI * 0.3, tilt: 0.55 }, {}],
-  ['walk', { yaw: 0.25 }, { moving: true, walked: 3.5 }], ['walk', { yaw: 0.25 }, { moving: true, walked: 10.5 }],
+  ['walk', { yaw: 0.25 }, { moving: true, strides: 0.02 }], ['run', { yaw: 0.25 }, { moving: true, run: 1, strides: 0.42 }],
   ['climb', { yaw: -Math.PI * 0.35 }, { work: 'climb', moving: true, walked: 1.75 }],
-  ['weld', { yaw: 0.3 }, { work: 'weld' }], ['carry', { yaw: 0.3 }, { work: 'carry', moving: true, walked: 3.5 }],
+  ['weld', { yaw: 0.3 }, { work: 'weld' }], ['carry', { yaw: 0.3 }, { work: 'carry', moving: true, strides: 0.02 }],
   ['kneel', { yaw: 0.3 }, { work: 'kneel' }], ['reach', { yaw: Math.PI * 0.3 }, { work: 'reach' }],
 ];
 const W = pad + 12 * Z * U + pad + views.length * (cellW + pad), H = pad + seeds.length * (cellH + pad);

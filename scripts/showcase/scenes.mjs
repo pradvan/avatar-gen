@@ -129,7 +129,7 @@ function sizes({ labels, seconds }) {
     ctx.drawImage(c.stride[Math.floor(ms / 100) % c.stride.length], 470 - 108, floor - 28 * 9, 24 * 9, 28 * 9);
     Doll.drawDoll(ctx, null, c.look, Doll.dollPoseAt(c.id.seed, ms, cue), 640 - 60, floor - (Doll.SOLES_ROW + 1) * 12, 12);
     Doll.drawCrowd(ctx, c.look, Doll.dollPoseAt(c.id.seed, ms, cue), 745 - 72, floor - (Doll.CROWD_GROUND + 1) * 12, 12);
-    const sprite = V.voxelSprite(c.body, V.voxelPoseAt(c.body, c.id.seed, ms, { moving: true, walked }), { yaw: Math.PI / 2 - ms / 900, scale: 7 * u });
+    const sprite = V.voxelSprite(c.body, V.voxelPoseAt(c.body, c.id.seed, ms, { moving: true, strides: ms / 2660 }), { yaw: Math.PI / 2 - ms / 900, scale: 7 * u });
     ctx.drawImage(V.voxelCanvas(sprite), 860 - sprite.ox / u, floor - sprite.oy / u, sprite.w / u, sprite.h / u);
     if (labels) {
       [['64 x 64 portrait', 192], ['24 x 28 body', 470], ['6 x 16 doll', 640], ['3 x 8', 745], ['voxels', 860]].forEach(([l, x]) => text(ctx, l, x, floor + 22, 3, INK, 'center'));
@@ -208,7 +208,7 @@ function voxel({ labels, seconds }) {
     const k = Math.max(0, Math.min(1, (ms / 1000 - seconds * 0.45) / (seconds * 0.25))), tilt = 0.55 * k * k * (3 - 2 * k);
     crew.forEach((c, i) => {
       if (!i) { ctx.fillStyle = LINE; ctx.fillRect(24, floor, W - 48, 2); }
-      const pose = V.voxelPoseAt(c.body, c.id.seed, ms + i * 400, { ...c.cue, walked: ms / 210 });
+      const pose = V.voxelPoseAt(c.body, c.id.seed, ms + i * 400, { ...c.cue, walked: ms / 210, strides: c.cue.work === 'climb' ? undefined : ms / 1500 });
       V.setBlink(c.body, pose.blink);
       const sprite = V.voxelSprite(c.body, pose, { yaw: Math.PI / 2 - ms / 1100 - i * 0.5, tilt, scale: 7 * u });
       ctx.drawImage(V.voxelCanvas(sprite), c.x - sprite.ox / u, floor - sprite.oy / u, sprite.w / u, sprite.h / u);

@@ -305,6 +305,7 @@ function frame(now: number) {
 ```
 
 - **Space:** x to the doll's column 0 (the left of the picture when it faces you), y up from the soles, z the way it faces, in voxels. `yaw` 0 walks to the right of the picture, `PI / 2` faces you.
+- **Walking and running:** a foot on the ground stays where it landed, if you feed `walked` the ground the doll really covers, in doll pixels. `run` goes from 0 (a walk) to 1 (a run). `voxelStride(run)` is the ground one stride covers; when the speed changes, add up `strides += ground / voxelStride(run)` and pass `strides` in place of `walked`, so the legs never jump.
 - **Joints:** `voxelJointsAt(seed, now, cue)` gives the angles, `poseOf(body, joints)` the transforms; ease from one activity to the next with `mixJoints(a, b, k)`. `handOf(body, pose, 'R')` is where a hand is, for something held.
 - **Not yet:** wounds. The voxel body is whole; shooting a doll apart is the pixel doll's.
 

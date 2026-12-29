@@ -106,6 +106,29 @@ describe('the clock never steps', () => {
     }
   });
 
+  it('plants its feet: a foot on the ground stays where it came down, walking and running', () => {
+    for (const detail of [1, 2]) for (const run of [0, 0.5, 1]) {
+      const body = voxelBody(lookOf(808), { detail }), stride = VoxelDoll.voxelStride(run), N = 240;
+      const sole = (leg: number, n: number) => {
+        const pose = voxelPoseAt(body, 808, 0, { moving: true, run, strides: n / N, calm: true });
+        const p = VoxelDoll.voxelPoint(pose, leg, 0, -body.limb.shin, 0);
+        return { y: p[1]! / detail, z: p[2]! / detail + (n / N) * stride }; // where it is on the floor, the body moved on by the stride
+      };
+      let slip = 0, down = 0, apart = 0;
+      for (const leg of [7, 9]) for (let n = 1; n <= N; n++) {
+        const a = sole(leg, n - 1), b = sole(leg, n);
+        expect(b.y).toBeGreaterThan(detail === 2 ? -0.001 : -0.25); // never through the floor (a voxel a pixel: its thigh is a voxel longer than its shin)
+        apart = Math.max(apart, b.y);
+        if (detail === 2 && a.y < 0.002 && b.y < 0.002) { slip = Math.max(slip, Math.abs(b.z - a.z)); down++; }
+      }
+      if (detail === 2) expect(slip, 'slip, run ' + run).toBeLessThan(0.03);
+      if (detail === 2) expect(down / (2 * N), 'time on the ground, run ' + run).toBeGreaterThan(0.3);
+      expect(apart, 'a foot lifts').toBeGreaterThan(0.9);
+    }
+    expect(VoxelDoll.voxelStride(0)).toBeCloseTo(11, 5);
+    expect(VoxelDoll.voxelStride(1)).toBeGreaterThan(VoxelDoll.voxelStride(0));
+  });
+
   it('holds still when calm', () => {
     for (const cue of [{}, { work: 'weld' as const }, { work: 'kneel' as const }]) expect(voxelJointsAt(7, 100, { ...cue, calm: true })).toEqual(voxelJointsAt(7, 9100, { ...cue, calm: true }));
   });

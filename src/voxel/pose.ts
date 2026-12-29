@@ -70,17 +70,44 @@ function lookOf(seed: number, n: number): number {
   return r < 0.45 ? 0 : (noise(seed, 2000 + n) - 0.5) * 1.5;
 }
 
-/** The legs and arms of a walk at this point of the stride (turn: one stride is TAU). */
-function stride(j: VoxelJoints, turn: number, armsToo: boolean): void {
-  const s = Math.sin(turn), c = Math.cos(turn), A = 0.6;
-  j.legL.swing = A * s; j.legR.swing = -A * s;
-  j.legL.bend = 0.1 + 0.95 * Math.max(0, c) * Math.max(0, c); // the leg coming through is lifted
-  j.legR.bend = 0.1 + 0.95 * Math.max(0, -c) * Math.max(0, -c);
-  j.y -= 5 * (1 - Math.cos(A * Math.abs(s))) + 0.08; // the hips sink as the legs open
-  j.twist = 0.13 * s; j.lean += 0.07;
+/** Half a leg (a thigh, or a shin with its boot), and how far ahead of the hip a foot comes down, in doll pixels. */
+const HALF_LEG = 2.5, REACH = 2.75;
+/** The share of a stride each foot is on the ground: half of it walking (one foot always down), a third running (both off between steps). */
+const dutyOf = (run: number) => 0.5 - 0.16 * run;
+/**
+ * The ground one whole stride (two steps) covers, in doll pixels: 11 at a walk, about 16 at a run (run: 0 to 1).
+ * Move a doll by this much a stride and its planted foot stays where it came down.
+ */
+export function voxelStride(run = 0): number { return (2 * REACH) / dutyOf(run <= 0 ? 0 : run >= 1 ? 1 : run); }
+
+/** A leg bent so its sole is `fz` ahead of the hip and `fy` off the ground, the hip `hip` above it. */
+function plant(l: LimbJoints, fz: number, fy: number, hip: number): void {
+  const down = hip - fy, d = Math.min(HALF_LEG * 1.995, Math.hypot(fz, down)), half = Math.acos(d / (2 * HALF_LEG));
+  l.swing = Math.atan2(fz, down) + half; l.bend = 2 * half;
+}
+
+/**
+ * The legs and arms of a walk or a run at this point of the stride (turn: one stride is TAU; the left foot comes down
+ * at 0, the right at half way). A foot on the ground goes back under the hip exactly as fast as the body goes on, so
+ * it does not slide; coming through it leaves and meets the ground at the ground's own speed. The body is lowest as a
+ * foot lands in a walk, and as it bears the weight in a run.
+ */
+function stride(j: VoxelJoints, turn: number, armsToo: boolean, run: number): void {
+  const at = ((turn / TAU) % 1 + 1) % 1, duty = dutyOf(run), step = (at * 2) % 1;
+  const walkHip = 4.12 + 0.6 * (1 - run) * (1 - run) * Math.sin(Math.PI * step) ** 2, runHip = 3.98 - 0.24 * Math.cos(TAU * (step - duty)), hip = walkHip + (runHip - walkHip) * run;
+  const leg = (l: LimbJoints, p: number) => {
+    if (p < duty) { plant(l, REACH * (1 - (2 * p) / duty), 0, hip); return; }
+    const v = (p - duty) / (1 - duty), m = (-2 * REACH * (1 - duty)) / duty, v2 = v * v, v3 = v2 * v;
+    const fz = -REACH * (2 * v3 - 3 * v2 + 1) + m * (v3 - 2 * v2 + v) + REACH * (3 * v2 - 2 * v3) + m * (v3 - v2);
+    plant(l, fz, (1.15 + 0.95 * run) * Math.sin(Math.PI * v) ** 2, hip);
+  };
+  leg(j.legL, at); leg(j.legR, (at + 0.5) % 1);
+  const c = Math.cos(turn); // 1 as the left foot lands
+  j.y = hip - 2 * HALF_LEG; j.twist = (0.12 + 0.08 * run) * c; j.lean += 0.05 + 0.16 * run;
   if (armsToo) {
-    j.armL.swing = -0.55 * s; j.armR.swing = 0.55 * s;
-    j.armL.bend = 0.3 + 0.2 * Math.max(0, -s); j.armR.bend = 0.3 + 0.2 * Math.max(0, s);
+    const A = 0.5 + 0.35 * run, B = 0.25 + 0.95 * run;
+    j.armL.swing = -A * c; j.armR.swing = A * c;
+    j.armL.bend = B + 0.2 * Math.max(0, -c); j.armR.bend = B + 0.2 * Math.max(0, c);
     j.armL.out = 0.05; j.armR.out = 0.05;
   }
 }
@@ -88,7 +115,7 @@ function stride(j: VoxelJoints, turn: number, armsToo: boolean): void {
 /** What a voxel doll's joints are doing at a moment: a pure function of its seed, the clock and the cue. */
 export function voxelJointsAt(seed: number, now: number, cue: DollCue = {}): VoxelJoints {
   const j = restJoints(), calm = !!cue.calm;
-  const turn = ((cue.walked ?? 0) / (STRIDE_CELLS * 4)) * TAU;
+  const run = Math.max(0, Math.min(1, cue.run ?? 0)), turn = (cue.strides ?? (cue.walked ?? 0) / voxelStride(run)) * TAU;
   const ph = noise(seed, -7) * TAU, t = calm ? 0 : now / 1000;
   const beat = calm ? 0 : now / WORK_MS + noise(seed, -2) * 4;
   const side = (cue.dirX ?? 0) < -0.3 ? -1 : 1; // which hand works: the one on the side it reaches to
@@ -106,7 +133,7 @@ export function voxelJointsAt(seed: number, now: number, cue: DollCue = {}): Vox
     j.lean = 0.1 + 0.02 * Math.sin(beat * 0.37); j.headPitch = 0.2; j.twist = 0.1 * side + 0.03 * Math.sin(beat * 0.21);
     j.legL.out = 0.07; j.legR.out = 0.07;
   } else if (cue.work === 'carry') {
-    if (cue.moving) stride(j, turn, false);
+    if (cue.moving) stride(j, turn, false, run);
     j.armL.swing = 0.55; j.armR.swing = 0.55; j.armL.bend = 1.05; j.armR.bend = 1.05; j.armL.out = -0.1; j.armR.out = -0.1;
     j.lean -= 0.1;
   } else if (cue.work === 'kneel') {
@@ -122,7 +149,7 @@ export function voxelJointsAt(seed: number, now: number, cue: DollCue = {}): Vox
     up(nowR ? into : 1 - into, j.armR); up(nowR ? 1 - into : into, j.armL);
     j.headPitch = -0.2; j.lean = -0.04; j.y = 0.12 * Math.max(0, Math.sin(beat * 1.1));
   } else if (cue.moving) {
-    stride(j, turn, true);
+    stride(j, turn, true, run);
   } else {
     // standing: weight from foot to foot, the arms loose, a look round now and then
     const w = calm ? 0 : Math.sin((t / 7.3) * TAU + ph);

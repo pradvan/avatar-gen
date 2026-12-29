@@ -209,6 +209,13 @@ export interface DollCue {
   dirX?: number;
   dirY?: number;
   walked?: number;
+  /** The voxel doll only: from a walk (0) to a run (1). The stride is longer, the knees come up and the elbows close. */
+  run?: number;
+  /**
+   * The voxel doll only: the strides taken so far (two steps each), in place of `walked`. For a host whose speed
+   * changes: add ground / VoxelDoll.voxelStride(run) each frame, so a change of `run` never jumps the legs.
+   */
+  strides?: number;
   /**
    * Where it points what it holds (radians, 0 = right, clockwise on screen), or null with empty hands. An arm
    * reaches to the grip (gripOf says where, and which of the item's 16 directions to draw).
