@@ -94,6 +94,8 @@ The same identity as a 24x28 sprite: idle, a smooth eight frame walk, sitting, l
 
 The same person in 6x16 pixels, one pixel for every cell of the body. It walks, crawls, climbs, welds, carries, kneels, reaches and holds a blaster in sixteen directions. An optional body model takes pixels off where a shot lands, drops what is no longer held, and says what the body can still do: lose both legs and it crawls on.
 
+![Eight dolls walk and turn, then swing a blaster round the whole circle, firing](docs/walk-aim.gif)
+
 ![Five dolls under fire: pixels carved off, limbs falling, one crawling on without legs](docs/shot.gif)
 
 ![Three dolls in four facings, a step, five work poses, armed, shot, and crawling](docs/doll.png)
