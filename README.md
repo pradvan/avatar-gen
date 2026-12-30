@@ -14,7 +14,7 @@
 
 Every frame of that video is drawn by the kit itself (`node scripts/showcase.mjs video <dir>`).
 
-One of my open-source pixel art kits: [cockpit-gen](https://github.com/pradvan/cockpit-gen) draws the cockpits these faces sit in and [ship-gen](https://github.com/pradvan/ship-gen) the ships. All of them are on [radvangames.com/tools](https://radvangames.com/tools?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme).
+One of my open-source pixel art kits: [cockpit-gen](https://github.com/pradvan/cockpit-gen) draws the cockpits these faces sit in and [ship-gen](https://github.com/pradvan/ship-gen) the ships. All of them are on [radvangames.com/tools](https://radvangames.com/tools?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme). Or [play the games made with it](#games-made-with-avatar-gen).
 
 ## One number, one person
 
@@ -112,7 +112,23 @@ The doll's pixels become a body of voxels in ten jointed parts, painted by the s
 
 ![Two voxel dolls beside their pixel dolls: turned through eight facings, from above, and at work](docs/voxel.png)
 
-## In my games
+## Games made with avatar-gen
+
+These are my own games, and every one runs on this kit. Play one to see what it does in a real game.
+
+| Game | What avatar-gen does in it | Play |
+|---|---|---|
+| **[Scrapship](https://multipirates.com/scrapship?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme)** | Your pilot, the news anchors, and the pilots thrown from a wreck | Free, in the browser |
+| **[Deckfire](https://multipirates.com/deckfire/about?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme)** | The fighters, who come apart where they are hit | Free, in the browser |
+| **[MultiPirates](https://multipirates.com/canopy-down?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme)** | Your pilot and the crew at the dock | Free, in the browser |
+| **[Tidewar](https://multipirates.com/tidewar/about?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme)** | The faces of the leaders in a match | Free, in the browser |
+| **[Hardstep](https://radvangames.com/hardstep?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme)** | The carrier's crew as voxel dolls, and the crowds in the arena | Open beta, in the browser |
+| **[Long Haul](https://multipirates.com/long-haul?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme)** | The pilot and the bay crew | Coming |
+| **[Landfall](https://multipirates.com/landfall?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme)** | The faces of the leaders in a match | Coming |
+
+One more game of mine: [Crush Depth: Unknown](https://radvangames.com/crush-depth?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme) (a WW2 submarine career from inside the boat). All of them are on [radvangames.com/games](https://radvangames.com/games?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme).
+
+### See it in the games
 
 These people run in my [MultiPirates](https://multipirates.com/?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme) games. Each game took its own copy of the kit and went its own way with it.
 
