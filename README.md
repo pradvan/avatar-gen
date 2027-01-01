@@ -14,7 +14,7 @@
 
 Every frame of that video is drawn by the kit itself (`node scripts/showcase.mjs video <dir>`).
 
-One of my open-source pixel art kits: [cockpit-gen](https://github.com/pradvan/cockpit-gen) draws the cockpits these faces sit in and [ship-gen](https://github.com/pradvan/ship-gen) the ships. All of them are on [radvangames.com/tools](https://radvangames.com/tools?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme). Or [play the games made with it](#games-made-with-avatar-gen).
+One of my open-source pixel art kits: [cockpit-gen](https://github.com/pradvan/cockpit-gen) draws the cockpits these faces sit in, [ship-gen](https://github.com/pradvan/ship-gen) the ships and [item-gen](https://github.com/pradvan/item-gen) the guns and gear they carry. All of them are on [radvangames.com/tools](https://radvangames.com/tools?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme). Or [play the games made with it](#games-made-with-avatar-gen).
 
 ## One number, one person
 
