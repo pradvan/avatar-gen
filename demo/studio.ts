@@ -167,6 +167,15 @@ export class Studio {
     return '#' + q.toString();
   }
 
+  /** The person as a short address: `<seed>`, then only what was picked by hand. loadHash reads the same words back. */
+  sharePath(): string {
+    const q = new URLSearchParams();
+    for (const f of this.fields) if (this.picks.has(f.key)) q.set(f.key, this.picks.get(f.key)!);
+    for (const k of STRETCH) if (this.picks.has(k)) q.set(k, this.picks.get(k)!);
+    const picks = q.toString();
+    return `${this.seed}${picks ? `?${picks}` : ''}`;
+  }
+
   /** Load seed, picks and locks from a hash; unknown fields and values the config does not have are skipped. Returns the tab. */
   loadHash(hash: string): string | undefined {
     const q = new URLSearchParams(hash.replace(/^#/, ''));

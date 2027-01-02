@@ -140,6 +140,14 @@ describe('studio address', () => {
     expect(themeOf('#theme=village&seed=1')).toBe('village');
     expect(themeOf('#seed=1')).toBeUndefined();
     expect(new Studio(SPACE_CONFIG, 1).toHash('face', 'village')).toMatch(/^#theme=village&seed=1&tab=face/);
+    // the short address to share: the seed alone, and the picks when there are any
+    const s2 = new Studio(SPACE_CONFIG, 310857);
+    expect(s2.sharePath()).toBe('310857');
+    s2.pick('headwear', s2.field('headwear').values[1]!.value);
+    const [seed, picks] = s2.sharePath().split('?');
+    const back = new Studio(SPACE_CONFIG, 1);
+    back.loadHash(`#seed=${seed}&${picks}`);
+    expect(back.paramsOf()).toEqual(s2.paramsOf());
   });
 });
 

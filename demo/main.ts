@@ -587,6 +587,14 @@ $('download').onclick = () => {
   const ctx = big.getContext('2d')!; ctx.imageSmoothingEnabled = false; ctx.drawImage(src, 0, 0, 512, 512);
   const a = el('a'); a.href = big.toDataURL('image/png'); a.download = `avatar-${studio.seed}.png`; a.click();
 };
+// The link to this person. On radvangames.com/face/<seed> the preview a chat or a post shows is the portrait itself. The
+// other looks (village, sea) have no preview of their own, so they share the address of this page.
+$('share').onclick = async () => {
+  const link = theme && THEMES[theme] ? location.href : `https://radvangames.com/face/${studio.sharePath()}`;
+  const b = $('share');
+  try { await navigator.clipboard.writeText(link); b.textContent = 'Copied'; } catch { prompt('The link to this face', link); }
+  setTimeout(() => { b.textContent = 'Copy link'; }, 1600);
+};
 // Space rolls everything, unless a button (which space presses) or a field has focus.
 // Left and right arrows move between tabs from anywhere on the page (the tab bars keep their own).
 document.addEventListener('keydown', (e) => {
