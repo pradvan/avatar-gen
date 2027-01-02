@@ -10,9 +10,9 @@
 
 **Use it**: copy one file from [`bundle/`](bundle) into your game ([`avatar-face.js`](bundle/avatar-face.js) for faces alone). Nothing to install, MIT. The [quick start](#use-it-in-a-game) is five lines.
 
-[![Watch the video: a wall of faces comes alive, one person at five sizes, dolls shot apart, a voxel crew at work](docs/video.jpg)](https://youtu.be/Dn_kpaMiCcI)
+[![Watch the film: one person is shot apart and put back together, complains about it, then 9,216 people become the pixels of one face](docs/video.jpg)](https://youtu.be/iY0Lq-emFKo)
 
-Every frame of that video is drawn by the kit itself (`node scripts/showcase.mjs video <dir>`).
+Every person in that film is drawn by the kit itself.
 
 One of my open-source pixel art kits: [cockpit-gen](https://github.com/pradvan/cockpit-gen) draws the cockpits these faces sit in, [ship-gen](https://github.com/pradvan/ship-gen) the ships and [item-gen](https://github.com/pradvan/item-gen) the guns and gear they carry. All of them are on [radvangames.com/tools](https://radvangames.com/tools?utm_source=github&utm_medium=referral&utm_campaign=avatar-gen-readme). Or [play the games made with it](#games-made-with-avatar-gen).
 
