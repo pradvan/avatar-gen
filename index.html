@@ -88,6 +88,9 @@
       .head { grid-area: head; flex-direction: column; padding: 0; gap: 8px; }
       .head .nm { font-size: 16px; }
       .tags { display: none; }
+      .acts { flex-wrap: wrap; width: 100%; }
+      .acts .k-btn { flex: 1 1 auto; }
+      .acts .go { flex-basis: 100%; }
       .view { grid-area: face; padding: 0; }
       .view canvas.face { width: 128px; border-radius: 6px; box-shadow: 0 0 0 1px var(--rule); }
       .dock { grid-area: dock; align-items: stretch; padding: 8px 0 0; }
@@ -105,7 +108,7 @@
       #met { overflow: visible; }
     }
     /* The narrowest phones: the face at 1x so the name and buttons still fit beside it. */
-    @media (max-width: 379px) { .view canvas.face { width: 64px; } .acts .go { min-width: 0; } }
+    @media (max-width: 379px) { .view canvas.face { width: 64px; } .acts .go { min-width: 0; flex-basis: auto; } }
   </style>
 </head>
 <body class="k-page">
